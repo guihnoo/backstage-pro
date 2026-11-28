@@ -193,7 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
-### 2026-11-24 — Despesas: quem paga, recibo lido pela IA e relatório (Claude Code — branch `feat/despesas-quem-paga`, **publicado no GitHub, PR não aberto/mergeado, deploy na Vercel pendente**)
+### 2026-11-28 — PIX do fechamento corrigido + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`, **não publicado**)
+- **PIX (crítico)**: chave de celular ia no copia-e-cola/QR sem `+55` e o banco lia como CPF. Agora `src/lib/pixKey.js` normaliza a chave no padrão BACEN em todos os pontos (PDF, link público, WhatsApp, botão rápido), detecta o tipo ao digitar no Perfil e mostra "Chave PIX (celular)" etc. Nada mudou no banco.
+- **Deslocamento**: despesa fora do período aparece como "Deslocamento de ida, antes do evento" (`src/lib/expensePeriod.js`).
+- **Auditoria fase 1**: segurança do banco e inventário de rotas; achados e decisões pendentes no projeto (`claude/auditoria-app-2026-11-28.md`).
+
+### 2026-11-24 — Despesas: quem paga, recibo lido pela IA e relatório (Claude Code — **publicado**: PR #15 e PR #16 `bca535c` na `main`, Vercel em produção)
 - **Quem paga** em cada despesa: cliente reembolsa (entra no valor a receber) · cliente paga na hora (não entra) · eu pago (não entra). Relatório PDF e WhatsApp marcam as que não entram para o cliente.
 - **Recibo**: a IA lê local, valor, data, itens e forma de pagamento; o form mostra o que foi lido para conferência. Edge function `analyze-receipt` **v5 publicada** (`verify_jwt` ativo).
 - **Migração `050_expenses_paid_by`**: **aplicada no Supabase** (projeto `backstage-pro`); backfill: 5 reembolsáveis → `client_reimburses`, 5 → `self`.

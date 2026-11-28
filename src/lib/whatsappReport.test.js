@@ -40,7 +40,7 @@ describe('relatório do WhatsApp = fechamento do PDF', () => {
       providerName: 'Will Monteiro',
     });
     expect(text).toContain('Nº 000421');
-    expect(text).toContain('CNPJ: *12.345.678/0001-99*');
+    expect(text).toContain('Chave PIX (CNPJ): *12.345.678/0001-99*');
     expect(text).toContain('00020126360014BR.GOV.BCB.PIX');
     expect(text).toContain('Will Monteiro');
   });

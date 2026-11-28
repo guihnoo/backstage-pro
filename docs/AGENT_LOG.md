@@ -3298,3 +3298,12 @@ Registro cronológico de tarefas executadas por agentes.
 - **Supabase** (`backstage-pro`): migração `expenses_paid_by` aplicada (10 despesas com backfill correto); `analyze-receipt` v5 deployada com `verify_jwt` true.
 - **Build/testes**: não rodados (node_modules instalada no Windows; Linux sem rollup). Rodar no PC antes do merge.
 - **Deploy na Vercel e merge na `main`**: pendentes de pedido explícito.
+
+### 2026-11-28 — PIX do fechamento + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`)
+- **Pedido**: melhorar o fechamento para todos os usuários e começar a auditoria completa ("ok pode prosseguir").
+- **Bug crítico achado**: chave PIX de celular ia no copia-e-cola/QR sem `+55` (fechamento Fox: `0111 19995622753`), banco lê como CPF. Tipo vinha "CPF" por padrão.
+- **Correção**: `src/lib/pixKey.js` (detecção, normalização BACEN, rótulo e formatação) usado em `pixPayload.js`, `EventPDFDocument.jsx`, `whatsapp.js`, `PublicClosingPage.jsx`, `closingShareLink.js`, `EventDetailModal.jsx`, `ProfileSimple.jsx` (tipo detectado ao digitar + aviso). Dados no banco **não alterados** (a chave salva é corrigida na geração).
+- **Deslocamento**: `src/lib/expensePeriod.js` marca despesa antes/depois do período no PDF, WhatsApp e lista do evento.
+- **Testes**: `pixKey.test.js`, `expensePeriod.test.js`; `whatsappReport.test.js` atualizado para o novo rótulo. Unit 507 ok (offlineDb precisa do chromium). Lint ok. Build ok. PDF de teste conferido (rótulo, `+5519...`, deslocamento).
+- **Auditoria fase 1**: RLS/storage/funções/advisors e inventário de rotas → projeto `claude/auditoria-app-2026-11-28.md` (15 achados).
+- **Deploy**: não. PR aberto, aguardando ok.

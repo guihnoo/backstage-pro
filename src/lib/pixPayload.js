@@ -3,6 +3,8 @@
  * Compatível com todos os bancos brasileiros.
  */
 
+import { normalizePixKey, pixKeyLabel, formatPixKeyForDisplay } from './pixKey';
+
 function crc16(str) {
   let crc = 0xffff;
   for (let i = 0; i < str.length; i++) {
@@ -38,6 +40,7 @@ function normalizeField(str = '', maxLen = 25) {
  *
  * @param {object} opts
  * @param {string}  opts.pixKey       — Chave PIX (CPF, CNPJ, e-mail, telefone, chave aleatória)
+ * @param {string}  [opts.pixKeyType]  — Tipo escolhido pelo usuário (usado para normalizar a chave)
  * @param {string}  [opts.merchantName] — Nome do recebedor (para o QR)
  * @param {string}  [opts.merchantCity] — Cidade do recebedor
  * @param {number}  [opts.amount]      — Valor em R$ (0 ou omitido = sem valor fixo)
@@ -45,12 +48,14 @@ function normalizeField(str = '', maxLen = 25) {
  * @returns {string} Payload PIX pronto para copiar e colar
  */
 export function generatePixPayload({
-  pixKey,
+  pixKey: rawKey,
+  pixKeyType,
   merchantName = 'Tecnico',
   merchantCity = 'Brasil',
   amount = 0,
   txId = '***',
 }) {
+  const pixKey = normalizePixKey(rawKey, pixKeyType);
   if (!pixKey) return '';
 
   const name = normalizeField(merchantName, 25);
@@ -82,12 +87,14 @@ export function generatePixPayload({
  * Gera a imagem QR Code PIX em formato Data URL (base64 PNG) compatível com @react-pdf/renderer e <img />.
  */
 export async function generatePixQrDataUrl({
-  pixKey,
+  pixKey: rawKey,
+  pixKeyType,
   merchantName = 'Tecnico',
   merchantCity = 'Brasil',
   amount = 0,
   txId = '***',
 }) {
+  const pixKey = normalizePixKey(rawKey, pixKeyType);
   if (!pixKey) return null;
   try {
     const { createStaticPix, hasError } = await import('pix-utils');
@@ -97,7 +104,7 @@ export async function generatePixQrDataUrl({
     const pix = createStaticPix({
       merchantName: name,
       merchantCity: city,
-      pixKey: String(pixKey).trim(),
+      pixKey,
       transactionAmount: Number(amount) > 0 ? Number(Number(amount).toFixed(2)) : undefined,
       txid,
     });
@@ -120,7 +127,7 @@ export function buildPixWhatsAppMessage({ clientName, eventTitle, amount, pixKey
     `Segue o PIX para pagamento${eventTitle ? ` do show "${eventTitle}"` : ''}:`,
     ``,
     `💰 Valor: *${value}*`,
-    `🔑 ${pixKeyType || 'Chave PIX'}: *${pixKey}*`,
+    `🔑 ${pixKeyLabel(pixKey, pixKeyType)}: *${formatPixKeyForDisplay(pixKey, pixKeyType)}*`,
     ``,
   ];
   if (pixPayloadStr) {

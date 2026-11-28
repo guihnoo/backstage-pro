@@ -281,3 +281,13 @@
 - [x] Validação local de fechamento, despesas, caixa, teclado, privacidade e largura de 360px.
 - [ ] Publicação e validação dos novos modais na conta real.
 - [ ] Conferência com comprovantes dos registros sem valor final de pagamento.
+
+## 2026-11-28 — Auditoria completa fase 1 (função e dados, não só rolagem)
+> Achados e decisões em `claude/auditoria-app-2026-11-28.md` (projeto). Fase 2 = checklist funcional por tela.
+- [x] Segurança do banco: RLS por usuário em todas as tabelas de dados, storage por pasta do usuário, link público com token.
+- [x] PIX do fechamento: chave de celular com `+55` no copia-e-cola/QR; rótulo do tipo correto (PR `fix/fechamento-pix-deslocamento`).
+- [x] Despesa fora do período marcada como deslocamento no PDF/WhatsApp/lista.
+- [ ] Rotas fora do checklist: `/fechamento`, `/mapa`, `/pendencias`, `/help`, `/admin/empresas`, `/auth/callback`, `/reset-password`.
+- [ ] CHEGUEI com 2+ trabalhos no mesmo dia.
+- [ ] Checklist funcional por tela (vazio, erro, offline, 360 px, feedback, confirmação, dados corretos).
+- [ ] E2E + robô de botões no PC; conta nova e vazia.

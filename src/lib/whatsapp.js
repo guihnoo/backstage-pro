@@ -3,6 +3,8 @@
  */
 
 import { buildEventClosing } from './eventClosing';
+import { pixKeyLabel, formatPixKeyForDisplay } from './pixKey';
+import { expensePeriodNote } from './expensePeriod';
 
 export function formatWhatsAppNumber(phone) {
   if (!phone) return null;
@@ -108,7 +110,7 @@ export function buildProposalMessage({
 
   if (pixKey) {
     lines.push(``, `🔑 Pagamento via PIX:`);
-    lines.push(`${pixKeyType || 'Chave PIX'}: *${pixKey}*`);
+    lines.push(`${pixKeyLabel(pixKey, pixKeyType)}: *${formatPixKeyForDisplay(pixKey, pixKeyType)}*`);
   }
 
   if (notes) {
@@ -136,7 +138,7 @@ export function buildEventReport({
   work = [],
   expenses = [],
   pixKey = '',
-  pixKeyType = 'Chave PIX',
+  pixKeyType = '',
   pixPayloadStr = '',
   providerName = '',
 }) {
@@ -222,7 +224,8 @@ export function buildEventReport({
         : exp.paid_by === 'client_paid'
           ? ' (cliente pagou na hora, não entra no valor)'
           : ' (eu paguei, não entra para o cliente)';
-      lines.push(`• ${exp.title || cat} — ${formatBRL(exp.amount)}${reimb}`);
+      const period = expensePeriodNote(exp, event);
+      lines.push(`• ${exp.title || cat} — ${formatBRL(exp.amount)}${reimb}${period ? ` (${period.toLowerCase()})` : ''}`);
     }
 
     lines.push(`Total despesas: ${formatBRL(totalExpenses)}`);
@@ -246,7 +249,7 @@ export function buildEventReport({
     lines.push(``);
     lines.push(`🔑 *DADOS PARA PAGAMENTO (PIX)*`);
     if (providerName) lines.push(`Favorecido: ${providerName}`);
-    lines.push(`${pixKeyType || 'Chave PIX'}: *${pixKey}*`);
+    lines.push(`${pixKeyLabel(pixKey, pixKeyType)}: *${formatPixKeyForDisplay(pixKey, pixKeyType)}*`);
     if (pixPayloadStr) {
       lines.push(`📋 *PIX Copia e Cola:*`);
       lines.push(pixPayloadStr);
