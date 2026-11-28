@@ -120,6 +120,8 @@ export function normalizePixKey(key, declaredType) {
   const d = onlyDigits(s);
   switch (type) {
     case 'Telefone':
+      // Código de país explícito ("+351...") é mantido; +55 só para número no formato nacional.
+      if (s.startsWith('+')) return `+${d}`;
       if (d.startsWith('55') && (d.length === 12 || d.length === 13)) return `+${d}`;
       return `+55${d}`;
     case 'CPF':
