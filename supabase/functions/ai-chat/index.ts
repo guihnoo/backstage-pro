@@ -104,7 +104,8 @@ function localAnswer(question: string, ctx: Ctx): string {
     const cats = Object.entries(desp.por_categoria ?? {}).sort((a: any, b: any) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${brl(v)}`).join(', ');
     return `Despesas do mês: ${brl(desp.total)}${cats ? ` (${cats})` : ''}.\n\n[Ver despesas](/expenses)`;
   }
-  if (/mei|limite|das|imposto/.test(q) && ctx?.mei) {
+  // "DAS" é o imposto do MEI; "das" sozinho é preposição ("quanto me devem das diárias?").
+  if ((/\bmei\b|limite anual|imposto|\bdas do\b|\bo das\b|\bguia\b|\bpagar (o )?das\b/.test(q) || /\bDAS\b/.test(question)) && ctx?.mei) {
     return `MEI ${ctx.mei.ano}: faturou ${brl(ctx.mei.faturado_no_ano)} de ${brl(ctx.mei.limite_anual)} (${ctx.mei.usado_pct}%). Falta ${brl(ctx.mei.falta_ate_limite)} até o limite.\n\n[Ver metas e MEI](/goals)`;
   }
   if (/meta/.test(q) && ctx?.metas?.faturamento_mes) {

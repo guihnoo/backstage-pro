@@ -7,6 +7,7 @@ import { buildFinanceDashboard } from '../financeDashboard';
 import { buildPendencias } from '../pendencias';
 import { calculateEventReceivableAmount, isCancelledEvent } from '../eventFinance';
 import { MEI_LIMIT } from '../meiConstants';
+import { receivedInPeriod, yearRange } from '../financeMetrics';
 
 const CATEGORIA = {
   transporte: 'transporte', uber: 'uber', passagem: 'passagem', combustivel: 'combustível',
@@ -132,10 +133,9 @@ export function buildRoadieContext({ events = [], clients = [], dailyWork = [], 
       })),
   };
 
-  // MEI: faturado no ano (mesma regra do Dinheiro) contra o limite anual.
+  // MEI: mesma conta da tela do MEI (useMeiStats) — recebido no ano pela data do pagamento.
   const ano = today.slice(0, 4);
-  const mesesAno = Array.from({ length: Number(today.slice(5, 7)) }, (_, i) => `${ano}-${String(i + 1).padStart(2, '0')}`);
-  const faturadoAno = r2(mesesAno.reduce((t, m) => t + (buildFinanceDashboard({ events, clients, expenses, workByEvent, monthKey: m, today }).totals.revenue || 0), 0));
+  const faturadoAno = r2(receivedInPeriod(events || [], yearRange(Number(ano)), workByEvent));
 
   const horasMes = (dailyWork || []).filter((w) => String(w.work_date || w.date || '').startsWith(monthKey))
     .reduce((s, w) => s + (Number(w.total_hours ?? w.hours_worked) || 0), 0);
