@@ -4,6 +4,7 @@ import { getCategoryLabel } from './categoryConfig';
 import { generatePixPayload } from './pixPayload';
 import { pixKeyLabel, formatPixKeyForDisplay } from './pixKey';
 import { expensePeriodNote } from './expensePeriod';
+import { pdfText, shortVenue } from './pdfText';
 
 // ── Palette (matches the reference PDF) ──────────────────────────────────────
 const C = {
@@ -226,13 +227,16 @@ const COL1 = [
 ];
 
 function DailyTable({ rows, event }) {
-  const totalFlex = COL1.reduce((s, c) => s + c.flex, 0);
+  // Coluna Alimentação só aparece quando algum dia tem valor (zerada confundia o cliente).
+  const showMeal = rows.some((r) => Number(r.alimentacao) > 0);
+  const cols = showMeal ? COL1 : COL1.filter((c) => c.label !== 'Alimentação');
+  const flexOf = (label) => (COL1.find((c) => c.label === label)?.flex || 1) / cols.reduce((acc, c) => acc + c.flex, 0);
   return (
     <View>
       {/* header */}
       <View style={s.tHeader}>
-        {COL1.map((c) => (
-          <View key={c.label} style={{ flex: c.flex / totalFlex }}>
+        {cols.map((c) => (
+          <View key={c.label} style={{ flex: flexOf(c.label) }}>
             <Text style={s.tHCell}>{c.label}</Text>
           </View>
         ))}
@@ -244,21 +248,21 @@ function DailyTable({ rows, event }) {
         if (!w) schedule = 'Sem horas lançadas (diária)';
         else if (!w.entry_time && !w.exit_time) schedule = 'Deslocamento / Viagem';
         else schedule = `${w.entry_time || ''} às ${w.exit_time || ''}${r.status === 'estimado' ? ' (12 h automáticas)' : ''}`;
-        const local = w?.notes && r.status !== 'estimado' ? String(w.notes).substring(0, 22) : (event?.location || '-');
+        const local = w?.notes && r.status !== 'estimado' ? pdfText(String(w.notes).substring(0, 22)) : shortVenue(event?.location);
         const heHours = r.overtimeHours ? `${r.overtimeHours}h` : '-';
         const totalH = r.totalHours ? `${r.totalHours}h` : '-';
         const meal = r.alimentacao ? fmt(r.alimentacao) : 'R$ 0,00';
         const rowStyle = [s.tRow, i % 2 === 1 ? { backgroundColor: C.rowAlt } : {}];
         return (
           <View key={r.date || i} style={rowStyle} wrap={false}>
-            <View style={{ flex: COL1[0].flex / totalFlex }}><Text style={s.tCell}>{fmtShortDate(r.date)}</Text></View>
-            <View style={{ flex: COL1[1].flex / totalFlex }}><Text style={s.tCell}>{local}</Text></View>
-            <View style={{ flex: COL1[2].flex / totalFlex }}><Text style={s.tCellMuted}>{schedule}</Text></View>
-            <View style={{ flex: COL1[3].flex / totalFlex }}><Text style={s.tCell}>{totalH}</Text></View>
-            <View style={{ flex: COL1[4].flex / totalFlex }}><Text style={s.tCell}>{heHours}</Text></View>
-            <View style={{ flex: COL1[5].flex / totalFlex }}><Text style={s.tCellMuted}>{meal}</Text></View>
-            <View style={{ flex: COL1[6].flex / totalFlex }}><Text style={s.tCell}>{fmt(r.diaria)}</Text></View>
-            <View style={{ flex: COL1[7].flex / totalFlex }}><Text style={{ ...s.tCell, fontFamily: 'Helvetica-Bold' }}>{fmt(r.subtotal)}</Text></View>
+            <View style={{ flex: flexOf('Data') }}><Text style={s.tCell}>{fmtShortDate(r.date)}</Text></View>
+            <View style={{ flex: flexOf('Local'), paddingRight: 6 }}><Text style={s.tCell}>{local}</Text></View>
+            <View style={{ flex: flexOf('Horário Solicitado') }}><Text style={s.tCellMuted}>{schedule}</Text></View>
+            <View style={{ flex: flexOf('Total Horas') }}><Text style={s.tCell}>{totalH}</Text></View>
+            <View style={{ flex: flexOf('H.E.') }}><Text style={s.tCell}>{heHours}</Text></View>
+            {showMeal ? <View style={{ flex: flexOf('Alimentação') }}><Text style={s.tCellMuted}>{meal}</Text></View> : null}
+            <View style={{ flex: flexOf('Valor Base') }}><Text style={s.tCell}>{fmt(r.diaria)}</Text></View>
+            <View style={{ flex: flexOf('Subtotal') }}><Text style={{ ...s.tCell, fontFamily: 'Helvetica-Bold' }}>{fmt(r.subtotal)}</Text></View>
           </View>
         );
       })}
@@ -293,12 +297,12 @@ export function HoursOnlyTable({ rows, event }) {
         if (!w) schedule = 'Sem horas lançadas';
         else if (!w.entry_time && !w.exit_time) schedule = 'Deslocamento / Viagem';
         else schedule = `${w.entry_time || ''} às ${w.exit_time || ''}${r.status === 'estimado' ? ' (12 h automáticas)' : ''}`;
-        const local = w?.notes && r.status !== 'estimado' ? String(w.notes).substring(0, 26) : (event?.location || '-');
+        const local = w?.notes && r.status !== 'estimado' ? pdfText(String(w.notes).substring(0, 26)) : shortVenue(event?.location);
         const rowStyle = [s.tRow, i % 2 === 1 ? { backgroundColor: C.rowAlt } : {}];
         return (
           <View key={r.date || i} style={rowStyle} wrap={false}>
             <View style={{ flex: COL_HORAS[0].flex / totalFlex }}><Text style={s.tCell}>{fmtShortDate(r.date)}</Text></View>
-            <View style={{ flex: COL_HORAS[1].flex / totalFlex }}><Text style={s.tCell}>{local}</Text></View>
+            <View style={{ flex: COL_HORAS[1].flex / totalFlex, paddingRight: 6 }}><Text style={s.tCell}>{local}</Text></View>
             <View style={{ flex: COL_HORAS[2].flex / totalFlex }}><Text style={s.tCellMuted}>{schedule}</Text></View>
             <View style={{ flex: COL_HORAS[3].flex / totalFlex }}><Text style={{ ...s.tCell, fontFamily: 'Helvetica-Bold' }}>{r.totalHours ? `${r.totalHours}h` : '-'}</Text></View>
             <View style={{ flex: COL_HORAS[4].flex / totalFlex }}><Text style={s.tCell}>{r.overtimeHours ? `${r.overtimeHours}h` : '-'}</Text></View>
@@ -393,7 +397,7 @@ function ReimbursementTable({ expenses, event }) {
       </View>
       {reimbursable.map((exp, i) => {
         const cat = CATEGORY_LABELS[exp.category] || (exp.category || 'Outros');
-        const baseDesc = exp.notes || exp.title || exp.description || '-';
+        const baseDesc = pdfText(exp.notes || exp.title || exp.description || '-');
         const hasReceipt = Boolean(exp.receipt_data_url || exp.receipt_url);
         const who = exp.is_reimbursable
           ? ''
@@ -709,7 +713,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
                 {withReceipts.map((exp, idx) => {
                   const imgSrc = exp.receipt_data_url || exp.receipt_url;
                   const cat = CATEGORY_LABELS[exp.category] || (exp.category || 'Outros');
-                  const label = exp.title || exp.notes || exp.description || cat;
+                  const label = pdfText(exp.title || exp.notes || exp.description || cat);
                   return (
                     <View
                       key={exp.id || idx}
