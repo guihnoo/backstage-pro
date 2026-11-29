@@ -13,7 +13,7 @@ import { reconcileNFe } from '@/lib/nfeReconcile';
 import { useClients } from '@/lib/useClients';
 import { useAuth } from '@/lib/authContext';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
-import { findCompanyByCNPJ, upsertCompanyRecord } from '@/lib/companyService';
+import { enrichCompanyById, findCompanyByCNPJ, upsertCompanyRecord } from '@/lib/companyService';
 import { toast } from 'sonner';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { removePreviousNFe, replaceNFeFile, updateNFeWithLegacyFallback } from '@/lib/nfeFileSafety';
@@ -218,8 +218,18 @@ export default function NFeAttachment({ event, client, appAmount }) {
     setConferindo(true);
     try {
       const cnpj = String(analise.nfe_tomador_cnpj).replace(/\D/g, '');
-      const company = (await findCompanyByCNPJ(cnpj))
-        || (await upsertCompanyRecord({ name: analise.nfe_tomador_nome || clienteNome, trading_name: clienteNome, cnpj, source: 'nfe' }, user?.id));
+      const razao = analise.nfe_tomador_nome || null;
+      let company = await findCompanyByCNPJ(cnpj);
+      if (company?.id && razao && !company.legal_name) {
+        // Razão social da nota completa o catálogo (campo vazio entra direto).
+        company = (await enrichCompanyById(company.id, { legal_name: razao, source: 'nfe' }).catch(() => null)) || company;
+      }
+      if (!company) {
+        company = await upsertCompanyRecord(
+          { name: clienteNome || razao, trading_name: clienteNome, legal_name: razao, cnpj, source: 'nfe' },
+          user?.id,
+        );
+      }
       if (!company?.id) throw new Error('empresa não encontrada');
       await updateClient(client.id, { company_id: company.id });
       const next = { ...analise, cliente_reconhecido: true, cnpj_guardado: true };

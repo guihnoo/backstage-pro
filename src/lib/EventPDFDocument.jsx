@@ -449,7 +449,11 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
   // Dados completos do evento e contratante
   const clientName = client?.name || event?.client_name || 'Contratante';
   const eventTitle = event?.title && event.title !== clientName ? event.title : (event?.title || '');
-  const clientDoc = client?.cnpj || client?.cpf || '';
+  const clientDoc = client?.cnpj || client?.cpf || client?.company?.cnpj || '';
+  // Razão social do catálogo (a da nota) quando é diferente do nome que o usuário usa.
+  const clientLegal = client?.company?.legal_name && client.company.legal_name.trim().toLowerCase() !== String(clientName).trim().toLowerCase()
+    ? client.company.legal_name.trim()
+    : '';
   const clientContact = [client?.contact_name, client?.phone, client?.email].filter(Boolean).join(' · ');
   const locationParts = [
     event?.location,
@@ -541,6 +545,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
             <Text style={s.infoLabel}>CONTRATANTE &amp; EVENTO:</Text>
             <Text style={s.infoName}>{clientName}</Text>
             {eventTitle ? <Text style={s.infoDetail}>Evento: {eventTitle}</Text> : null}
+            {clientLegal ? <Text style={s.infoDetail}>Razão social: {clientLegal}</Text> : null}
             {clientDoc ? <Text style={s.infoDetail}>CNPJ/CPF: {clientDoc}</Text> : null}
             {clientContact ? <Text style={s.infoDetail}>Contato: {clientContact}</Text> : null}
             {location ? <Text style={s.infoDetail}>Local: {location}</Text> : null}

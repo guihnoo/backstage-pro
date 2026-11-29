@@ -198,7 +198,7 @@ export default function PublicClosingPage() {
       const blob = await pdf(
         <EventPDFDocument
           event={syntheticEvent}
-          client={{ name: client.name, cnpj: client.doc, contact_name: client.contact }}
+          client={{ name: client.name, cnpj: client.doc, contact_name: client.contact, company: { legal_name: client.legal_name || '' } }}
           work={syntheticWork}
           expenses={syntheticExpenses}
           profile={{
@@ -284,6 +284,9 @@ export default function PublicClosingPage() {
             <div className="min-w-0">
               <div className="font-tag text-[10px] text-[#a8a8a8]">PARA</div>
               <div className="text-base font-extrabold break-words">{client.name}</div>
+              {client.legal_name && client.legal_name.toLowerCase() !== String(client.name || '').toLowerCase() && (
+                <div className="text-[11px] text-[#a8a8a8]">Razão social: {client.legal_name}</div>
+              )}
               {client.doc && <div className="text-[11px] text-[#a8a8a8]">CNPJ/CPF: {client.doc}</div>}
             </div>
           </div>

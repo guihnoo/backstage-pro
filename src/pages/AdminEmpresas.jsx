@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Building2, Check, Loader2, RefreshCw, X, History, ListChecks } from 'lucide-react';
+import { Building2, Check, Loader2, RefreshCw, X, History, ListChecks, ShieldCheck, Wand2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAuth } from '@/lib/authContext';
@@ -16,8 +16,10 @@ import {
 import appToast from '@/lib/appToast';
 
 const FIELD_LABELS = {
-  name: 'Razão social',
-  trading_name: 'Nome',
+  name: 'Nome principal',
+  trading_name: 'Nome fantasia',
+  legal_name: 'Razão social',
+  aliases: 'Apelido',
   cnpj: 'CNPJ',
   logo_url: 'Logo',
   city: 'Cidade',
@@ -32,6 +34,80 @@ const FIELD_LABELS = {
   source: 'Origem',
   verified: 'Verificada',
 };
+
+const SOURCE_LABELS = {
+  receita: { text: 'Receita Federal', cls: 'border-[#ffd400]/50 text-[#ffd400]' },
+  nfe: { text: 'Nota fiscal', cls: 'border-[#ffd400]/50 text-[#ffd400]' },
+  usuario: { text: 'Digitado por usuário', cls: 'border-[#333333] text-[#a8a8a8]' },
+};
+
+/** Campo da sugestão → campo da resposta da busca por CNPJ (search-company). */
+const RECEITA_FIELD = {
+  name: 'name',
+  trading_name: 'trading_name',
+  legal_name: 'razao_social',
+  city: 'city',
+  state: 'state',
+  address: 'address',
+  website: 'website',
+  cnae: 'cnae',
+  porte: 'porte',
+  status: 'status',
+  cnpj: 'cnpj',
+};
+
+const norm = (v) =>
+  String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+async function consultarReceita(cnpj) {
+  const clean = String(cnpj || '').replace(/\D/g, '');
+  if (clean.length !== 14) return null;
+  const { data, error } = await supabase.functions.invoke('search-company', { body: { cnpj: clean } });
+  if (error || !data?.results?.length) return null;
+  return data.results[0];
+}
+
+function ReceitaCheck({ suggestion }) {
+  const [state, setState] = useState({ loading: false, data: null, done: false });
+  const cnpj = suggestion.company?.cnpj;
+  if (!cnpj) return <p className="text-[11px] text-[#666666]">Sem CNPJ no catálogo: não dá para conferir na Receita.</p>;
+  const key = RECEITA_FIELD[suggestion.field];
+  const check = async () => {
+    setState({ loading: true, data: null, done: false });
+    const data = await consultarReceita(cnpj);
+    setState({ loading: false, data, done: true });
+  };
+  if (!state.done) {
+    return (
+      <button type="button" onClick={check} disabled={state.loading}
+        className="text-xs font-semibold text-[#ffd400] inline-flex items-center gap-1.5 disabled:opacity-50">
+        {state.loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+        Conferir na Receita
+      </button>
+    );
+  }
+  if (!state.data) return <p className="text-[11px] text-[#a8a8a8]">A Receita não respondeu para este CNPJ.</p>;
+  const oficial = key ? state.data[key] : null;
+  const nomes = [state.data.razao_social, state.data.trading_name, state.data.name].map(norm).filter(Boolean);
+  const bate = suggestion.field === 'aliases'
+    ? nomes.some((n) => n.includes(norm(suggestion.suggested_value)) || norm(suggestion.suggested_value).includes(n))
+    : oficial && norm(oficial) === norm(suggestion.suggested_value);
+  return (
+    <div className="rounded-xl border border-[#2a2a2a] bg-[#0f0f0f] p-2.5 text-xs space-y-1" data-testid="receita-check">
+      <p className="text-[#888888]">
+        Receita: <span className="text-white">{state.data.razao_social || state.data.name}</span>
+        {state.data.trading_name ? <> · fantasia <span className="text-white">{state.data.trading_name}</span></> : null}
+        {state.data.status ? <> · {state.data.status}</> : null}
+      </p>
+      {key && suggestion.field !== 'aliases' && (
+        <p className="text-[#888888]">{FIELD_LABELS[suggestion.field]} na Receita: <span className="text-white">{oficial || 'vazio'}</span></p>
+      )}
+      <p className={bate ? 'text-[#ffd400] font-semibold' : 'text-[#ff2e88] font-semibold'}>
+        {bate ? '✓ A sugestão bate com a Receita' : '✗ A sugestão não bate com a Receita'}
+      </p>
+    </div>
+  );
+}
 
 const ACTION_LABELS = {
   criou: 'cadastrou',
@@ -163,6 +239,7 @@ export default function AdminEmpresas() {
         <div className="flex gap-1 bg-[#161616] p-1 rounded-xl border border-[#2a2a2a]">
           {[
             { id: 'sugestoes', label: 'Sugestões', icon: ListChecks },
+            { id: 'completar', label: 'Completar', icon: Wand2 },
             { id: 'historico', label: 'Histórico', icon: History },
           ].map((t) => (
             <button
@@ -193,18 +270,32 @@ export default function AdminEmpresas() {
             {suggestions.map((s) => (
               <div key={s.id} className="rounded-2xl border border-[#2a2a2a] bg-[#161616] p-4 space-y-3">
                 <div className="text-sm text-[#c8c8c8]">
-                  <span className="font-semibold text-white">{who(s.suggested_by)}</span> sugere trocar{' '}
-                  <span className="font-semibold">{FIELD_LABELS[s.field] || s.field}</span> de{' '}
-                  <span className="font-semibold text-white">{s.company?.trading_name || s.company?.name || 'empresa'}</span>
-                  <p className="text-xs text-[#888888] mt-0.5">{fmtDate(s.created_at)}</p>
+                  <span className="font-semibold text-white">{who(s.suggested_by)}</span>{' '}
+                  {s.field === 'aliases' ? 'chama' : 'sugere trocar'}{' '}
+                  {s.field === 'aliases' ? (
+                    <span className="font-semibold text-white">{s.company?.trading_name || s.company?.name || 'a empresa'}</span>
+                  ) : (
+                    <>
+                      <span className="font-semibold">{FIELD_LABELS[s.field] || s.field}</span> de{' '}
+                      <span className="font-semibold text-white">{s.company?.trading_name || s.company?.name || 'empresa'}</span>
+                    </>
+                  )}
+                  {s.field === 'aliases' ? <> de <span className="font-semibold text-white">“{s.suggested_value}”</span></> : null}
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full border ${(SOURCE_LABELS[s.source] || SOURCE_LABELS.usuario).cls}`}>
+                      {(SOURCE_LABELS[s.source] || SOURCE_LABELS.usuario).text}
+                    </span>
+                    <span className="text-xs text-[#888888]">{fmtDate(s.created_at)}</span>
+                  </div>
                 </div>
+                <ReceitaCheck suggestion={s} />
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-[11px] uppercase text-[#888888] mb-1">Atual</p>
+                    <p className="text-[11px] uppercase text-[#888888] mb-1">{s.field === 'aliases' ? 'Apelidos atuais' : 'Atual'}</p>
                     <Value field={s.field} value={s.current_value} />
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase text-[#888888] mb-1">Sugerido</p>
+                    <p className="text-[11px] uppercase text-[#888888] mb-1">{s.field === 'aliases' ? 'Novo apelido' : 'Sugerido'}</p>
                     <Value field={s.field} value={s.suggested_value} />
                   </div>
                 </div>
@@ -213,7 +304,7 @@ export default function AdminEmpresas() {
                     type="button"
                     disabled={busyId === s.id}
                     onClick={() => review(s.id, true)}
-                    className="flex-1 py-2 rounded-xl bg-[#ffd400]/90 text-white text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="flex-1 py-2 rounded-xl bg-[#ffd400] text-[#0a0a0a] text-sm font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <Check className="w-4 h-4" /> Aprovar
                   </button>
@@ -230,6 +321,8 @@ export default function AdminEmpresas() {
             ))}
           </div>
         )}
+
+        {tab === 'completar' && <CompletarComReceita />}
 
         {tab === 'historico' && (
           <ul className="space-y-2">
@@ -259,5 +352,65 @@ export default function AdminEmpresas() {
         )}
       </div>
     </NeonPageShell>
+  );
+}
+
+/** Empresas com CNPJ e sem razão social: busca na Receita e completa (dono do app passa direto). */
+function CompletarComReceita() {
+  const [rows, setRows] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [msg, setMsg] = useState({});
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from('companies')
+      .select('id, name, trading_name, legal_name, cnpj, city, state, cnae, porte, status, address')
+      .not('cnpj', 'is', null)
+      .order('name');
+    setRows((data || []).filter((c) => !c.legal_name || !c.city || !c.cnae));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const completar = async (c) => {
+    setBusy(c.id);
+    try {
+      const r = await consultarReceita(c.cnpj);
+      if (!r) { setMsg((m) => ({ ...m, [c.id]: 'A Receita não respondeu.' })); return; }
+      const patch = {};
+      const pares = { legal_name: r.razao_social, trading_name: r.trading_name, city: r.city, state: r.state, address: r.address, cnae: r.cnae, porte: r.porte, status: r.status };
+      for (const [k, v] of Object.entries(pares)) if (v && !c[k]) patch[k] = v;
+      if (!Object.keys(patch).length) { setMsg((m) => ({ ...m, [c.id]: 'Nada novo na Receita.' })); return; }
+      const { error } = await supabase.from('companies').update({ ...patch, verified: true, source: 'brasilapi' }).eq('id', c.id);
+      if (error) throw error;
+      setMsg((m) => ({ ...m, [c.id]: `Completado: ${Object.keys(patch).map((k) => FIELD_LABELS[k] || k).join(', ')}` }));
+      await load();
+    } catch (e) {
+      setMsg((m) => ({ ...m, [c.id]: e.message }));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (rows === null) return <div className="py-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#888888]" /></div>;
+  if (!rows.length) return <p className="text-sm text-[#888888] text-center py-8">Todas as empresas com CNPJ já estão completas.</p>;
+  return (
+    <ul className="space-y-2" data-testid="completar-receita">
+      <p className="text-xs text-[#888888]">Empresas com CNPJ faltando razão social, cidade ou atividade. Só preenche o que está vazio.</p>
+      {rows.map((c) => (
+        <li key={c.id} className="rounded-xl border border-[#2a2a2a] bg-[#161616] p-3 text-sm flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-semibold text-white truncate">{c.trading_name || c.name}</p>
+            <p className="text-xs text-[#888888]">CNPJ {c.cnpj}{c.legal_name ? ` · ${c.legal_name}` : ' · sem razão social'}</p>
+            {msg[c.id] && <p className="text-xs text-[#ffd400] mt-0.5">{msg[c.id]}</p>}
+          </div>
+          <button type="button" disabled={busy === c.id} onClick={() => completar(c)}
+            className="shrink-0 py-2 px-3 rounded-xl bg-[#ffd400] text-[#0a0a0a] text-xs font-bold disabled:opacity-50 inline-flex items-center gap-1.5">
+            {busy === c.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5" />}
+            Buscar na Receita
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

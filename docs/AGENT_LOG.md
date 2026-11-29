@@ -3320,3 +3320,11 @@ Registro cronológico de tarefas executadas por agentes.
 - **Mudança**: `src/lib/passwordCheck.js` consulta a base aberta Pwned Passwords (HaveIBeenPwned) por k-anonymity: só os 5 primeiros caracteres do SHA-1 saem do aparelho, sem chave e sem custo. Cadastro (`SignupNew`) e nova senha (`ResetPassword`) recusam senha vazada. Sem internet/serviço fora: não bloqueia.
 - **Testes**: `passwordCheck.test.js` (5). Lint ok.
 - **Deploy**: não. PR aberto.
+
+### 2026-11-29 — Catálogo de empresas: razão social, apelidos e aprovação (Claude Code — branch `feat/catalogo-empresas`)
+- **Pedido**: "tem empresas com nome que não é o mesmo do CNPJ que emitimos a nota… agregar o máximo de infos… chega pra mim só dar o ok".
+- **Achado**: o banco já protegia o catálogo (gatilho `companies_somente_enriquecer`), mas troca de dado existente era **descartada em silêncio**; o criador ainda trocava tudo.
+- **Migração 051** (`051_catalogo_razao_social_apelidos.sql`, **não aplicada**: o teste no banco pediu confirmação ao Guih e expirou): `legal_name` (razão social), `aliases`, `search_text`; troca de valor existente e apelido novo viram sugestão com origem (Receita / nota / usuário); aprovação soma apelido; histórico inclui os campos novos.
+- **App**: busca por qualquer nome (principal, fantasia, razão social, apelido) ou CNPJ; nome dado ao cliente vira apelido (não troca o oficial); nota fiscal completa a razão social; Admin → Catálogo com origem da sugestão, "Conferir na Receita" e aba "Completar" (busca na Receita para empresas com CNPJ); PDF e link do fechamento mostram razão social + CNPJ do contratante.
+- **Testes**: companyEnrichment (+3, 1 atualizado). Unit 521 ok. Lint e build ok. `e2e/helpers/dbSchema.js` atualizado.
+- **Deploy**: não. **Aplicar a 051 antes do merge** (o app passa a buscar por `search_text`).
