@@ -30,7 +30,7 @@ export function buildClosingShareData({
     event?.nfe_analise?.prestador_cnpj ||
     '';
   const pixKey = userSettings?.pix_key || profile?.pix_key || '';
-  const pixKeyType = userSettings?.pix_key_type || profile?.pix_key_type || 'Chave PIX';
+  const pixKeyType = userSettings?.pix_key_type || profile?.pix_key_type || '';
   const clientName = client?.name || event?.client_name || 'Contratante';
 
 

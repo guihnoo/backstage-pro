@@ -2,6 +2,8 @@ import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/render
 import { buildEventClosing } from './eventClosing';
 import { getCategoryLabel } from './categoryConfig';
 import { generatePixPayload } from './pixPayload';
+import { pixKeyLabel, formatPixKeyForDisplay } from './pixKey';
+import { expensePeriodNote } from './expensePeriod';
 
 // ── Palette (matches the reference PDF) ──────────────────────────────────────
 const C = {
@@ -375,7 +377,7 @@ const CATEGORY_LABELS = {
   outros:       'Outros',
 };
 
-function ReimbursementTable({ expenses }) {
+function ReimbursementTable({ expenses, event }) {
   const reimbursable = expenses;
   if (reimbursable.length === 0) return null;
   const totalFlex = COL3.reduce((s, c) => s + c.flex, 0);
@@ -398,7 +400,8 @@ function ReimbursementTable({ expenses }) {
           : exp.paid_by === 'client_paid'
             ? ' [Cliente pagou na hora: não entra no valor a receber]'
             : ' [Eu paguei: não entra para o cliente]';
-        const desc = `${baseDesc}${hasReceipt ? ' (Comprovante anexo)' : ''}${who}`;
+        const period = expensePeriodNote(exp, event);
+        const desc = `${period ? `${period}: ` : ''}${baseDesc}${hasReceipt ? ' (Comprovante anexo)' : ''}${who}`;
         const rowStyle = [s.tRow, i % 2 === 1 ? { backgroundColor: C.rowAlt } : {}];
         return (
           <View key={exp.id || i} style={rowStyle} wrap={false}>
@@ -441,7 +444,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
   const prestadorEmail = reportSettings.email || profile.email || '';
   const prestadorDoc = reportSettings.cpf_cnpj || profile.cnpj || profile.cpf_cnpj || event?.nfe_analise?.prestador_cnpj || '';
   const pixKey = hideValues ? '' : (reportSettings.pix_key || profile.pix_key || '');
-  const pixKeyType = reportSettings.pix_key_type || profile.pix_key_type || 'Chave PIX';
+  const pixKeyType = reportSettings.pix_key_type || profile.pix_key_type || '';
 
   // Dados completos do evento e contratante
   const clientName = client?.name || event?.client_name || 'Contratante';
@@ -489,6 +492,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
   const pixPayloadStr = pixKey
     ? generatePixPayload({
         pixKey,
+        pixKeyType,
         merchantName: prestadorName,
         merchantCity: profile.city || event?.location_city || 'Brasil',
         amount: totalReceber,
@@ -571,7 +575,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
             <SectionTitle>
               {hasHE ? '3.' : '2.'} LOGÍSTICA E REEMBOLSOS AUTORIZADOS
             </SectionTitle>
-            <ReimbursementTable expenses={expenses} />
+            <ReimbursementTable expenses={expenses} event={event} />
           </View>
         )}
 
@@ -671,8 +675,8 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
                   Favorecido: {prestadorName}{prestadorDoc ? ` (${prestadorDoc})` : ''} · Valor integral: {fmt(totalReceber)}
                 </Text>
                 <View style={s.pixKeyRow}>
-                  <Text style={s.pixKeyLabel}>{pixKeyType}:</Text>
-                  <Text style={s.pixKeyVal}>{pixKey}</Text>
+                  <Text style={s.pixKeyLabel}>{pixKeyLabel(pixKey, pixKeyType)}:</Text>
+                  <Text style={s.pixKeyVal}>{formatPixKeyForDisplay(pixKey, pixKeyType)}</Text>
                 </View>
                 {pixPayloadStr ? (
                   <View style={s.pixPayloadBox}>

@@ -35,8 +35,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useEvents } from '@/lib/useEvents';
 import { isDoneEvent } from '@/lib/eventFinance';
 import DeleteAccountDialog from '@/components/profile/DeleteAccountDialog';
-
-const PIX_TYPES = ['CPF', 'CNPJ', 'E-mail', 'Telefone', 'Chave aleatória'];
+import { PIX_TYPES, detectPixKeyType, resolvePixKeyType, pixKeyWarning } from '@/lib/pixKey';
 
 const ABERTAS_KEY = 'bp_perfil_abertas';
 function loadAbertas() {
@@ -101,7 +100,7 @@ function sameFields(a, b) {
 function settingsToPix(settings) {
   return {
     pix_key: settings?.pix_key || '',
-    pix_key_type: settings?.pix_key_type || 'CPF',
+    pix_key_type: resolvePixKeyType(settings?.pix_key, settings?.pix_key_type) || settings?.pix_key_type || '',
     cpf_cnpj: settings?.cpf_cnpj || '',
     report_subtitle: settings?.report_subtitle || '',
   };
@@ -250,7 +249,7 @@ export default function ProfileSimple() {
       if (temPix) {
         const r = await upsertSettings({
           pix_key: pixForm.pix_key.trim(),
-          pix_key_type: pixForm.pix_key_type,
+          pix_key_type: resolvePixKeyType(pixForm.pix_key, pixForm.pix_key_type) || pixForm.pix_key_type || null,
           cpf_cnpj: pixForm.cpf_cnpj.trim() || null,
           report_subtitle: pixForm.report_subtitle.trim() || null,
         });
@@ -585,11 +584,22 @@ export default function ProfileSimple() {
                 id="pix-key"
                 type="text"
                 value={pixForm.pix_key}
-                onChange={(e) => setPixForm((f) => ({ ...f, pix_key: e.target.value }))}
-                placeholder="sua@chave.pix"
+                onChange={(e) => {
+                  const v = e.target.value;
+                  const detected = detectPixKeyType(v);
+                  setPixForm((f) => ({ ...f, pix_key: v, pix_key_type: detected || f.pix_key_type }));
+                }}
+                placeholder="Celular, CPF, CNPJ, e-mail ou chave aleatória"
                 className={fieldCls}
               />
             </div>
+            {pixKeyWarning(pixForm.pix_key, pixForm.pix_key_type) ? (
+              <p className="text-[11px] text-[#ffd400] mt-1" data-testid="pix-key-warning">
+                {pixKeyWarning(pixForm.pix_key, pixForm.pix_key_type)}
+              </p>
+            ) : pixForm.pix_key.trim() && pixForm.pix_key_type ? (
+              <p className="text-[11px] text-[#888888] mt-1">Tipo reconhecido: {pixForm.pix_key_type}.</p>
+            ) : null}
           </div>
           <div>
             <label htmlFor="profile-cpf-cnpj" className={labelCls}>CPF ou CNPJ (MEI)</label>

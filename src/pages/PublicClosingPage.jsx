@@ -4,6 +4,7 @@ import { Check, Copy, Download, ExternalLink } from 'lucide-react';
 import { fetchClosingShare, notifyClosingPaid } from '@/lib/closingShareLink';
 import { generatePixQrDataUrl, generatePixPayload } from '@/lib/pixPayload';
 import appToast from '@/lib/appToast';
+import { normalizePixKey, pixKeyLabel, formatPixKeyForDisplay } from '@/lib/pixKey';
 
 const fmtBRL = (v) =>
   `R$ ${Number(v || 0).toLocaleString('pt-BR', {
@@ -50,6 +51,7 @@ export default function PublicClosingPage() {
     try {
       return generatePixPayload({
         pixKey: data.pix.key,
+        pixKeyType: data.pix.type,
         merchantName: data.provider?.name || 'Prestador',
         merchantCity: (data.provider?.city || 'Brasil').split(' - ')[0] || 'Brasil',
         amount: data.closing?.total || 0,
@@ -72,6 +74,7 @@ export default function PublicClosingPage() {
     if (data?.pix?.key) {
       generatePixQrDataUrl({
         pixKey: data.pix.key,
+        pixKeyType: data.pix.type,
         merchantName: data.provider?.name || 'Prestador',
         merchantCity: (data.provider?.city || 'Brasil').split(' - ')[0] || 'Brasil',
         amount: data.closing?.total || 0,
@@ -124,7 +127,7 @@ export default function PublicClosingPage() {
 
   const handleCopyKey = async () => {
     if (!pix?.key) return;
-    await navigator.clipboard?.writeText(pix.key);
+    await navigator.clipboard?.writeText(normalizePixKey(pix.key, pix.type));
     setCopiedKey(true);
     appToast.success('Chave PIX copiada!');
     setTimeout(() => setCopiedKey(false), 2500);
@@ -214,7 +217,7 @@ export default function PublicClosingPage() {
             phone: provider.phone,
             email: provider.email,
             pix_key: pix?.key,
-            pix_key_type: pix?.type || 'Chave PIX',
+            pix_key_type: pix?.type || '',
             pix_qr_data_url: qrDataUrl || null,
           }}
         />
@@ -343,8 +346,8 @@ export default function PublicClosingPage() {
                     <img src={qrDataUrl} alt="QR Code PIX" className="w-[84px] h-[84px] rounded-lg bg-white p-1.5 shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs text-[#c8c8c8]">Chave ({pix.type || 'PIX'})</div>
-                    <div className="text-[13px] font-extrabold break-all">{pix.key}</div>
+                    <div className="text-xs text-[#c8c8c8]">{pixKeyLabel(pix.key, pix.type)}</div>
+                    <div className="text-[13px] font-extrabold break-all">{formatPixKeyForDisplay(pix.key, pix.type)}</div>
                     <button
                       type="button"
                       onClick={handleCopyKey}

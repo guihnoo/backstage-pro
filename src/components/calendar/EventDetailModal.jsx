@@ -60,6 +60,8 @@ import { applyAuto12Hours } from '@/api/functions';
 import { useStatusToggle } from '@/lib/useStatusToggle';
 import { openWhatsAppCharge, buildEventReport, buildChargeMessage, buildProposalMessage } from '@/lib/whatsapp';
 import { generatePixPayload, generatePixQrDataUrl, buildPixWhatsAppMessage } from '@/lib/pixPayload';
+import { PIX_TYPES, detectPixKeyType, resolvePixKeyType } from '@/lib/pixKey';
+import { expensePeriodNote } from '@/lib/expensePeriod';
 import { createClosingShareLink } from '@/lib/closingShareLink';
 import { startTimer, getTimer, stopTimer } from '@/lib/timerStore';
 import appToast from '@/lib/appToast';
@@ -277,7 +279,7 @@ export default function EventDetailModal({
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [showExpenses, setShowExpenses] = useState(true);
   const [editingPixInline, setEditingPixInline] = useState(false);
-  const [quickPixType, setQuickPixType] = useState('CPF');
+  const [quickPixType, setQuickPixType] = useState('Telefone');
   const [quickPixKey, setQuickPixKey] = useState('');
   const [savingQuickPix, setSavingQuickPix] = useState(false);
   const [locDraft, setLocDraft] = useState({
@@ -292,7 +294,7 @@ export default function EventDetailModal({
   useEffect(() => {
     if (userSettings) {
       setQuickPixKey(userSettings.pix_key || '');
-      setQuickPixType(userSettings.pix_key_type || 'CPF');
+      setQuickPixType(resolvePixKeyType(userSettings.pix_key, userSettings.pix_key_type) || 'Telefone');
     }
   }, [userSettings]);
 
@@ -302,7 +304,7 @@ export default function EventDetailModal({
     try {
       await upsertUserSettings({
         pix_key: quickPixKey.trim(),
-        pix_key_type: quickPixType,
+        pix_key_type: resolvePixKeyType(quickPixKey, quickPixType) || quickPixType,
       });
       setEditingPixInline(false);
       appToast.success('Chave PIX salva!', { description: 'Já incluída no PDF e na cobrança do evento.' });
@@ -418,6 +420,7 @@ export default function EventDetailModal({
     const amount = receivableAmount;
     const payload = generatePixPayload({
       pixKey,
+      pixKeyType: userSettings?.pix_key_type,
       merchantName: userSettings?.report_full_name || profile?.full_name || 'Tecnico',
       merchantCity: event.location_city || 'Brasil',
       amount,
@@ -435,6 +438,7 @@ export default function EventDetailModal({
     const amount = receivableAmount;
     const payload = generatePixPayload({
       pixKey,
+      pixKeyType: userSettings?.pix_key_type,
       merchantName: userSettings?.report_full_name || profile?.full_name || 'Tecnico',
       merchantCity: event.location_city || 'Brasil',
       amount,
@@ -445,7 +449,7 @@ export default function EventDetailModal({
       eventTitle: event.title,
       amount,
       pixKey,
-      pixKeyType: userSettings?.pix_key_type || 'Chave PIX',
+      pixKeyType: userSettings?.pix_key_type,
       pixPayloadStr: payload,
     });
     if (phone) {
@@ -484,11 +488,12 @@ export default function EventDetailModal({
 
   const buildFullReportMessage = () => {
     const pixKey = userSettings?.pix_key || '';
-    const pixKeyType = userSettings?.pix_key_type || 'Chave PIX';
+    const pixKeyType = userSettings?.pix_key_type || '';
     const providerName = userSettings?.report_full_name || profile?.name || profile?.full_name || '';
     const pixPayloadStr = pixKey
       ? generatePixPayload({
           pixKey,
+          pixKeyType,
           merchantName: providerName || 'Tecnico',
           merchantCity: profile?.city || event.location_city || 'Brasil',
           amount: receivableAmount,
@@ -549,6 +554,7 @@ export default function EventDetailModal({
     if (pixKey) {
       pixQrDataUrl = await generatePixQrDataUrl({
         pixKey,
+        pixKeyType: userSettings?.pix_key_type,
         merchantName: providerName,
         merchantCity: profile?.city || event?.location_city || 'Brasil',
         amount: receivableAmount,
@@ -1708,6 +1714,9 @@ export default function EventDetailModal({
                                   <AlertTriangle className="w-2.5 h-2.5" />reembolsável
                                 </span>
                               )}
+                              {expensePeriodNote(exp, event) && (
+                                <span className="text-[10px] text-[#a8a8a8]">· {expensePeriodNote(exp, event).toLowerCase()}</span>
+                              )}
                               {exp.paid_by === 'client_paid' && (
                                 <span className="text-[10px] text-[#a8a8a8]">· cliente pagou na hora</span>
                               )}
@@ -1805,14 +1814,19 @@ export default function EventDetailModal({
                         onChange={(e) => setQuickPixType(e.target.value)}
                         className="h-11 rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white"
                       >
-                        {['CPF', 'CNPJ', 'E-mail', 'Telefone', 'Chave aleatória'].map((t) => (
+                        {PIX_TYPES.map((t) => (
                           <option key={t} value={t}>{t}</option>
                         ))}
                       </select>
                       <input
                         type="text"
                         value={quickPixKey}
-                        onChange={(e) => setQuickPixKey(e.target.value)}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setQuickPixKey(v);
+                          const detected = detectPixKeyType(v);
+                          if (detected) setQuickPixType(detected);
+                        }}
                         placeholder="Sua chave PIX..."
                         className="h-11 flex-1 min-w-[150px] rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400]"
                       />
