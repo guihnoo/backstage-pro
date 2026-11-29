@@ -3307,3 +3307,10 @@ Registro cronológico de tarefas executadas por agentes.
 - **Testes**: `pixKey.test.js`, `expensePeriod.test.js`; `whatsappReport.test.js` atualizado para o novo rótulo. Unit 507 ok (offlineDb precisa do chromium). Lint ok. Build ok. PDF de teste conferido (rótulo, `+5519...`, deslocamento).
 - **Auditoria fase 1**: RLS/storage/funções/advisors e inventário de rotas → projeto `claude/auditoria-app-2026-11-28.md` (15 achados).
 - **Deploy**: não. PR aberto, aguardando ok.
+
+### 2026-11-29 — CHEGUEI com vários trabalhos no dia (Claude Code — branch `feat/cheguei-varios-trabalhos`)
+- **Pedido**: "qual trabalho pode aparecer primeiro o do primeiro do dia e o segundo abaixo pelo horário".
+- **Mudança**: `pickEventosHoje` em `useHomeDashboard.js` (turno aberto → por horário de início, sem horário por último → encerrados no fim); Home mostra o principal em "PRÓXIMO SHOW" e os outros em "TAMBÉM HOJE", cada um com CHEGUEI; "em cena" agora confere o registro do próprio evento (antes pegava qualquer registro do dia).
+- **Junto**: `pixKey.js` mantém código de país explícito (achado P2 do Codex no PR #17, que ficou fora do merge).
+- **Testes**: `eventosHoje.test.js` (4). Unit 511 ok (offlineDb precisa do chromium). Lint e build ok.
+- **Deploy**: não. PR aberto.
