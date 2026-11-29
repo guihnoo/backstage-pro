@@ -30,17 +30,29 @@ export async function pwnedCount(password, { fetchImpl = globalThis.fetch, timeo
     const suffix = hash.slice(5);
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-    let res;
-    try {
-      res = await fetchImpl(`${RANGE_URL}${prefix}`, {
-        headers: { 'Add-Padding': 'true' },
-        signal: ctrl?.signal,
-      });
-    } finally {
+    let timedOut;
+    const deadline = new Promise((resolve) => {
+      timedOut = setTimeout(() => resolve(null), timeoutMs);
+    });
+    // O prazo vale até o fim da leitura da resposta (cabeçalho rápido + corpo travado não prende o cadastro).
+    const body = await Promise.race([
+      (async () => {
+        const res = await fetchImpl(`${RANGE_URL}${prefix}`, {
+          headers: { 'Add-Padding': 'true' },
+          signal: ctrl?.signal,
+        });
+        if (!res?.ok) return null;
+        return res.text();
+      })(),
+      deadline,
+    ]).finally(() => {
+      clearTimeout(timedOut);
       if (timer) clearTimeout(timer);
+    });
+    if (body == null) {
+      ctrl?.abort();
+      return null;
     }
-    if (!res?.ok) return null;
-    const body = await res.text();
     for (const line of body.split('\n')) {
       const [s, count] = line.trim().split(':');
       if (s === suffix) return Number(count) || 0;

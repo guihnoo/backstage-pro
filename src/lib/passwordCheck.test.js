@@ -34,6 +34,13 @@ describe('passwordCheck (Pwned Passwords, k-anonymity)', () => {
     expect(await checkNewPassword('password', { fetchImpl: fakeFetch('', false) })).toBe('');
   });
 
+  it('resposta que trava no meio respeita o prazo e não bloqueia', async () => {
+    const stalled = async () => ({ ok: true, text: () => new Promise(() => {}) });
+    const t0 = Date.now();
+    expect(await pwnedCount('password', { fetchImpl: stalled, timeoutMs: 50 })).toBeNull();
+    expect(Date.now() - t0).toBeLessThan(1000);
+  });
+
   it('continua exigindo 6 caracteres', async () => {
     expect(await checkNewPassword('12345', { fetchImpl: fakeFetch('') })).toMatch(/6 caracteres/);
   });
