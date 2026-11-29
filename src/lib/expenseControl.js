@@ -36,8 +36,11 @@ export function expenseSummary(expenses = []) {
     const who = expensePaidBy(e);
     if (who === 'client_reimburses') {
       if (e.reimbursed) reembolsado += amount(e);
-      else aReceber += amount(e);
-      if (!e.receipt_url) semComprovante += 1;
+      else {
+        aReceber += amount(e);
+        // Já reembolsado não precisa mais de comprovante para cobrar.
+        if (!e.receipt_url) semComprovante += 1;
+      }
     } else if (who === 'self') meuCusto += amount(e);
     else clientePagou += amount(e);
   }
@@ -55,7 +58,7 @@ export function filterExpenses(expenses = [], filter = 'todas') {
     case 'a_reembolsar':
       return expenses.filter((e) => expensePaidBy(e) === 'client_reimburses' && !e.reimbursed);
     case 'sem_comprovante':
-      return expenses.filter((e) => expensePaidBy(e) === 'client_reimburses' && !e.receipt_url);
+      return expenses.filter((e) => expensePaidBy(e) === 'client_reimburses' && !e.reimbursed && !e.receipt_url);
     case 'meu_custo':
       return expenses.filter((e) => expensePaidBy(e) === 'self');
     case 'cliente_pagou':

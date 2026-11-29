@@ -9,6 +9,7 @@ const list = [
   { id: 5, amount: 100, paid_by: 'client_reimburses', reimbursed: true, receipt_url: 'y' },
   { id: 6, amount: 50, is_reimbursable: true }, // antiga, sem paid_by
   { id: 7, amount: 20 }, // antiga, não reembolsável
+  { id: 8, amount: 15, paid_by: 'client_reimburses', reimbursed: true }, // já reembolsado, sem recibo
 ];
 
 describe('controle de despesas por quem paga', () => {
@@ -20,7 +21,7 @@ describe('controle de despesas por quem paga', () => {
   it('soma cada grupo (valor em texto também conta)', () => {
     const s = expenseSummary(list);
     expect(s.aReceber).toBe(307.93);
-    expect(s.reembolsado).toBe(100);
+    expect(s.reembolsado).toBe(115);
     expect(s.meuCusto).toBe(50);
     expect(s.clientePagou).toBe(40);
     expect(s.semComprovante).toBe(2);
@@ -31,6 +32,6 @@ describe('controle de despesas por quem paga', () => {
     expect(filterExpenses(list, 'sem_comprovante').map((e) => e.id)).toEqual([2, 6]);
     expect(filterExpenses(list, 'meu_custo').map((e) => e.id)).toEqual([4, 7]);
     expect(filterExpenses(list, 'cliente_pagou').map((e) => e.id)).toEqual([3]);
-    expect(filterExpenses(list, 'todas')).toHaveLength(7);
+    expect(filterExpenses(list, 'todas')).toHaveLength(8);
   });
 });
