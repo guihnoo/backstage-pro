@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { hardNavigate } from '@/lib/hardNavigate';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { checkNewPassword } from '@/lib/passwordCheck';
 import {
   AuthScreen,
   AuthLabel,
@@ -34,6 +35,8 @@ export default function ResetPassword() {
     setError(null);
     try {
       setLoading(true);
+      const weak = await checkNewPassword(password);
+      if (weak) { setError(weak); return; }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       setDone(true);

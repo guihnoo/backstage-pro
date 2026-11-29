@@ -12,6 +12,7 @@ import {
   AuthNotice,
   AA_INPUT_CLASS,
 } from '@/components/auth/AllAccessAuth';
+import { checkNewPassword } from '@/lib/passwordCheck';
 import appToast from '@/lib/appToast';
 
 /** Nome provisório da credencial, tirado do começo do e-mail enquanto a pessoa digita. */
@@ -53,6 +54,8 @@ export default function SignupNew() {
     try {
       setLoading(true);
       setError(null);
+      const weak = await checkNewPassword(password);
+      if (weak) { setError(weak); return; }
       await signUp(email, password);
       setSuccess(true);
     } catch (err) {

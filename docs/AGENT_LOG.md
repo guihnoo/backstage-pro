@@ -3315,4 +3315,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Causa real do caso do Guih (24–27/11)**: o job da Fox foi marcado "realizado" no meio (status `completed`) e a Home só olhava `pending`/`confirmed` → mostrava o próximo (Disney Celebra). Agora um trabalho que acontece hoje aparece no CHEGUEI mesmo marcado como realizado (só cancelado some).
 - **Correção de diagnóstico**: "Trabalho sincronia" é de **outra conta** (outro usuário), não duplicado do Guih; nada foi alterado nessa conta. Consultas de auditoria agora sempre filtram por `user_id`.
 - **Testes**: `eventosHoje.test.js` (5, inclui caso Fox). Unit 511 ok (offlineDb precisa do chromium). Lint e build ok.
+### 2026-11-29 — Senha vazada bloqueada de graça (Claude Code — branch `feat/senha-vazada`)
+- **Pedido**: "desde que seja grátis, deve existir algum open source". Supabase só tem a opção no plano Pro (projeto é free).
+- **Mudança**: `src/lib/passwordCheck.js` consulta a base aberta Pwned Passwords (HaveIBeenPwned) por k-anonymity: só os 5 primeiros caracteres do SHA-1 saem do aparelho, sem chave e sem custo. Cadastro (`SignupNew`) e nova senha (`ResetPassword`) recusam senha vazada. Sem internet/serviço fora: não bloqueia.
+- **Testes**: `passwordCheck.test.js` (5). Lint ok.
 - **Deploy**: não. PR aberto.
