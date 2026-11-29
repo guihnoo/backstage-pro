@@ -126,6 +126,9 @@ export default function ExpenseForm({
   // Preenche só ao abrir (antes: cada recarga da despesa/lista apagava o que foi digitado).
   const seedKey = open ? `${expense?.id || 'nova'}|${initialEvent || ''}|${JSON.stringify(prefillData || null)}` : null;
   useSeedOnOpen(seedKey, () => {
+    // Nova sessão do formulário: nada do recibo anterior pode sobrar (dica da IA e pergunta de categoria).
+    setReceiptInfo(null);
+    setCategoryQuestion(null);
     const seed = expense || prefillData || {};
     const km = seed.category === KM_CATEGORY ? mileageFromExpense(seed) : null;
     const paidBy = seed.paid_by || ((seed.is_reimbursable ?? Boolean(initialEvent)) ? 'client_reimburses' : 'self');
@@ -481,7 +484,7 @@ export default function ExpenseForm({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => { setField('receipt_url', ''); setReceiptInfo(null); }}
+                      onClick={() => { setField('receipt_url', ''); setReceiptInfo(null); setCategoryQuestion(null); }}
                       className="text-[#ff2e88] hover:text-[#ff2e88] hover:bg-[#ff2e88]/10 h-8 px-2"
                     >
                       <Trash2 className="w-4 h-4" />
