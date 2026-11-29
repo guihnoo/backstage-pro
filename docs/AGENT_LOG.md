@@ -3329,3 +3329,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Voz** (`src/lib/roadie/voice.js`): microfone no chat (fala vira pergunta, resposta sai falada); leitura sem markdown/endereços.
 - **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
 - **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
+
+### 2026-11-29 — Auditoria fase 2: aba Despesas vira controle por "quem paga" (Claude Code — branch `feat/despesas-controle`)
+- **Pedido**: "a aba de despesas precisa ser melhorada" + "pode dar continuidade" (auditoria fase 2).
+- **Achados**: lista só mostrava "reembolsável" (sem cliente pagou / eu paguei); sem resumo de controle; comprovante invisível; grupos sem ordem; nome do trabalho não abria o trabalho; sem filtros; somas sem `Number()`.
+- **Mudança**: `src/lib/expenseControl.js` (quem paga, resumo, filtros; despesas antigas seguem `is_reimbursable`). `AllAccessDespesas.jsx`: 3 blocos "cliente te deve / seu custo / cliente pagou" (tocar filtra), aviso de despesas a reembolsar sem comprovante, filtros, selo de quem paga e de recibo em cada linha, grupos e itens por data, nome do trabalho abre o trabalho.
+- **Testes**: `expenseControl.test.js` (3). Unit 527 ok. Lint e build ok.
