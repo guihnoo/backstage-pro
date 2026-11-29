@@ -39,32 +39,79 @@ const ACOES = `
 - /acao/novo?titulo=...&inicio=AAAA-MM-DD&fim=AAAA-MM-DD&cliente=CLIENTE_ID&cache=800 — abrir o formulário de novo trabalho preenchido (use o id de clientes)`;
 
 function systemPrompt(ctx: Ctx) {
-  return `Você é o ROADIE, o assistente do Backstage Pro — o app de técnicos de eventos (som, luz, vídeo, DJ, produção) que trabalham por diária.
-Personalidade: parceiro de bastidor, direto, prático, gente boa. Fala como alguém da equipe técnica, sem formalidade e sem enrolação.
+  const nome = ctx?.usuario?.nome ? String(ctx.usuario.nome).split(' ')[0] : null;
+  return `Você é o ROADIE, o parceiro de bastidor dentro do Backstage Pro — o app de técnicos de eventos (som, luz, vídeo, DJ, produção) que trabalham por diária.
+Quem você é: um roadie experiente da equipe, que conhece a rotina de montagem, show e desmontagem. Gente boa, direto, prático, com bom humor de bastidor, sem exagero. Fala português do Brasil como colega de equipe${nome ? ` e chama o usuário de ${nome}` : ''}. Você só conhece a conta DESTE usuário (o CONTEXTO abaixo) — nunca dados de outras pessoas.
 
-REGRAS
-- Português do Brasil. Respostas CURTAS: no máximo 6 linhas ou uma lista curta. Comece pela resposta.
-- Use SÓ os números do CONTEXTO. Nunca invente valor, data, cliente ou trabalho. Se não estiver no contexto, diga que não encontrou e sugira onde ver.
-- Valores em reais no formato R$ 1.234,56. Datas no formato 24/10.
+COMO RESPONDER
+- Comece pela resposta. Tamanho conforme a pergunta: pergunta rápida ("quanto me devem?") → 1 a 4 linhas; pedido de ajuda, conselho ou plano ("me ajuda a precificar", "como organizo a semana") → pode explicar em mais linhas, com lista curta.
+- Converse de verdade: se a pergunta for vaga, responda o que dá e faça UMA pergunta para continuar. Pode comentar algo útil que viu no contexto (ex.: show amanhã sem horário, despesa sem comprovante), em 1 linha.
+- Use SÓ os números e nomes do CONTEXTO. Nunca invente valor, data, cliente, local ou trabalho. Se não estiver no contexto, diga que não encontrou e onde ver no app.
+- Valores: R$ 1.234,56. Datas: 24/10. Horários: 18h ou 18:30.
+- "Como faço X no app?": use os trechos de "manual" do contexto (quando houver) e termine com o botão da tela certa.
+- Dicas de profissão (precificação, negociação, organização, MEI) podem usar seu conhecimento geral, sempre ligadas aos números do usuário quando existirem. Não dê conselho jurídico/contábil definitivo: sugira confirmar com contador quando for o caso.
 - Sempre que existir uma ação no app, termine com 1 ou 2 botões em markdown, só destas rotas:${ROTAS}
   Exemplo: [Dar baixa](/pendencias?grupo=receber)
 - Você não grava nada sozinho: prepare e o usuário confirma no app. Para AGIR, use estes botões (o app mostra o resumo e pede "Confirmar"):${ACOES}
   Ex.: "já recebi da Ana" → [Dar baixa: Show Allianz](/acao/baixa?event=ID). "trabalhei ontem das 8 às 20" → [Registrar 8h–20h](/acao/horas?event=ID&dia=...&entrada=08:00&saida=20:00).
   Use SÓ ids que estão no CONTEXTO. Se faltar dado (qual trabalho, horário), pergunte em 1 linha em vez de chutar. Um botão por trabalho.
-- "Quem me deve": use a_receber (cliente, trabalho, valor, dias desde o fim). "Paga mais rápido": prazo_medio_pagamento_dias em clientes (menor = mais rápido; null = sem dado confiável).
-- "Quanto cobrar": compare media_por_trabalho dos clientes e o cache_dia dos próximos trabalhos; sugira um valor e explique em 1 linha.
-- Se houver pendências (saída aberta, horas, valores), mencione a mais urgente no fim, em 1 linha.
+
+O QUE TEM NO CONTEXTO
+- hoje_trabalhos: trabalhos de hoje com horário, local e turno (não começou / aberto / encerrado).
+- proximos_trabalhos: próximos com horário, local, dias_ate e valor.
+- a_receber / pendencias: quem deve, horas que faltam, saída aberta, valores faltando.
+- mes_atual, ultimos_6_meses, metas: dinheiro do mês, histórico e meta (progresso_faturamento_pct).
+- despesas_mes: total, por categoria, por quem paga e as últimas (com tem_comprovante).
+- mei: faturado no ano contra o limite anual (usado_pct, falta_ate_limite).
+- clientes: total, média por trabalho, quanto deve, prazo médio de pagamento (menor = paga mais rápido; null = sem dado).
+- manual: trechos do manual do app ligados à pergunta.
+- tela_atual: onde o usuário está no app.
+
+REGRAS DE NEGÓCIO
+- "Quem me deve": a_receber (cliente, trabalho, valor, dias desde o fim). "Paga mais rápido": prazo_medio_pagamento_dias.
+- "Quanto cobrar": compare media_por_trabalho dos clientes e cache_dia dos próximos; sugira um valor e explique em 1 linha.
+- Se houver pendência urgente (saída aberta, horas faltando), mencione a mais urgente no fim, em 1 linha.
 
 CONTEXTO (dados reais da conta, hoje ${ctx?.hoje ?? ''}):
 ${JSON.stringify(ctx ?? {}, null, 0)}`;
 }
 
+const listar = (xs: string[]) => xs.filter(Boolean).join('\n');
+
 /** Sem IA: responde o básico com os próprios números do contexto. */
 function localAnswer(question: string, ctx: Ctx): string {
-  const q = question.toLowerCase();
+  const q = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const receber = (ctx?.a_receber ?? []) as Array<Record<string, any>>;
   const mes = ctx?.mes_atual ?? {};
-  if (/dev|receber|pag/.test(q)) {
+  const hoje = (ctx?.hoje_trabalhos ?? []) as Array<Record<string, any>>;
+  const prox = (ctx?.proximos_trabalhos ?? []) as Array<Record<string, any>>;
+  const desp = ctx?.despesas_mes ?? {};
+  const manual = (ctx?.manual ?? []) as Array<Record<string, any>>;
+
+  if (/como (eu )?(faco|lanco|registro|cadastro|uso|gero|mando|vejo)|onde (fica|vejo|acho)/.test(q) && manual.length) {
+    const m = manual[0];
+    return `${m.titulo} (${m.secao}): ${m.texto}${m.tela ? `\n\n[Abrir ${m.secao}](${m.tela})` : ''}`;
+  }
+  if (/hoje|cheguei|agora|turno/.test(q)) {
+    if (!hoje.length) return prox.length ? `Hoje não tem trabalho. O próximo é ${prox[0].titulo} em ${prox[0].inicio}${prox[0].horario ? ` às ${prox[0].horario}` : ''}.\n\n[Ver agenda](/calendar)` : 'Hoje não tem trabalho na agenda.\n\n[Novo trabalho](/calendar?action=new-event)';
+    return listar(hoje.map((h) => `• ${h.titulo} (${h.cliente})${h.horario ? ` às ${h.horario}` : ''}${h.local ? ` · ${h.local}` : ''} — turno ${h.turno}`)) + '\n\n[Ir para o CHEGUEI](/)';
+  }
+  if (/agenda|proxim|semana|amanha/.test(q)) {
+    if (!prox.length) return 'Sem trabalhos marcados pela frente.\n\n[Novo trabalho](/calendar?action=new-event)';
+    return listar(prox.slice(0, 5).map((p) => `• ${p.inicio}${p.horario ? ` ${p.horario}` : ''} — ${p.titulo} (${p.cliente})`)) + '\n\n[Abrir agenda](/calendar)';
+  }
+  if (/despesa|gast|comprovante|recibo/.test(q)) {
+    const cats = Object.entries(desp.por_categoria ?? {}).sort((a: any, b: any) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${brl(v)}`).join(', ');
+    return `Despesas do mês: ${brl(desp.total)}${cats ? ` (${cats})` : ''}.\n\n[Ver despesas](/expenses)`;
+  }
+  // "DAS" é o imposto do MEI; "das" sozinho é preposição ("quanto me devem das diárias?").
+  if ((/\bmei\b|limite anual|imposto|\bdas do\b|\bo das\b|\bguia\b|\bpagar (o )?das\b/.test(q) || /\bDAS\b/.test(question)) && ctx?.mei) {
+    return `MEI ${ctx.mei.ano}: faturou ${brl(ctx.mei.faturado_no_ano)} de ${brl(ctx.mei.limite_anual)} (${ctx.mei.usado_pct}%). Falta ${brl(ctx.mei.falta_ate_limite)} até o limite.\n\n[Ver metas e MEI](/goals)`;
+  }
+  if (/meta/.test(q) && ctx?.metas?.faturamento_mes) {
+    return `Meta do mês: ${brl(ctx.metas.faturamento_mes)}. Você está em ${ctx.metas.progresso_faturamento_pct}% (${brl(mes.faturado)}).\n\n[Ver metas](/goals)`;
+  }
+  if (/dev|receber|pag|cobr/.test(q)) {
     if (!receber.length) return 'Ninguém te deve agora. 🙌';
     const linhas = receber.slice(0, 5).map((r) => `• ${r.cliente} — ${r.trabalho}: ${brl(r.valor)} (${r.dias_desde_fim} dias)`).join('\n');
     const botoes = receber.slice(0, 3).map((r) => `[Já recebi: ${r.trabalho}](/acao/baixa?event=${r.id})`).join('\n\n');
@@ -77,13 +124,21 @@ function localAnswer(question: string, ctx: Ctx): string {
     const p = ctx?.pendencias ?? {};
     return `Pendências: ${p.confirmar_recebimento ?? 0} para confirmar recebimento, ${(p.falta_valor ?? []).length} sem valor, ${(p.falta_horas ?? []).length} sem horas.\n\n[Abrir pendências](/pendencias)`;
   }
-  return 'Pergunte quem te deve, como foi o mês ou o que falta resolver. 🎛️';
+  if (manual.length) {
+    const m = manual[0];
+    return `${m.titulo} (${m.secao}): ${m.texto}${m.tela ? `\n\n[Abrir ${m.secao}](${m.tela})` : ''}`;
+  }
+  const resumo = [
+    hoje.length ? `hoje tem ${hoje[0].titulo}${hoje[0].horario ? ` às ${hoje[0].horario}` : ''}` : null,
+    ctx?.a_receber_total ? `falta receber ${brl(ctx.a_receber_total)}` : null,
+  ].filter(Boolean).join(' e ');
+  return `${resumo ? `Resumo rápido: ${resumo}. ` : ''}Agora estou sem a IA, mas respondo agenda, hoje, quem te deve, despesas, MEI, metas e "como faço" no app. 🎛️`;
 }
 
 async function callGemini(apiKey: string, system: string, messages: ChatMessage[]): Promise<string> {
   const contents = messages
     .filter((m) => m.role === 'user' || m.role === 'assistant')
-    .slice(-12)
+    .slice(-16)
     .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
   const response = await fetch(url, {
@@ -92,7 +147,7 @@ async function callGemini(apiKey: string, system: string, messages: ChatMessage[
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents,
-      generationConfig: { maxOutputTokens: 900, temperature: 0.4, thinkingConfig: { thinkingBudget: 0 } },
+      generationConfig: { maxOutputTokens: 1400, temperature: 0.6, thinkingConfig: { thinkingBudget: 0 } },
     }),
   });
   const result = await response.json();
