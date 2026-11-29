@@ -65,25 +65,55 @@ function computeStats(events, workRows) {
   };
 }
 
-function pickProximoEvento(events, today) {
-  const active = events.filter(
-    (e) =>
-      !isCancelledEvent(e) &&
-      ['pending', 'confirmed'].includes(e.status) &&
-      e.start_date <= today &&
-      e.end_date >= today
-  );
-  if (active.length) {
-    return active.sort((a, b) => a.start_date.localeCompare(b.start_date))[0];
-  }
+const isActiveStatus = (e) => !isCancelledEvent(e) && ['pending', 'confirmed'].includes(e.status);
+// Hoje: "realizado" marcado no meio de um job de vários dias não pode esconder o CHEGUEI (Fox 24–27/11).
+const isTodayStatus = (e) => !isCancelledEvent(e) && ['pending', 'confirmed', 'completed'].includes(e.status);
 
-  const upcoming = events.filter(
-    (e) =>
-      !isCancelledEvent(e) &&
-      ['pending', 'confirmed'].includes(e.status) &&
-      e.start_date >= today
+/**
+ * Trabalhos de hoje, na ordem em que aparecem na Home (CHEGUEI de cada um).
+ * 1) turno aberto (chegou e não saiu) primeiro;
+ * 2) depois os que ainda não começaram, pelo horário de início (sem horário vai por último);
+ * 3) os já encerrados hoje descem para o fim.
+ */
+export function pickEventosHoje(events, today, workRows = []) {
+  const active = (events || []).filter(
+    (e) => isTodayStatus(e) && e.start_date <= today && (e.end_date || e.start_date) >= today
   );
-  return upcoming.sort((a, b) => a.start_date.localeCompare(b.start_date))[0] || null;
+  if (active.length <= 1) return active;
+
+  const workToday = new Map();
+  for (const w of workRows || []) {
+    if (w?.event_id && (w.work_date || w.date) === today) workToday.set(w.event_id, w);
+  }
+  const stage = (e) => {
+    const w = workToday.get(e.id);
+    if (w?.entry_time && !w?.exit_time) return 0;
+    if (w?.exit_time) return 2;
+    return 1;
+  };
+  const time = (e) => (e.start_time ? String(e.start_time).slice(0, 5) : '99:99');
+
+  return [...active].sort(
+    (a, b) =>
+      stage(a) - stage(b) ||
+      time(a).localeCompare(time(b)) ||
+      String(b.start_date).localeCompare(String(a.start_date)) ||
+      String(a.title || '').localeCompare(String(b.title || ''))
+  );
+}
+
+function pickProximoEvento(events, today, workRows = []) {
+  const hoje = pickEventosHoje(events, today, workRows);
+  if (hoje.length) return hoje[0];
+
+  const upcoming = (events || []).filter((e) => isActiveStatus(e) && e.start_date >= today);
+  return (
+    upcoming.sort(
+      (a, b) =>
+        a.start_date.localeCompare(b.start_date) ||
+        (a.start_time ? String(a.start_time) : '99:99').localeCompare(b.start_time ? String(b.start_time) : '99:99')
+    )[0] || null
+  );
 }
 
 function buildPaymentAlerts(receivableEvents) {
@@ -172,7 +202,8 @@ export function deriveDashboard(eventsRaw, workRaw) {
 
   return {
     stats: computeStats(events, workRows),
-    proximoEvento: pickProximoEvento(events, today),
+    proximoEvento: pickProximoEvento(events, today, workRows),
+    eventosHoje: pickEventosHoje(events, today, workRows),
     alerts: buildPaymentAlerts(receivableEvents),
     receivableRows: buildReceivableRows(receivableEvents, workByEvent),
     upcomingEvents,
@@ -186,6 +217,7 @@ export function deriveDashboard(eventsRaw, workRaw) {
 export function useHomeDashboard(userId) {
   const [stats, setStats] = useState(EMPTY_STATS);
   const [proximoEvento, setProximoEvento] = useState(null);
+  const [eventosHoje, setEventosHoje] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [receivableRows, setReceivableRows] = useState([]);
   const [upcomingEvents, setUpcomingEvents] = useState([]);
@@ -251,6 +283,7 @@ export function useHomeDashboard(userId) {
         const derived = deriveDashboard(eventsRes.data, workRes.data);
         setStats(derived.stats);
         setProximoEvento(derived.proximoEvento);
+        setEventosHoje(derived.eventosHoje);
         setAlerts(derived.alerts);
         setReceivableRows(derived.receivableRows);
         setUpcomingEvents(derived.upcomingEvents);
@@ -279,6 +312,7 @@ export function useHomeDashboard(userId) {
   return {
     stats,
     proximoEvento,
+    eventosHoje,
     alerts,
     receivableRows,
     totalReceivable,

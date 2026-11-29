@@ -3308,6 +3308,13 @@ Registro cronológico de tarefas executadas por agentes.
 - **Auditoria fase 1**: RLS/storage/funções/advisors e inventário de rotas → projeto `claude/auditoria-app-2026-11-28.md` (15 achados).
 - **Deploy**: não. PR aberto, aguardando ok.
 
+### 2026-11-29 — CHEGUEI com vários trabalhos no dia (Claude Code — branch `feat/cheguei-varios-trabalhos`)
+- **Pedido**: "qual trabalho pode aparecer primeiro o do primeiro do dia e o segundo abaixo pelo horário".
+- **Mudança**: `pickEventosHoje` em `useHomeDashboard.js` (turno aberto → por horário de início, sem horário por último → encerrados no fim); Home mostra o principal em "PRÓXIMO SHOW" e os outros em "TAMBÉM HOJE", cada um com CHEGUEI; "em cena" agora confere o registro do próprio evento (antes pegava qualquer registro do dia).
+- **Junto**: `pixKey.js` mantém código de país explícito (achado P2 do Codex no PR #17, que ficou fora do merge).
+- **Causa real do caso do Guih (24–27/11)**: o job da Fox foi marcado "realizado" no meio (status `completed`) e a Home só olhava `pending`/`confirmed` → mostrava o próximo (Disney Celebra). Agora um trabalho que acontece hoje aparece no CHEGUEI mesmo marcado como realizado (só cancelado some).
+- **Correção de diagnóstico**: "Trabalho sincronia" é de **outra conta** (outro usuário), não duplicado do Guih; nada foi alterado nessa conta. Consultas de auditoria agora sempre filtram por `user_id`.
+- **Testes**: `eventosHoje.test.js` (5, inclui caso Fox). Unit 511 ok (offlineDb precisa do chromium). Lint e build ok.
 ### 2026-11-29 — Senha vazada bloqueada de graça (Claude Code — branch `feat/senha-vazada`)
 - **Pedido**: "desde que seja grátis, deve existir algum open source". Supabase só tem a opção no plano Pro (projeto é free).
 - **Mudança**: `src/lib/passwordCheck.js` consulta a base aberta Pwned Passwords (HaveIBeenPwned) por k-anonymity: só os 5 primeiros caracteres do SHA-1 saem do aparelho, sem chave e sem custo. Cadastro (`SignupNew`) e nova senha (`ResetPassword`) recusam senha vazada. Sem internet/serviço fora: não bloqueia.
