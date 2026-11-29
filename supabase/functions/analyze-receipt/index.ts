@@ -66,6 +66,8 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
 - "amount": number (valor total em reais, sem símbolo, ex: 45.90)
 - "date": string (YYYY-MM-DD) ou null se não encontrar
 - "category": uma de: transporte, alimentacao, equipamento, hospedagem, combustivel, manutencao, outros
+- "category_confidence": "alta" se o recibo deixa claro o tipo de gasto (ex.: restaurante = alimentacao, posto = combustivel, Uber/ônibus = transporte), senão "baixa"
+- "category_options": lista com até 3 categorias possíveis (da lista acima), da mais provável para a menos
 - "notes": string (observações opcionais como número NF, máx 100 chars, ou "")
 - "location": string (cidade ou endereço impresso no recibo, máx 80 chars, ou "")
 - "items": string (itens comprados ou serviço, separados por vírgula, máx 160 chars, ou "")
@@ -110,6 +112,11 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
       amount: Number(extracted.amount) || 0,
       date: extracted.date && /^\d{4}-\d{2}-\d{2}$/.test(String(extracted.date)) ? String(extracted.date) : null,
       category: VALID_CATEGORIES.includes(String(extracted.category)) ? String(extracted.category) : 'outros',
+      // Insegura (ou sem categoria): o app pergunta ao usuário em vez de chutar.
+      category_confidence: String(extracted.category_confidence) === 'alta' && VALID_CATEGORIES.includes(String(extracted.category)) && String(extracted.category) !== 'outros' ? 'alta' : 'baixa',
+      category_options: Array.isArray(extracted.category_options)
+        ? [...new Set((extracted.category_options as unknown[]).map(String).filter((c) => VALID_CATEGORIES.includes(c)))].slice(0, 3)
+        : [],
       notes: String(extracted.notes || '').slice(0, 100),
       location: String(extracted.location || '').slice(0, 80),
       items: String(extracted.items || '').slice(0, 160),

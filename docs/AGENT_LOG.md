@@ -3329,3 +3329,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Voz** (`src/lib/roadie/voice.js`): microfone no chat (fala vira pergunta, resposta sai falada); leitura sem markdown/endereços.
 - **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
 - **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
+
+### 2026-11-29 — IA pergunta a categoria quando não tem certeza (Claude Code — branch `feat/ia-pergunta-categoria`)
+- Auditoria A13 / spec de despesas ("se não tiver certeza, a IA pergunta; padrão transporte").
+- `analyze-receipt` (**não deployado**): devolve `category_confidence` e `category_options`. `src/lib/receiptCategory.js`: insegura ou "outros" → pergunta com transporte pré-selecionado + sugestões. `ExpenseForm`: caixa "Que tipo de gasto foi?" com botões. Compatível com a função antiga (só pergunta se vier "outros").
+- Testes: `receiptCategory.test.js` (4). Build ok.
