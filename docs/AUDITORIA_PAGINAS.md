@@ -288,6 +288,6 @@
 - [x] PIX do fechamento: chave de celular com `+55` no copia-e-cola/QR; rótulo do tipo correto (PR `fix/fechamento-pix-deslocamento`).
 - [x] Despesa fora do período marcada como deslocamento no PDF/WhatsApp/lista.
 - [ ] Rotas fora do checklist: `/fechamento`, `/mapa`, `/pendencias`, `/help`, `/admin/empresas`, `/auth/callback`, `/reset-password`.
-- [ ] CHEGUEI com 2+ trabalhos no mesmo dia.
+- [x] CHEGUEI com 2+ trabalhos no mesmo dia (principal pelo horário + "TAMBÉM HOJE", PR `feat/cheguei-varios-trabalhos`).
 - [ ] Checklist funcional por tela (vazio, erro, offline, 360 px, feedback, confirmação, dados corretos).
 - [ ] E2E + robô de botões no PC; conta nova e vazia.

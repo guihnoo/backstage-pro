@@ -50,6 +50,7 @@ describe('pixKey', () => {
     expect(normalizePixKey('5519995622753', 'Telefone')).toBe('+5519995622753');
     expect(normalizePixKey('+5519995622753', 'Telefone')).toBe('+5519995622753');
     expect(normalizePixKey(' Fulano@Email.com ', 'E-mail')).toBe('fulano@email.com');
+    expect(normalizePixKey('+351912345678', 'Telefone')).toBe('+351912345678');
   });
 
   it('o copia-e-cola leva o celular com +55', () => {

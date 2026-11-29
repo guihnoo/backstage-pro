@@ -7,7 +7,7 @@ import { useProfile } from '@/lib/profileOfflineContext';
 import { getCategoryConfig, getCategoryMotivation } from '@/lib/categoryConfig';
 import { useHomeDashboard, deriveDashboard } from '@/lib/useHomeDashboard';
 import { enrichEventsWithClients } from '@/lib/eventDisplay';
-import { todayLocalISO, isDateBetween, getWorkForDate } from '@/components/utils/dateUtils';
+import { todayLocalISO, isDateBetween } from '@/components/utils/dateUtils';
 import { isCancelledEvent } from '@/lib/eventFinance';
 import ProximoShow from '@/components/home/ProximoShow';
 import MetaMensalBar from '@/components/home/MetaMensalBar';
@@ -141,6 +141,7 @@ export default function Home() {
   const {
     stats,
     proximoEvento,
+    eventosHoje,
     upcomingEvents,
     dailyWork,
     loading,
@@ -167,18 +168,21 @@ export default function Home() {
   const cockpitStats = useFallback ? fallbackDashboard.stats : stats;
   const cockpitProximo = useFallback ? fallbackDashboard.proximoEvento : proximoEvento;
   const cockpitUpcoming = useFallback ? fallbackDashboard.upcomingEvents : upcomingEvents;
+  // Outros trabalhos de hoje (além do principal), na ordem do horário — cada um com o próprio CHEGUEI
+  const outrosHoje = useMemo(
+    () => ((useFallback ? fallbackDashboard.eventosHoje : eventosHoje) || []).filter((e) => e.id !== cockpitProximo?.id),
+    [useFallback, fallbackDashboard, eventosHoje, cockpitProximo?.id]
+  );
   const cockpitDailyWork = useFallback ? fallbackDashboard.dailyWork : dailyWork;
 
   // Exclui o próximo evento já exibido em destaque no bloco Palco para não duplicar na lista Agenda
   const proximosEventos = useMemo(
     () =>
       cockpitUpcoming
-        .filter((e) => !isCancelledEvent(e) && e.id !== cockpitProximo?.id)
+        .filter((e) => !isCancelledEvent(e) && e.id !== cockpitProximo?.id && !outrosHoje.some((o) => o.id === e.id))
         .slice(0, 5),
-    [cockpitUpcoming, cockpitProximo?.id]
+    [cockpitUpcoming, cockpitProximo?.id, outrosHoje]
   );
-
-  const todayWork = useMemo(() => getWorkForDate(cockpitDailyWork, today), [cockpitDailyWork, today]);
 
   const missingHours = useMemo(
     () => findRecentMissingHours(events || [], hookDailyWork || [], today),
@@ -204,9 +208,9 @@ export default function Home() {
   const isLiveShift = Boolean(
     isShowToday &&
       cockpitProximo?.id &&
-      todayWork?.event_id === cockpitProximo.id &&
-      todayWork?.entry_time &&
-      !todayWork?.exit_time
+      (cockpitDailyWork || []).some(
+        (w) => w.event_id === cockpitProximo.id && (w.work_date || w.date) === today && w.entry_time && !w.exit_time
+      )
   );
 
   const palcoAtivo = isLiveShift || isShowToday;
@@ -311,6 +315,32 @@ export default function Home() {
             />
           )}
         </HomeSection>
+
+        {!cockpitLoading && outrosHoje.length > 0 && (
+          <HomeSection label={outrosHoje.length === 1 ? 'TAMBÉM HOJE' : `TAMBÉM HOJE · ${outrosHoje.length}`}>
+            <div className="flex flex-col gap-3" data-testid="outros-trabalhos-hoje">
+              {outrosHoje.map((ev) => (
+                <ProximoShow
+                  key={ev.id}
+                  event={ev}
+                  userCategory={categoryId}
+                  isOnStage
+                  isLiveShift={Boolean(
+                    (cockpitDailyWork || []).some(
+                      (w) => w.event_id === ev.id && (w.work_date || w.date) === today && w.entry_time && !w.exit_time
+                    )
+                  )}
+                  isLoading={false}
+                  onViewEvent={(e) => {
+                    setDetailInitialTab('resumo');
+                    setDetailEvent(e);
+                  }}
+                  onRefresh={refreshCockpit}
+                />
+              ))}
+            </div>
+          </HomeSection>
+        )}
 
         {/* Bloco 2 — Financeiro */}
         <HomeSection label="DINHEIRO">
