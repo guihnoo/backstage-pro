@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Sparkles, Loader2, Send, Volume2, VolumeX, History, Plus, MessageSquare, Trash2 } from 'lucide-react';
+import { Sparkles, Loader2, Send, Mic, Volume2, VolumeX, History, Plus, MessageSquare, Trash2 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { useStats } from '@/lib/useBackstageData';
 import { useClients } from '@/lib/useClients';
@@ -20,6 +20,8 @@ import { useEvents as useAllEvents } from '@/lib/useEvents';
 import { useDailyWork } from '@/lib/useDailyWork';
 import { useExpenses } from '@/lib/useExpenses';
 import { buildRoadieContext } from '@/lib/roadie/context';
+import { manualSnippets } from '@/lib/roadie/manual';
+import { useOuvir, falar } from '@/lib/roadie/voice';
 import RoadieAvatar from '@/components/roadie/RoadieAvatar';
 import { RoadieActionsContext } from '@/components/roadie/roadieActionsContext';
 import { useDailyWork as useDailyWorkWrite } from '@/lib/offline/useOfflineDailyWork';
@@ -170,18 +172,15 @@ function AIMentorSession({ userId }) {
 
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
-  // TTS nas respostas do assistente
+  // Voz nas respostas: com o áudio ligado, ou sempre que a pergunta foi falada.
+  // falar() tira markdown e endereço dos botões (antes lia "/acao/baixa?event=…" em voz alta).
+  const perguntaPorVozRef = useRef(false);
   useEffect(() => {
-    if (!isAudioEnabled || !messages.length || !window.speechSynthesis) return;
+    if (!messages.length) return;
     const last = messages[messages.length - 1];
-    if (last?.role === 'assistant') {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(last.content);
-      utt.lang = 'pt-BR';
-      const ptVoice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('pt'));
-      if (ptVoice) utt.voice = ptVoice;
-      window.speechSynthesis.speak(utt);
-    }
+    if (last?.role !== 'assistant') return;
+    if (isAudioEnabled || perguntaPorVozRef.current) falar(last.content);
+    perguntaPorVozRef.current = false;
   }, [messages, isAudioEnabled]);
 
   const toggleAudio = useCallback(() => {
@@ -257,7 +256,8 @@ function AIMentorSession({ userId }) {
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: {
           messages: updatedMessages.map(m => ({ role: m.role, content: m.content })),
-          context: roadieContext,
+          // Trechos do manual que combinam com a pergunta ("como faço X?").
+          context: { ...roadieContext, manual: manualSnippets(text) },
         },
       });
 
@@ -296,6 +296,14 @@ function AIMentorSession({ userId }) {
       }
     }
   }, [input, loading, currentConv, conversations, messages, roadieContext, persistConversations]);
+
+  // Falar com o Roadie: o que foi dito vai direto como pergunta.
+  const voz = useOuvir({
+    onResult: (t) => {
+      perguntaPorVozRef.current = true;
+      handleSend(t);
+    },
+  });
 
   // Pergunta feita pela gaveta do Roadie (/roadie?q=...): envia sozinha quando os dados chegarem.
   const qSent = useRef(false);
@@ -458,6 +466,20 @@ function AIMentorSession({ userId }) {
               rows={1}
               className="flex-1 bg-[#161616] border border-[#333333] rounded-[24px] px-4 py-3 text-white text-base placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400] resize-none min-h-[48px] max-h-[120px] overflow-y-auto transition-colors"
             />
+            {voz.supported && (
+              <Button
+                type="button"
+                variant={voz.listening ? 'default' : 'outline'}
+                onClick={() => (voz.listening ? voz.stop() : voz.start())}
+                disabled={loading}
+                aria-label={voz.listening ? 'Parar de ouvir' : 'Falar com o Roadie'}
+                aria-pressed={voz.listening}
+                data-testid="roadie-mic"
+                className={`h-12 w-12 flex-shrink-0 p-0 ${voz.listening ? 'animate-pulse' : ''}`}
+              >
+                <Mic className="w-5 h-5" />
+              </Button>
+            )}
             <Button
               onClick={() => handleSend()}
               disabled={loading || !input.trim()}
@@ -470,7 +492,7 @@ function AIMentorSession({ userId }) {
           {/* Atalho de teclado só faz sentido no computador */}
           <p className="text-[9px] text-[#555555] font-tag text-center mt-1.5">
             <span className="hidden sm:inline">Enter para enviar · Shift+Enter para nova linha · </span>
-            O Roadie conhece seus trabalhos, clientes e dinheiro
+            {voz.error || (voz.listening ? 'Ouvindo… pode falar' : 'O Roadie conhece seus trabalhos, clientes, despesas e dinheiro')}
           </p>
         </div>
       </div>

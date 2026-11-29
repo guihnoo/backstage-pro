@@ -3320,3 +3320,12 @@ Registro cronológico de tarefas executadas por agentes.
 - **Mudança**: `src/lib/passwordCheck.js` consulta a base aberta Pwned Passwords (HaveIBeenPwned) por k-anonymity: só os 5 primeiros caracteres do SHA-1 saem do aparelho, sem chave e sem custo. Cadastro (`SignupNew`) e nova senha (`ResetPassword`) recusam senha vazada. Sem internet/serviço fora: não bloqueia.
 - **Testes**: `passwordCheck.test.js` (5). Lint ok.
 - **Deploy**: não. PR aberto.
+
+### 2026-11-29 — Roadie R1: enxerga o app inteiro, conversa melhor, voz (Claude Code — branch `feat/roadie-r1`)
+- **Pedido**: "o Roadie ainda está fraquíssimo… só responde perguntas prontas… quero que ajude, aconselhe, visão geral de todo o app, só do usuário".
+- **Diagnóstico**: retrato só com dinheiro/pendências; prompt limitado a 6 linhas (temperatura 0,4); sem IA caía em 4 frases fixas; leitura em voz alta lia o endereço dos botões; conversas só no aparelho (memória fica para R2).
+- **Contexto novo** (`src/lib/roadie/context.js`): trabalhos de hoje com turno, próximos com horário/local/dias até, despesas do mês (categoria, quem paga, últimas, comprovante), metas com progresso, MEI do ano x limite (`src/lib/meiConstants.js`). Trechos do manual que combinam com a pergunta (`src/lib/roadie/manual.js`).
+- **Servidor** (`supabase/functions/ai-chat`, **não deployado**): personalidade de roadie da equipe, tamanho de resposta conforme a pergunta, uma pergunta para continuar a conversa, "como faço X" com o manual, temperatura 0,6, 16 mensagens de histórico; respostas sem IA cobrem hoje, agenda, despesas, MEI, metas, como faço, quem deve.
+- **Voz** (`src/lib/roadie/voice.js`): microfone no chat (fala vira pergunta, resposta sai falada); leitura sem markdown/endereços.
+- **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
+- **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
