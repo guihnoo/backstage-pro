@@ -66,6 +66,8 @@ function computeStats(events, workRows) {
 }
 
 const isActiveStatus = (e) => !isCancelledEvent(e) && ['pending', 'confirmed'].includes(e.status);
+// Hoje: "realizado" marcado no meio de um job de vários dias não pode esconder o CHEGUEI (Fox 24–27/11).
+const isTodayStatus = (e) => !isCancelledEvent(e) && ['pending', 'confirmed', 'completed'].includes(e.status);
 
 /**
  * Trabalhos de hoje, na ordem em que aparecem na Home (CHEGUEI de cada um).
@@ -75,7 +77,7 @@ const isActiveStatus = (e) => !isCancelledEvent(e) && ['pending', 'confirmed'].i
  */
 export function pickEventosHoje(events, today, workRows = []) {
   const active = (events || []).filter(
-    (e) => isActiveStatus(e) && e.start_date <= today && (e.end_date || e.start_date) >= today
+    (e) => isTodayStatus(e) && e.start_date <= today && (e.end_date || e.start_date) >= today
   );
   if (active.length <= 1) return active;
 

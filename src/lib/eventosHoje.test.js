@@ -27,6 +27,15 @@ describe('pickEventosHoje (CHEGUEI com 2+ trabalhos no dia)', () => {
     expect(list.map((e) => e.id)).toEqual(['noite', 'tarde', 'manha']);
   });
 
+  it('job de vários dias marcado como realizado no meio continua no CHEGUEI (caso Fox 24–27/11)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-26T09:00:00-03:00'));
+    const fox = ev('fox', { start_date: '2026-11-24', end_date: '2026-11-27', status: 'completed' });
+    const disney = ev('disney', { start_date: '2026-11-28', end_date: '2026-12-23' });
+    const d = deriveDashboard([fox, disney], []);
+    expect(d.proximoEvento.id).toBe('fox');
+  });
+
   it('ignora cancelados, futuros e encerrados', () => {
     const list = pickEventosHoje(
       [ev('ok'), ev('cancelado', { status: 'cancelled' }), ev('amanha', { start_date: '2026-11-29' }), ev('acabou', { end_date: '2026-11-27' })],
