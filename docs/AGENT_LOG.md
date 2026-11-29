@@ -3307,3 +3307,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Testes**: `pixKey.test.js`, `expensePeriod.test.js`; `whatsappReport.test.js` atualizado para o novo rótulo. Unit 507 ok (offlineDb precisa do chromium). Lint ok. Build ok. PDF de teste conferido (rótulo, `+5519...`, deslocamento).
 - **Auditoria fase 1**: RLS/storage/funções/advisors e inventário de rotas → projeto `claude/auditoria-app-2026-11-28.md` (15 achados).
 - **Deploy**: não. PR aberto, aguardando ok.
+
+### 2026-11-29 — Senha vazada bloqueada de graça (Claude Code — branch `feat/senha-vazada`)
+- **Pedido**: "desde que seja grátis, deve existir algum open source". Supabase só tem a opção no plano Pro (projeto é free).
+- **Mudança**: `src/lib/passwordCheck.js` consulta a base aberta Pwned Passwords (HaveIBeenPwned) por k-anonymity: só os 5 primeiros caracteres do SHA-1 saem do aparelho, sem chave e sem custo. Cadastro (`SignupNew`) e nova senha (`ResetPassword`) recusam senha vazada. Sem internet/serviço fora: não bloqueia.
+- **Testes**: `passwordCheck.test.js` (5). Lint ok.
+- **Deploy**: não. PR aberto.
