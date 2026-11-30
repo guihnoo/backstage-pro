@@ -68,6 +68,9 @@ describe('agenda: números do mês', () => {
     expect(s.totalEvents).toBe(3); // legado, futuro-pago, devendo (cancelado, outubro e dezembro fora)
     expect(s.pending).toBeGreaterThan(0);
     expect(calendarMonthStats(events, work, new Date(2026, 9, 15)).pending).toBe(0);
+    // trabalho passado sem data final continua "a receber"
+    const semFim = [{ id: 'x', start_date: '2026-11-10', end_date: null, payment_status: 'pending', daily_cache_value: 400 }];
+    expect(calendarMonthStats(semFim, [], new Date(2026, 10, 15)).pending).toBe(400);
   });
 });
 

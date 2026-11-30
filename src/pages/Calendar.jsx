@@ -81,7 +81,7 @@ import EventHeading from '@/components/events/EventHeading';
 import { enrichEventsWithClients, getClientDisplayName } from '@/lib/eventDisplay';
 import { formatHours } from '@/lib/money';
 import EmptyState from '@/components/layout/EmptyState';
-import { activeEventsOnDate, calendarMonthStats, compareEventsByDateTime, eventMatchesSearch } from '@/lib/calendarAgenda';
+import { activeEventsOnDate, calendarMonthStats, compareEventsByDateTime, eventDayRange, eventMatchesSearch } from '@/lib/calendarAgenda';
 
 const KanbanPipeline = lazy(() => import('@/components/calendar/KanbanPipeline'));
 const CacheCalculator = lazy(() => import('@/components/calendar/CacheCalculator'));
@@ -816,8 +816,9 @@ export default function CalendarPage() {
     const items = monthStats.monthEvents
       .map((event) => {
         const client = clientMap.get(event.client_id);
-        const startDate = parseISO(event.start_date);
-        const endDate = parseISO(event.end_date);
+        const days = eventDayRange(event);
+        const startDate = parseISO(days.start);
+        const endDate = parseISO(days.end);
         const workForEvent = dailyWork
           .filter(w => w.event_id === event.id);
         const value = calculateEventReceivableAmount(event, workForEvent);

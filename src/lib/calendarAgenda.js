@@ -86,7 +86,9 @@ export function calendarMonthStats(events = [], dailyWork = [], refDate = new Da
   const workDays = new Set(monthWork.map(getWorkDate).filter(Boolean)).size;
   const totalHours = hoursInPeriod(dailyWork, range);
 
+  // Sem data final = trabalho de um dia (getEventStatus trataria como "agendado" para sempre).
   const pending = events
+    .map((event) => (event && !event.end_date && event.start_date ? { ...event, end_date: event.start_date } : event))
     .filter((event) => isReceivableEvent(event) && eventDayRange(event).end <= range.end)
     .reduce((sum, event) => sum + calculateEventReceivableAmount(event, workByEvent[event.id] || []), 0);
 
