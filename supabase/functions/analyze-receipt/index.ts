@@ -85,7 +85,7 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
           ],
         }],
         generationConfig: {
-          maxOutputTokens: 512,
+          maxOutputTokens: 768,
           temperature: 0.1,
           responseMimeType: 'application/json',
         },
