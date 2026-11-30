@@ -3349,3 +3349,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Testes**: companyEnrichment (+3, 1 atualizado). Unit 521 ok. Lint e build ok. `e2e/helpers/dbSchema.js` atualizado.
 - **Deploy**: migração aplicada; merge autorizado pelo Guih ("OK AUTORIZADO", 29/11).
 - **Revisão Codex do PR #20 (29/11)**: (1) `withCompanyLogo` descartava `company` → razão social/CNPJ não chegavam ao fechamento; agora mantém (e `stripInheritedLogo` tira antes de salvar); `useBackstageData.useClients` busca `legal_name`/`aliases`. (2) Busca: app tirava pontuação e o banco não → migração **052** (`bp_busca`) + `searchNormalize` no app. (3) Origem da sugestão: Receita/nota só quando a própria alteração muda `source`; apelido sempre "usuario" (052). **052 ainda não aplicada** (confirmação do Supabase expirou).
+### 2026-11-29 — Catálogo publicado: migração 052 aplicada + merge do PR #20 (Claude Code)
+- **Autorização**: "PODE RODAR" (Guih, 22:42).
+- **052** (`supabase/migrations/052_catalogo_busca_e_origem.sql`): testada em transação desfeita (apelido em empresa de nota → "usuario"; apelido que é o nome com outra pontuação → ignorado; troca com origem Receita → "receita"; troca digitada → "usuario"; valor atual mantido; busca "acme brasil" acha "Acme (Brasil) S.A.") e aplicada. Conferido: 29 empresas com `search_text` limpo, 0 sugestões pendentes criadas.
+- **Merge**: PR #20 → `main` (`7adb2a3`). Vercel produção: success.
+- **Docs**: RELATORIO (changelog 29/11 + cabeçalho).

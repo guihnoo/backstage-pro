@@ -3,7 +3,7 @@
 > Documento vivo para Cursor, Claude Code e humanos.  
 > **Atualize este arquivo a cada sessão significativa** (feature, fix, deploy, decisão de arquitetura).
 
-**Última atualização:** 2026-11-07 (agenda/horas, A receber acumulado, escolha por dia, nota fiscal, relatório de horas, avisos — **publicado** f0d61b4 em 07/11; Claude Code)  
+**Última atualização:** 2026-11-29 (catálogo de empresas PR #20 publicado `7adb2a3`, migrações 051+052 aplicadas; PRs #17–#24 no ar; Claude Code)  
 **Pendente de deploy:** auditoria completa de 10/11 (formulários que apagavam o digitado, valores em R$, sessão vencida). Correção da baixa (confirmar recebimento) publicada em 10/11 (PR #13 `bdd525f`, `index-DoC5KKj5.js`). Roadie fases 2–3 + design lote 3 publicados em 08/11 (PR #11 `a25a288`, `index-BF_j3hGK.js`, ai-chat v19, send-push-digest v10, migração 049). Roadie fase 1: PR #10.
 **Pasta local:** `C:\dev\backstage-pro` (desde 2026-10-09; a cópia antiga em `OneDrive\Documentos\backstage-pro` não é mais a pasta de trabalho)  
 **Produção:** https://backstage-pro-beta.vercel.app  
@@ -193,7 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
-### 2026-11-28 — PIX do fechamento corrigido + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`, **não publicado**)
+### 2026-11-29 — Catálogo de empresas publicado + entregas do dia (Claude Code — **publicado**)
+- **Catálogo (PR #20, merge `7adb2a3`)**: razão social, apelidos, busca por qualquer nome/CNPJ sem acento e sem pontuação, troca de dado existente vira sugestão com origem (Receita / nota / usuário) e o dono só aprova. Migrações **051 e 052 aplicadas** (052 testada antes em transação desfeita; 29 empresas com busca recalculada, nenhuma sugestão falsa). Vercel produção ok.
+- Também no ar hoje: PIX com +55 e tipo da chave, deslocamento fora do período no PDF, CHEGUEI com trabalho concluído e vários no dia (PR #17/#18), senha vazada bloqueada pelo HIBP grátis (PR #19), Roadie R1 + voz (PR #21, `ai-chat` v20), aba Despesas por "quem paga" (PR #22), PDF mais limpo (PR #23), IA pergunta a categoria do recibo (PR #24, `analyze-receipt` v6).
+- **Backlog**: auditoria fase 2 (Agenda, Dinheiro, Clientes, Metas, Perfil, Pendências, Mapa, Ajuda, /fechamento); A8–A10 segurança/perf do banco; A17 sync Google criando cliente por palavra genérica; Roadie R2–R5; personagem (adiado pelo Guih).
+
+### 2026-11-28 — PIX do fechamento corrigido + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`, **publicado** 29/11)
 - **PIX (crítico)**: chave de celular ia no copia-e-cola/QR sem `+55` e o banco lia como CPF. Agora `src/lib/pixKey.js` normaliza a chave no padrão BACEN em todos os pontos (PDF, link público, WhatsApp, botão rápido), detecta o tipo ao digitar no Perfil e mostra "Chave PIX (celular)" etc. Nada mudou no banco.
 - **Deslocamento**: despesa fora do período aparece como "Deslocamento de ida, antes do evento" (`src/lib/expensePeriod.js`).
 - **Auditoria fase 1**: segurança do banco e inventário de rotas; achados e decisões pendentes no projeto (`claude/auditoria-app-2026-11-28.md`).
