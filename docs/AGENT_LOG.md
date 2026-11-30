@@ -3330,6 +3330,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
 - **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
 
+### 2026-11-29 — PDF de fechamento mais limpo (Claude Code — branch `fix/pdf-fechamento-limpo`)
+- Auditoria A11/A12/A14: coluna Alimentação some quando todos os dias são R$ 0; linhas mostram o nome curto do local (endereço completo fica só no cabeçalho); setas/emoji viram texto (a fonte do PDF não tem). `src/lib/pdfText.js` + `pdfText.test.js` (2). PDF de teste conferido.
 ### 2026-11-29 — Auditoria fase 2: aba Despesas vira controle por "quem paga" (Claude Code — branch `feat/despesas-controle`)
 - **Pedido**: "a aba de despesas precisa ser melhorada" + "pode dar continuidade" (auditoria fase 2).
 - **Achados**: lista só mostrava "reembolsável" (sem cliente pagou / eu paguei); sem resumo de controle; comprovante invisível; grupos sem ordem; nome do trabalho não abria o trabalho; sem filtros; somas sem `Number()`.
