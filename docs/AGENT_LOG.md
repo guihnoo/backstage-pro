@@ -3370,4 +3370,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Build**: unit 551 ok (offlineDb conhecido), lint ok, build ok.
 ### 2026-11-30 — Google Agenda: usuário de teste não conseguia trazer eventos para o app (Claude Code — branch `fix/google-trazer-shows`)
 - **Diagnóstico** (usuário de teste do Google Cloud): conexão ok, token renovando, sincronização a cada 15 min sem erro — mas `google_import_enabled = false` e sem agenda escolhida. Só o "enviar para o Google" estava ligado, então nada vinha do Google.
-- **Correção** (`GoogleCalendarSync.jsx`): ligar "Trazer shows do Google" já escolhe a agenda principal; se a lista de agendas do Google falhar, "Agenda principal" aparece como opção; "Sincronizar agora" avisa quando trazer está desligado. Nenhum dado do usuário foi alterado.
+- **Correção** (`GoogleCalendarSync.jsx`): a agenda continua sendo escolha do usuário (revisão Codex: escolher a principal sozinho traria compromissos pessoais); se a lista de agendas do Google falhar, "Agenda principal" aparece como opção; "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda. Nenhum dado do usuário foi alterado.

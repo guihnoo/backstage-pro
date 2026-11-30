@@ -179,8 +179,10 @@ export default function GoogleCalendarSync() {
     const { data } = await googleSyncNow();
     if (data?.success) {
       const parts = syncSummary(data);
-      if (!importOn || !settings?.google_import_calendar_id) {
+      if (!importOn) {
         parts.push('trazer shows do Google está desligado (ligue abaixo)');
+      } else if (!settings?.google_import_calendar_id) {
+        parts.push('escolha a "Agenda dos shows" abaixo para trazer do Google');
       }
       setLastSyncStatus({ success: true, message: `Pronto: ${parts.join(', ')}.` });
       appToast.success('Sincronização concluída!', { description: parts.join(' · ') });
@@ -291,11 +293,9 @@ export default function GoogleCalendarSync() {
                 title="Trazer shows do Google para o app"
                 description="Só entra o que estiver na agenda que você escolher. Compromisso pessoal fica de fora."
                 checked={importOn}
-                // Ligar já escolhe a agenda principal se nenhuma foi escolhida (antes ficava ligado
-                // sem agenda e nada entrava no app — o usuário achava que "não dá para importar").
-                onChange={(v) => saveOption(v && !settings?.google_import_calendar_id
-                  ? { google_import_enabled: true, google_import_calendar_id: 'primary' }
-                  : { google_import_enabled: v })}
+                // A agenda é escolha da pessoa: escolher sozinho a principal traria compromissos
+                // pessoais antes de ela preencher o filtro. Sem agenda escolhida, nada entra.
+                onChange={(v) => saveOption({ google_import_enabled: v })}
               >
                 <div className="space-y-3">
                   <div>
