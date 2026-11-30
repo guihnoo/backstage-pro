@@ -10,6 +10,7 @@ import {
   isValidCNPJ,
   mergeCompanyRecord,
   normalizeCompanyKey,
+  searchNormalize,
   stripInheritedLogo,
   withCompanyLogo,
 } from './companyEnrichment';
@@ -115,7 +116,10 @@ describe('withCompanyLogo / stripInheritedLogo', () => {
     const c = withCompanyLogo({ id: 'c1', logo_url: null, company: { logo_url: 'https://cat.png' } });
     expect(c.logo_url).toBe('https://cat.png');
     expect(c.logo_from_company).toBe(true);
-    expect(c.company).toBeUndefined();
+    // Dados públicos do catálogo continuam disponíveis para o fechamento (razão social, CNPJ).
+    expect(c.company).toEqual({ logo_url: 'https://cat.png' });
+    // ...e saem antes de salvar a ficha.
+    expect(stripInheritedLogo(c, c).company).toBeUndefined();
   });
 
   it('logo próprio tem prioridade', () => {
@@ -191,5 +195,13 @@ describe('catálogo: razão social e apelidos (29/11)', () => {
     expect(companyMatchesName(c, 'SINCRONIA PRODUCOES LTDA')).toBe(true);
     expect(companyMatchesName(c, 'sincronia')).toBe(true);
     expect(companyMatchesName(c, 'Fox')).toBe(false);
+  });
+});
+
+describe('busca do catálogo ignora pontuação (052)', () => {
+  it('"Acme (Brasil)" acha "acme brasil" e vice-versa', () => {
+    expect(searchNormalize('Acme (Brasil), Ltda.')).toBe('acme brasil ltda');
+    expect(companyMatchesName({ name: 'Acme (Brasil)' }, 'acme brasil')).toBe(true);
+    expect(companyMatchesName({ name: 'R1 Audiovisual' }, 'R1-Audiovisual')).toBe(true);
   });
 });

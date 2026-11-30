@@ -107,8 +107,8 @@ export function companyNames(company) {
 
 /** A empresa responde por esse nome? (sem diferença de maiúscula/acento) */
 export function companyMatchesName(company, name) {
-  const key = normalizeCompanyKey(name);
-  return Boolean(key) && companyNames(company).some((n) => normalizeCompanyKey(n) === key);
+  const key = searchNormalize(name);
+  return Boolean(key) && companyNames(company).some((n) => searchNormalize(n) === key);
 }
 
 /** Dados iniciais do client pessoal a partir da empresa global. */
@@ -148,10 +148,18 @@ export function withCompanyLogo(client) {
   if (!client) return client;
   const { company, ...rest } = client;
   const companyLogo = company?.logo_url || null;
+  // Mantém os dados públicos do catálogo (razão social, CNPJ) para o fechamento;
+  // stripInheritedLogo tira `company` antes de salvar.
+  const base = company ? { ...rest, company } : rest;
   if (!rest.logo_url && companyLogo) {
-    return { ...rest, logo_url: companyLogo, logo_from_company: true };
+    return { ...base, logo_url: companyLogo, logo_from_company: true };
   }
-  return rest;
+  return base;
+}
+
+/** Texto de busca: minúsculo, sem acento e sem pontuação — igual ao `search_text` do banco (052). */
+export function searchNormalize(text) {
+  return normalizeCompanyKey(text).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 /** Na hora de salvar: logo herdado do catálogo não vira logo pessoal. */

@@ -4,7 +4,7 @@ import {
   buildCompanySuggestions,
   companyMatchesName,
   mergeCompanyRecord,
-  normalizeCompanyKey,
+  searchNormalize,
 } from './companyEnrichment';
 
 /**
@@ -53,9 +53,9 @@ export async function reviewCompanySuggestion(id, approve) {
 const COMPANY_LIST_FIELDS =
   'id, name, trading_name, legal_name, aliases, cnpj, city, state, phone, email, logo_url, website, source, verified';
 
-/** Mesmo texto do banco (search_text): minúsculo e sem acento. */
+/** Mesmo texto do banco (search_text, migração 052): minúsculo, sem acento, sem pontuação. */
 export function searchKey(text) {
-  return normalizeCompanyKey(text).replace(/[%,()]/g, ' ').replace(/\s+/g, ' ').trim();
+  return searchNormalize(text);
 }
 
 /** Busca por qualquer nome da empresa: principal, fantasia, razão social, apelidos ou CNPJ. */
