@@ -193,6 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-30 — HOTFIX "Oops! Algo deu errado" no Início (Claude Code — branch `fix/cliente-empresa-catalogo`)
+- **Erro**: `TypeError: (n.company || "").trim is not a function` (print do Guih, 20:44).
+- **Causa**: no PR #20 (catálogo, 29/11) o join `company:companies(...)` passou a ficar no cliente com o **mesmo nome da coluna de texto `clients.company`**. O texto sumia e `getClientDisplayName` fazia `.trim()` num objeto → Início, Agenda e outras telas quebravam. A hipótese anterior (arquivo de versão antiga, PR #28) não era a causa; o teste de reprodução usou clientes sem o join e por isso não pegou.
+- **Correção**: join renomeado para `catalog:companies(...)`; `clientCatalog()` e `clientCompanyText()` em `companyEnrichment.js` usados em todo lugar (PDF, fechamento, busca, NF-e, orçamento, Roadie, parser); cache antigo com a ficha em `company` é convertido; `stripInheritedLogo` não apaga mais o texto da empresa ao salvar.
+- **Para não voltar**: teste de trava (join não pode se chamar `company`) + regra no `AGENTS.md`.
+
 ### 2026-11-29 — Auditoria fase 2 (parte 2): copiar que não copiava, fechamento público, Mapa, Pendências (Claude Code — branch `audit/fase2-parte2`, **não publicado**)
 - **Copiar (todas as telas)**: no navegador do WhatsApp/Instagram `navigator.clipboard` pode não existir; o app dizia "copiado" sem copiar, e em `clipboard?.writeText(x).then(...)` dava erro. Novo `src/lib/copyText.js` (plano B + resposta honesta) em: link público do fechamento, detalhe do trabalho (PIX, proposta, relatório, link), dias livres, calculadora, IR, cobrança, Metas, exportar, Roadie.
 - **Link público do fechamento** (`/fechamento`): se o copiar falhar, mostra o código PIX para tocar e segurar.

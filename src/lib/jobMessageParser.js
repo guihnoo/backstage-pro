@@ -319,7 +319,7 @@ const escapeRe = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  */
 export function findClient({ name = null, text = '' } = {}, clients = []) {
   const candidates = (clients || [])
-    .flatMap((c) => [c.name, c.company].filter(Boolean).map((n) => ({ c, n: normalizeText(n).trim() })))
+    .flatMap((c) => [c.name, typeof c.company === 'string' ? c.company : ''].filter(Boolean).map((n) => ({ c, n: normalizeText(n).trim() })))
     .filter(({ n }) => n.length >= 3)
     .sort((a, b) => b.n.length - a.n.length);
   const lookIn = name ? normalizeText(name).trim() : normalizeText(text);

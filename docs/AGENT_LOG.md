@@ -3363,3 +3363,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **PR #25** publicado ("PODE PUBLICAR E CONTINUAR", 23:25): merge `f532986`, Vercel produção ok. Revisão Codex (2 P2: trabalho sem data final) corrigida em `03b465a` antes do merge.
 - **Parte 2**: `src/lib/copyText.js` (+test) em 11 telas; `/fechamento` mostra código PIX quando o copiar falha; Mapa junta cidades com/sem acento (`Mapa.jsx`, `BrazilVisitedMap.jsx`); Pendências mostra valor em 1234,50.
 - **Build**: unit 549 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
+### 2026-11-30 — HOTFIX `client.company` (Claude Code — branch `fix/cliente-empresa-catalogo`)
+- **Pedido**: "PODE CORRIGIR ISSO AGORA E VER A CAUSA DISSO E NAO DEIXAR MAIS ACONTECER" (20:44), com o erro `(n.company || "").trim is not a function`.
+- **Causa raiz**: PR #20 manteve o join `company:companies(...)` no cliente, escondendo a coluna de texto `clients.company`.
+- **Arquivos**: `companyEnrichment.js` (`clientCatalog`, `clientCompanyText`, `withCompanyLogo`, `stripInheritedLogo`), `useClients.js`, `useBackstageData.js`, `eventDisplay.js`, `clientSearch.js`, `calendarAgenda.js`, `nfeReconcile.js`, `EventPDFDocument.jsx`, `closingShareLink.js`, `QuotePDFDocument.jsx`, `quote.js`, `jobMessageParser.js`, `roadie/context.js`, testes, `AGENTS.md`.
+- **Build**: unit 551 ok (offlineDb conhecido), lint ok, build ok.
