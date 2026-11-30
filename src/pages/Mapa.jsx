@@ -10,8 +10,9 @@ import { useFinancialVisibility } from '@/components/context/FinancialVisibility
 import { Skeleton } from '@/components/ui/skeleton';
 import { searchNormalize } from '@/lib/companyEnrichment';
 import LoadErrorBanner from '@/components/layout/LoadErrorBanner';
+import { withChunkReload } from '@/lib/chunkReload';
 
-const BrazilVisitedMap = lazy(() => import('@/components/reports/BrazilVisitedMap'));
+const BrazilVisitedMap = lazy(withChunkReload(() => import('@/components/reports/BrazilVisitedMap')));
 
 // "Minha turne" (prototipo All Access): onde voce ja trabalhou e quanto ganhou em cada cidade.
 export default function Mapa() {

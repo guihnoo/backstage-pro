@@ -82,10 +82,11 @@ import { enrichEventsWithClients, getClientDisplayName } from '@/lib/eventDispla
 import { formatHours } from '@/lib/money';
 import EmptyState from '@/components/layout/EmptyState';
 import { activeEventsOnDate, calendarMonthStats, compareEventsByDateTime, eventDayRange, eventMatchesSearch } from '@/lib/calendarAgenda';
+import { withChunkReload } from '@/lib/chunkReload';
 
-const KanbanPipeline = lazy(() => import('@/components/calendar/KanbanPipeline'));
-const CacheCalculator = lazy(() => import('@/components/calendar/CacheCalculator'));
-const AvailabilityShareModal = lazy(() => import('@/components/calendar/AvailabilityShareModal'));
+const KanbanPipeline = lazy(withChunkReload(() => import('@/components/calendar/KanbanPipeline')));
+const CacheCalculator = lazy(withChunkReload(() => import('@/components/calendar/CacheCalculator')));
+const AvailabilityShareModal = lazy(withChunkReload(() => import('@/components/calendar/AvailabilityShareModal')));
 
 const CalendarViewFallback = () => (
   <div className="py-10 px-2">

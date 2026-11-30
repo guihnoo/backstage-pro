@@ -3363,3 +3363,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **PR #25** publicado ("PODE PUBLICAR E CONTINUAR", 23:25): merge `f532986`, Vercel produção ok. Revisão Codex (2 P2: trabalho sem data final) corrigida em `03b465a` antes do merge.
 - **Parte 2**: `src/lib/copyText.js` (+test) em 11 telas; `/fechamento` mostra código PIX quando o copiar falha; Mapa junta cidades com/sem acento (`Mapa.jsx`, `BrazilVisitedMap.jsx`); Pendências mostra valor em 1234,50.
 - **Build**: unit 549 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
+### 2026-11-30 — "Oops! Algo deu errado" no Início após publicações (Claude Code — branch `fix/tela-erro-versao-nova`)
+- **Relato**: print do Guih 17:19, tela de erro no Início (produção).
+- **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
+- **Correção**: `reloadForChunkError` em `src/lib/chunkReload.js` (1 recarga a cada 30 s), usada no `ErrorBoundary` e em todos os `lazy` (Home, Agenda, Clientes, Despesas, Dinheiro, Metas, Mapa, Notificações). Teste novo em `chunkReload.test.js`.
+- **Build**: unit 550 ok (offlineDb conhecido), lint ok, build ok.

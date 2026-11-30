@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Bell } from 'lucide-react';
 // Só carrega ao tocar numa notificação: o sino fica na barra de todas as telas.
-const EventDetailModal = lazy(() => import('@/components/calendar/EventDetailModal'));
+const EventDetailModal = lazy(withChunkReload(() => import('@/components/calendar/EventDetailModal')));
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
 import { useAuth } from '@/lib/authContext';
 import { useDailyWork } from '@/lib/useDailyWork';
@@ -18,12 +18,13 @@ import { useFinancialVisibility } from '@/components/context/FinancialVisibility
 import { hardNavigate } from '@/lib/hardNavigate';
 import appToast from '@/lib/appToast';
 
-const EventForm = lazy(() => import('@/components/calendar/EventForm'));
+const EventForm = lazy(withChunkReload(() => import('@/components/calendar/EventForm')));
 import { openWhatsAppCharge, buildChargeMessage } from '@/lib/whatsapp';
 import { differenceInDays, parseISO, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { buildUserNotifications } from '@/lib/notificationRules';
 import { todayLocalISO, countUniqueWorkDays } from '@/components/utils/dateUtils';
+import { withChunkReload } from '@/lib/chunkReload';
 
 const DISMISSED_KEY = 'backstage_dismissed_notifications';
 
