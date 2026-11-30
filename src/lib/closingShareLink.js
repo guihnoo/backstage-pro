@@ -49,7 +49,8 @@ export function buildClosingShareData({
     },
     client: {
       name: clientName,
-      doc: client?.cnpj || client?.cpf || '',
+      doc: client?.cnpj || client?.cpf || client?.company?.cnpj || '',
+      legal_name: client?.company?.legal_name || '',
       contact: [client?.contact_name, client?.phone].filter(Boolean).join(' · '),
     },
     event: {

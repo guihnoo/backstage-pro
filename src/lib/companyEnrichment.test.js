@@ -1,14 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import {
-  mergeCompanyRecord,
-  normalizeCompanyKey,
+  buildCompanyPatchDiff,
+  buildCompanySuggestions,
   clientDataFromCompany,
+  companyMatchesName,
+  companyNames,
   companyPatchFromClient,
   getCompanyLogoUrl,
-  withCompanyLogo,
-  stripInheritedLogo,
   isValidCNPJ,
-  buildCompanySuggestions,
+  mergeCompanyRecord,
+  normalizeCompanyKey,
+  searchNormalize,
+  stripInheritedLogo,
+  withCompanyLogo,
 } from './companyEnrichment';
 
 describe('normalizeCompanyKey', () => {
@@ -91,7 +95,10 @@ describe('companyPatchFromClient', () => {
       city: 'SP',
       logo_url: 'https://x.png',
     });
-    expect(patch.trading_name).toBe('Amarrok');
+    // O nome que o usuário dá ao cliente vira apelido; nunca troca o nome oficial.
+    expect(patch.aliases).toEqual(['Amarrok']);
+    expect(patch.trading_name).toBeUndefined();
+    expect(patch.name).toBeUndefined();
     expect(patch.logo_url).toBe('https://x.png');
     expect(patch.phone).toBeUndefined();
     expect(patch.email).toBeUndefined();
@@ -109,7 +116,10 @@ describe('withCompanyLogo / stripInheritedLogo', () => {
     const c = withCompanyLogo({ id: 'c1', logo_url: null, company: { logo_url: 'https://cat.png' } });
     expect(c.logo_url).toBe('https://cat.png');
     expect(c.logo_from_company).toBe(true);
-    expect(c.company).toBeUndefined();
+    // Dados públicos do catálogo continuam disponíveis para o fechamento (razão social, CNPJ).
+    expect(c.company).toEqual({ logo_url: 'https://cat.png' });
+    // ...e saem antes de salvar a ficha.
+    expect(stripInheritedLogo(c, c).company).toBeUndefined();
   });
 
   it('logo próprio tem prioridade', () => {
@@ -157,5 +167,41 @@ describe('getCompanyLogoUrl', () => {
 
   it('fallback clearbit por website', () => {
     expect(getCompanyLogoUrl({ website: 'https://amarrok.com.br' })).toContain('clearbit.com/amarrok.com.br');
+  });
+});
+
+describe('catálogo: razão social e apelidos (29/11)', () => {
+  const sincronia = {
+    id: 'c1', name: 'Sincronia audiovisual CWB', trading_name: 'Sincronia audiovisual CWB',
+    legal_name: null, aliases: [], verified: false,
+  };
+
+  it('razão social da Receita/nota completa o campo vazio', () => {
+    const merged = mergeCompanyRecord(sincronia, { razao_social: 'SINCRONIA PRODUCOES LTDA', source: 'brasilapi' });
+    expect(merged.legal_name).toBe('SINCRONIA PRODUCOES LTDA');
+    expect(buildCompanyPatchDiff(sincronia, merged).legal_name).toBe('SINCRONIA PRODUCOES LTDA');
+  });
+
+  it('apelido novo soma; nome que a empresa já tem é ignorado', () => {
+    const merged = mergeCompanyRecord(sincronia, { aliases: ['Sincronia', 'sincronia audiovisual cwb'] });
+    expect(merged.aliases).toEqual(['Sincronia']);
+    const same = mergeCompanyRecord(sincronia, { aliases: ['SINCRONIA AUDIOVISUAL CWB'] });
+    expect(buildCompanyPatchDiff(sincronia, same).aliases).toBeUndefined();
+  });
+
+  it('reconhece a empresa por qualquer nome, sem acento e maiúscula', () => {
+    const c = { ...sincronia, legal_name: 'Sincronia Produções Ltda', aliases: ['Sincronia'] };
+    expect(companyNames(c)).toContain('Sincronia');
+    expect(companyMatchesName(c, 'SINCRONIA PRODUCOES LTDA')).toBe(true);
+    expect(companyMatchesName(c, 'sincronia')).toBe(true);
+    expect(companyMatchesName(c, 'Fox')).toBe(false);
+  });
+});
+
+describe('busca do catálogo ignora pontuação (052)', () => {
+  it('"Acme (Brasil)" acha "acme brasil" e vice-versa', () => {
+    expect(searchNormalize('Acme (Brasil), Ltda.')).toBe('acme brasil ltda');
+    expect(companyMatchesName({ name: 'Acme (Brasil)' }, 'acme brasil')).toBe(true);
+    expect(companyMatchesName({ name: 'R1 Audiovisual' }, 'R1-Audiovisual')).toBe(true);
   });
 });

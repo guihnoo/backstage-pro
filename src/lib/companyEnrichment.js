@@ -3,6 +3,7 @@ import { pickDefaultClientColor } from '@/lib/brandColors';
 /** Campos que qualquer usuário pode enriquecer (preenche vazio; API verificada tem prioridade). */
 export const ENRICHABLE_COMPANY_FIELDS = [
   'trading_name',
+  'legal_name',
   'city',
   'state',
   'address',
@@ -45,8 +46,12 @@ export function mergeCompanyRecord(existing, patch) {
   const existingVerified = existing.verified === true;
   const patchVerified = patch.verified === true || VERIFIED_SOURCES.has(patch.source);
 
+  // Razão social chega como `razao_social` da busca por CNPJ / nota fiscal.
+  const patchIn = { ...patch };
+  if (!patchIn.legal_name && patchIn.razao_social) patchIn.legal_name = patchIn.razao_social;
+
   for (const field of ENRICHABLE_COMPANY_FIELDS) {
-    const incoming = patch[field];
+    const incoming = patchIn[field];
     if (incoming == null || incoming === '') continue;
     const current = next[field];
     if (!current) {
@@ -62,6 +67,15 @@ export function mergeCompanyRecord(existing, patch) {
   if (!next.trading_name?.trim() && patch.trading_name?.trim()) next.trading_name = patch.trading_name.trim();
   if (!next.cnpj && patch.cnpj) next.cnpj = String(patch.cnpj).replace(/\D/g, '') || null;
 
+  // Apelidos: só soma nomes novos (o banco transforma em sugestão para o dono aprovar).
+  if (Array.isArray(patchIn.aliases) && patchIn.aliases.length) {
+    const known = new Set(companyNames(existing).map(normalizeCompanyKey));
+    const extra = patchIn.aliases
+      .map((a) => String(a || '').trim())
+      .filter((a) => a && !known.has(normalizeCompanyKey(a)));
+    if (extra.length) next.aliases = [...(existing.aliases || []), ...new Set(extra)];
+  }
+
   if (patchVerified) {
     next.verified = true;
     if (patch.source && VERIFIED_SOURCES.has(patch.source)) next.source = patch.source;
@@ -73,10 +87,28 @@ export function mergeCompanyRecord(existing, patch) {
 export function buildCompanyPatchDiff(existing, merged) {
   const patch = {};
   for (const key of Object.keys(merged)) {
-    if (['id', 'created_at', 'created_by', 'updated_at'].includes(key)) continue;
+    if (['id', 'created_at', 'created_by', 'updated_at', 'search_text', 'razao_social'].includes(key)) continue;
+    if (key === 'aliases') {
+      if (JSON.stringify(merged.aliases || []) !== JSON.stringify(existing.aliases || [])) patch.aliases = merged.aliases;
+      continue;
+    }
     if (merged[key] !== existing[key]) patch[key] = merged[key];
   }
   return patch;
+}
+
+/** Todos os nomes pelos quais a empresa é conhecida (principal, fantasia, razão social, apelidos). */
+export function companyNames(company) {
+  if (!company) return [];
+  return [company.name, company.trading_name, company.legal_name, ...(company.aliases || [])]
+    .map((n) => String(n || '').trim())
+    .filter(Boolean);
+}
+
+/** A empresa responde por esse nome? (sem diferença de maiúscula/acento) */
+export function companyMatchesName(company, name) {
+  const key = searchNormalize(name);
+  return Boolean(key) && companyNames(company).some((n) => searchNormalize(n) === key);
 }
 
 /** Dados iniciais do client pessoal a partir da empresa global. */
@@ -102,10 +134,10 @@ export function companyPatchFromClient(client) {
   const name = client.name?.trim();
   if (!name) return null;
   // Só dado público da empresa vai para o catálogo. Telefone, e-mail e cidade digitados
-  // ficam apenas na carteira de quem digitou.
+  // ficam apenas na carteira de quem digitou. O nome que o usuário dá ao cliente entra
+  // como apelido (vira sugestão para o dono), nunca troca o nome oficial da empresa.
   return {
-    name,
-    trading_name: name,
+    aliases: [name],
     logo_url: client.logo_from_company ? null : client.logo_url || null,
     source: 'manual',
   };
@@ -116,10 +148,18 @@ export function withCompanyLogo(client) {
   if (!client) return client;
   const { company, ...rest } = client;
   const companyLogo = company?.logo_url || null;
+  // Mantém os dados públicos do catálogo (razão social, CNPJ) para o fechamento;
+  // stripInheritedLogo tira `company` antes de salvar.
+  const base = company ? { ...rest, company } : rest;
   if (!rest.logo_url && companyLogo) {
-    return { ...rest, logo_url: companyLogo, logo_from_company: true };
+    return { ...base, logo_url: companyLogo, logo_from_company: true };
   }
-  return rest;
+  return base;
+}
+
+/** Texto de busca: minúsculo, sem acento e sem pontuação — igual ao `search_text` do banco (052). */
+export function searchNormalize(text) {
+  return normalizeCompanyKey(text).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 /** Na hora de salvar: logo herdado do catálogo não vira logo pessoal. */

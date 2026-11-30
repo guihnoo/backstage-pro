@@ -2,8 +2,9 @@ import { supabase } from './supabase';
 import {
   buildCompanyPatchDiff,
   buildCompanySuggestions,
+  companyMatchesName,
   mergeCompanyRecord,
-  normalizeCompanyKey,
+  searchNormalize,
 } from './companyEnrichment';
 
 /**
@@ -26,7 +27,7 @@ export async function submitCompanySuggestions(suggestions) {
 export async function listCompanySuggestions(status = 'pendente') {
   const { data, error } = await supabase
     .from('company_suggestions')
-    .select('id, company_id, suggested_by, field, current_value, suggested_value, status, created_at, reviewed_at, company:companies(name, trading_name, logo_url)')
+    .select('id, company_id, suggested_by, field, current_value, suggested_value, source, status, created_at, reviewed_at, company:companies(name, trading_name, legal_name, aliases, cnpj, logo_url)')
     .eq('status', status)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -49,13 +50,25 @@ export async function reviewCompanySuggestion(id, approve) {
   if (error) throw error;
 }
 
+const COMPANY_LIST_FIELDS =
+  'id, name, trading_name, legal_name, aliases, cnpj, city, state, phone, email, logo_url, website, source, verified';
+
+/** Mesmo texto do banco (search_text, migração 052): minúsculo, sem acento, sem pontuação. */
+export function searchKey(text) {
+  return searchNormalize(text);
+}
+
+/** Busca por qualquer nome da empresa: principal, fantasia, razão social, apelidos ou CNPJ. */
 export async function searchCompaniesLocal(query, limit = 10) {
   if (!query || query.trim().length < 2) return [];
-  const q = `%${query.trim()}%`;
+  const key = searchKey(query);
+  const digits = query.replace(/\D/g, '');
+  const filters = [`search_text.ilike.%${key}%`];
+  if (digits.length >= 4) filters.push(`cnpj.ilike.%${digits}%`);
   const { data, error } = await supabase
     .from('companies')
-    .select('id, name, trading_name, cnpj, city, state, phone, email, logo_url, website, source, verified')
-    .or(`name.ilike.${q},trading_name.ilike.${q}`)
+    .select(COMPANY_LIST_FIELDS)
+    .or(filters.join(','))
     .order('verified', { ascending: false })
     .order('name', { ascending: true })
     .limit(limit);
@@ -77,20 +90,13 @@ export async function findCompanyByCNPJ(cnpj) {
 export async function findCompanyByName(name) {
   const trimmed = String(name || '').trim();
   if (trimmed.length < 2) return null;
-  const key = normalizeCompanyKey(trimmed);
-  const q = `%${trimmed}%`;
   const { data, error } = await supabase
     .from('companies')
     .select('*')
-    .or(`name.ilike.${q},trading_name.ilike.${q}`)
+    .ilike('search_text', `%${searchKey(trimmed)}%`)
     .limit(25);
   if (error) throw error;
-  return (
-    (data || []).find((c) => {
-      const names = [c.trading_name, c.name].filter(Boolean).map(normalizeCompanyKey);
-      return names.includes(key);
-    }) || null
-  );
+  return (data || []).find((c) => companyMatchesName(c, trimmed)) || null;
 }
 
 export async function enrichCompanyById(companyId, patch) {
@@ -145,6 +151,7 @@ export async function upsertCompanyRecord(companyData, userId) {
   const payload = {
     name: companyData.name || companyData.razao_social || companyData.trading_name || '',
     trading_name: companyData.trading_name || null,
+    legal_name: companyData.legal_name || companyData.razao_social || null,
     cnpj: clean || null,
     city: companyData.city || null,
     state: companyData.state || null,
