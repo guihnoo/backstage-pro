@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-29 — Auditoria fase 2 (parte 2): copiar que não copiava, fechamento público, Mapa, Pendências (Claude Code — branch `audit/fase2-parte2`, **não publicado**)
+- **Copiar (todas as telas)**: no navegador do WhatsApp/Instagram `navigator.clipboard` pode não existir; o app dizia "copiado" sem copiar, e em `clipboard?.writeText(x).then(...)` dava erro. Novo `src/lib/copyText.js` (plano B + resposta honesta) em: link público do fechamento, detalhe do trabalho (PIX, proposta, relatório, link), dias livres, calculadora, IR, cobrança, Metas, exportar, Roadie.
+- **Link público do fechamento** (`/fechamento`): se o copiar falhar, mostra o código PIX para tocar e segurar.
+- **Mapa**: "São Paulo" e "sao paulo" viravam duas cidades (lista e pontos).
+- **Pendências**: valor sugerido aparece como 1234,50 (antes 1234.5).
+- **Testes**: copyText (3). Unit 549 ok, lint e build ok.
+
 ### 2026-11-29 — Auditoria fase 2: Agenda, Dinheiro, Clientes e Metas (Claude Code — branch `audit/fase2-agenda`, **não publicado**)
 - **Agenda**: números do topo (recebido, a receber, horas, dias) agora vêm de `src/lib/calendarAgenda.js` com as mesmas regras do Início/Dinheiro (antes contava pagamento de trabalho cancelado e com data futura, ignorava valor antigo em `actual_revenue` e horas antigas só com `work_date`). Lista, semana, próximos e o dia na grade ordenados por horário. Busca sem acento/pontuação e por razão social/apelido do cliente. "Registrar horas" não oferece mais trabalho cancelado. Menu "..." com texto invisível corrigido.
 - **Dias livres no WhatsApp**: trabalho de vários dias ocupava só o 1º dia (os outros iam como livres para o contratante). Agora todos os dias contam, inclusive vindo do mês anterior, e a mensagem junta "Dias 23 a 26 — Trabalho".

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Calculator, Copy, CheckCircle2, Plus } from 'lucide-react';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 import { parseBRL } from '@/lib/money';
 
@@ -64,9 +65,9 @@ export default function CacheCalculator({ open, onClose, onCreateEvent }) {
     [days, total]
   );
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     const text = `Cachê: ${fmt(total)} (${days} dia${Number(days) > 1 ? 's' : ''} × ${fmt(reais(base))})`;
-    navigator.clipboard.writeText(text);
+    if (!(await copyText(text))) { appToast.error('Não deu para copiar neste aparelho.'); return; }
     appToast.success('Copiado!', { description: text });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

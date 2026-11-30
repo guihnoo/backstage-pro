@@ -266,6 +266,7 @@
 | Texto escuro (`text-[#0a0a0a]`) sobre fundo escuro: menu "..." da Agenda, nomes dos níveis em Metas, "X" do detalhe do trabalho | ✅ Corrigido | 2026-11-29 — texto preto só sobre amarelo/cor clara; conferir o par fundo/texto ao trocar cor em massa |
 | Busca de clientes com telefone: texto sem número virava `''` e `includes('')` achava todo cliente com telefone | ✅ Corrigido | 2026-11-29 — `src/lib/clientSearch.js`: número só quando a busca tem 3+ dígitos |
 | "Dias livres no WhatsApp" marcava só o 1º dia de trabalho de vários dias | ✅ Corrigido | 2026-11-29 — `bookedDaysInMonth` em `src/lib/calendarAgenda.js` |
+| "Copiado!" sem copiar (navegador do WhatsApp sem `navigator.clipboard`; `clipboard?.writeText().then` quebrava) | ✅ Corrigido | 2026-11-29 — sempre `copyText` de `src/lib/copyText.js`, nunca `navigator.clipboard` direto |
 
 ---
 
@@ -290,7 +291,7 @@
 - [x] Segurança do banco: RLS por usuário em todas as tabelas de dados, storage por pasta do usuário, link público com token.
 - [x] PIX do fechamento: chave de celular com `+55` no copia-e-cola/QR; rótulo do tipo correto (PR `fix/fechamento-pix-deslocamento`).
 - [x] Despesa fora do período marcada como deslocamento no PDF/WhatsApp/lista.
-- [ ] Rotas fora do checklist: `/fechamento`, `/mapa`, `/pendencias`, `/help`, `/admin/empresas`, `/auth/callback`, `/reset-password`.
+- [ ] Rotas fora do checklist: `/admin/empresas`, `/auth/callback`, `/reset-password`. (`/fechamento`, `/mapa`, `/pendencias`, `/help` revisadas em 29/11 — fase 2.)
 - [x] CHEGUEI com 2+ trabalhos no mesmo dia (principal pelo horário + "TAMBÉM HOJE", PR `feat/cheguei-varios-trabalhos`).
 - [ ] Checklist funcional por tela (vazio, erro, offline, 360 px, feedback, confirmação, dados corretos).
 - [ ] E2E + robô de botões no PC; conta nova e vazia.

@@ -3359,3 +3359,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Arquivos**: `src/lib/calendarAgenda.js` (+test), `src/lib/clientSearch.js` (+test), `src/pages/Calendar.jsx`, `src/components/calendar/AvailabilityShareModal.jsx`, `src/lib/whatsapp.js`, `src/components/calendar/EventDetailModal.jsx`, `src/pages/Reports.jsx`, `src/pages/Clients.jsx`, `src/pages/Goals.jsx`, docs.
 - **Achados corrigidos**: números da Agenda divergiam do Início; dias livres no WhatsApp ignoravam dias 2+ de trabalhos longos; busca de clientes achava todos com telefone; textos invisíveis (menu da Agenda, níveis em Metas, X do detalhe); trabalho cancelado oferecido para horas; ordem por horário; código morto no Dinheiro.
 - **Build**: unit 546 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto, aguarda ok).
+### 2026-11-29 — Publicado PR #25 + auditoria fase 2 parte 2 (Claude Code — branch `audit/fase2-parte2`)
+- **PR #25** publicado ("PODE PUBLICAR E CONTINUAR", 23:25): merge `f532986`, Vercel produção ok. Revisão Codex (2 P2: trabalho sem data final) corrigida em `03b465a` antes do merge.
+- **Parte 2**: `src/lib/copyText.js` (+test) em 11 telas; `/fechamento` mostra código PIX quando o copiar falha; Mapa junta cidades com/sem acento (`Mapa.jsx`, `BrazilVisitedMap.jsx`); Pendências mostra valor em 1234,50.
+- **Build**: unit 549 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).

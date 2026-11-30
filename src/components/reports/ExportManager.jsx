@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileText, Table, Loader2, CalendarDays, Share2 } from 'lucide-react';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 
 import { exportReportCsv, exportReportPdf, exportCalendarIcs } from '@/lib/exportReport';
 import { format } from 'date-fns';
@@ -63,8 +64,8 @@ const ExportManager = ({ data, period }) => {
         if (e.name !== 'AbortError') appToast.error('Erro ao compartilhar');
       }
     } else {
-      await navigator.clipboard.writeText(text);
-      appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou onde preferir.' });
+      if (await copyText(text)) appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou onde preferir.' });
+      else appToast.error('Não deu para copiar neste aparelho.');
     }
   };
 

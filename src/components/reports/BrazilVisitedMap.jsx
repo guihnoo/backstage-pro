@@ -227,7 +227,9 @@ function BrazilVisitedMapInner({ events = [], clients = [], showTitle = true }) 
       }
       if (!cityName && !uf) continue;
 
-      const cityKey = uf ? `${uf}:${cityName}` : cityName;
+      // Mesma cidade com/sem acento ou maiúscula vira um ponto só.
+      const cityId = stripAccents(cityName).toLowerCase();
+      const cityKey = uf ? `${uf}:${cityId}` : cityId;
       const evDate = ev.start_date || ev.end_date || null;
 
       const coords = resolveCityCoords({

@@ -13,6 +13,7 @@ import { Trophy, Zap, Star, Award, Flame, Calendar, X, Pencil, Check, CheckCircl
 import { getEventCacheAmount, isDoneEvent } from '@/lib/eventFinance';
 import { Input } from '@/components/ui/input';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 
 import StatValuePulse from '@/components/home/StatValuePulse';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
@@ -818,8 +819,8 @@ export default function Goals() {
                       try { await navigator.share({ text: lines }); }
                       catch (e) { if (e.name !== 'AbortError') appToast.error('Erro ao compartilhar'); }
                     } else {
-                      await navigator.clipboard.writeText(lines);
-                      appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou onde preferir.' });
+                      if (await copyText(lines)) appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou onde preferir.' });
+                      else appToast.error('Não deu para copiar neste aparelho.');
                     }
                   }}
                   className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#262626] text-[#a8a8a8] hover:text-white hover:border-[#333333] transition-colors text-sm font-medium"
