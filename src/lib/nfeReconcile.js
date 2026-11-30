@@ -1,3 +1,4 @@
+import { clientCatalog, clientCompanyText } from './companyEnrichment';
 /**
  * Conferência da nota fiscal (NF-e / NFS-e) com o trabalho no app — regra única, sem rede.
  *
@@ -28,16 +29,14 @@ export function normalizeCompanyName(value) {
   return words.join(' ');
 }
 
-/** Empresa vinculada (join `company:companies(...)`) ou null — `company` também pode ser texto antigo. */
-function linkedCompany(client) {
-  return client?.company && typeof client.company === 'object' ? client.company : null;
-}
+/** Ficha do catálogo ligada ao cliente (join `catalog:companies(...)`) ou null. */
+const linkedCompany = (client) => clientCatalog(client);
 
 /** Nomes pelos quais o cliente pode aparecer na nota. */
 export function clientKnownNames(client) {
   if (!client) return [];
   const company = linkedCompany(client);
-  const names = [client.name, typeof client.company === 'string' ? client.company : null, company?.name, company?.trading_name];
+  const names = [client.name, clientCompanyText(client) || null, company?.name, company?.trading_name];
   return [...new Set(names.map(normalizeCompanyName).filter((n) => n.length >= 2))];
 }
 

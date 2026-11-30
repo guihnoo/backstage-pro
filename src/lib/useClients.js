@@ -8,7 +8,8 @@ import { enrichCompanyById, upsertCompanyRecord } from './companyService';
 
 /** Ficha pessoal + só o logo do catálogo (para mostrar quando a ficha não tem logo próprio). */
 // cnpj/name/trading_name: a conferência da nota fiscal reconhece a empresa pelo CNPJ e pela razão social.
-export const CLIENT_SELECT = '*, company:companies(logo_url, cnpj, name, trading_name, legal_name, aliases)';
+// `catalog` (e não `company`): `clients.company` é texto e não pode ser escondido pelo join.
+export const CLIENT_SELECT = '*, catalog:companies(logo_url, cnpj, name, trading_name, legal_name, aliases)';
 
 export async function linkClientToCompanyAfterCreate(client, userId) {
   if (!client || client.client_type === 'pessoa' || !userId) return client;

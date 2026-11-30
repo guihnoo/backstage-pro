@@ -1,4 +1,4 @@
-import { companyNames, searchNormalize } from './companyEnrichment';
+import { clientCatalog, clientCompanyText, companyNames, searchNormalize } from './companyEnrichment';
 
 /**
  * Busca de Clientes (auditoria fase 2, 29/11/2026): sem acento e sem pontuação, por qualquer
@@ -9,14 +9,14 @@ import { companyNames, searchNormalize } from './companyEnrichment';
 export function clientMatchesSearch(client, query) {
   const q = searchNormalize(query);
   if (!q) return true;
-  const company = client?.company && typeof client.company === 'object' ? client.company : null;
+  const company = clientCatalog(client);
   const text = searchNormalize([
     client?.name,
     client?.contact_person,
     client?.razao_social,
     client?.email,
     client?.city,
-    typeof client?.company === 'string' ? client.company : '',
+    clientCompanyText(client),
     ...companyNames(company),
   ].filter(Boolean).join(' '));
   if (q.split(' ').every((word) => text.includes(word))) return true;

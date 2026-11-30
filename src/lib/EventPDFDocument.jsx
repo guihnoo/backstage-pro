@@ -5,6 +5,7 @@ import { generatePixPayload } from './pixPayload';
 import { pixKeyLabel, formatPixKeyForDisplay } from './pixKey';
 import { expensePeriodNote } from './expensePeriod';
 import { pdfText, shortVenue } from './pdfText';
+import { clientCatalog } from './companyEnrichment';
 
 // ── Palette (matches the reference PDF) ──────────────────────────────────────
 const C = {
@@ -453,10 +454,11 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
   // Dados completos do evento e contratante
   const clientName = client?.name || event?.client_name || 'Contratante';
   const eventTitle = event?.title && event.title !== clientName ? event.title : (event?.title || '');
-  const clientDoc = client?.cnpj || client?.cpf || client?.company?.cnpj || '';
+  const catalog = clientCatalog(client);
+  const clientDoc = client?.cnpj || client?.cpf || catalog?.cnpj || '';
   // Razão social do catálogo (a da nota) quando é diferente do nome que o usuário usa.
-  const clientLegal = client?.company?.legal_name && client.company.legal_name.trim().toLowerCase() !== String(clientName).trim().toLowerCase()
-    ? client.company.legal_name.trim()
+  const clientLegal = catalog?.legal_name && catalog.legal_name.trim().toLowerCase() !== String(clientName).trim().toLowerCase()
+    ? catalog.legal_name.trim()
     : '';
   const clientContact = [client?.contact_name, client?.phone, client?.email].filter(Boolean).join(' · ');
   const locationParts = [

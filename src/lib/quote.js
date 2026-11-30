@@ -2,6 +2,7 @@
 import { calcEventDays, getEventCacheAmount } from '@/lib/eventFinance';
 import { resolveMealPolicy } from '@/lib/mealPolicy';
 import { categoryLabel } from '@/lib/roleRates';
+import { clientCompanyText } from './companyEnrichment';
 
 export const QUOTE_VALIDITY_DAYS = 7;
 
@@ -53,7 +54,7 @@ export function buildQuote({ event, client, settings = {}, profile = {}, today =
     },
     client: {
       name: client?.name || 'Contratante',
-      company: client?.company && client.company !== client?.name ? client.company : '',
+      company: clientCompanyText(client) && clientCompanyText(client) !== client?.name ? clientCompanyText(client) : '',
       phone: client?.phone || '',
       email: client?.email || '',
     },
