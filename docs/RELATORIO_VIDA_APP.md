@@ -3,7 +3,7 @@
 > Documento vivo para Cursor, Claude Code e humanos.  
 > **Atualize este arquivo a cada sessão significativa** (feature, fix, deploy, decisão de arquitetura).
 
-**Última atualização:** 2026-11-07 (agenda/horas, A receber acumulado, escolha por dia, nota fiscal, relatório de horas, avisos — **publicado** f0d61b4 em 07/11; Claude Code)  
+**Última atualização:** 2026-11-29 (catálogo de empresas PR #20 publicado `7adb2a3`, migrações 051+052 aplicadas; PRs #17–#24 no ar; Claude Code)  
 **Pendente de deploy:** auditoria completa de 10/11 (formulários que apagavam o digitado, valores em R$, sessão vencida). Correção da baixa (confirmar recebimento) publicada em 10/11 (PR #13 `bdd525f`, `index-DoC5KKj5.js`). Roadie fases 2–3 + design lote 3 publicados em 08/11 (PR #11 `a25a288`, `index-BF_j3hGK.js`, ai-chat v19, send-push-digest v10, migração 049). Roadie fase 1: PR #10.
 **Pasta local:** `C:\dev\backstage-pro` (desde 2026-10-09; a cópia antiga em `OneDrive\Documentos\backstage-pro` não é mais a pasta de trabalho)  
 **Produção:** https://backstage-pro-beta.vercel.app  
@@ -193,7 +193,21 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
-### 2026-11-28 — PIX do fechamento corrigido + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`, **não publicado**)
+### 2026-11-29 — Auditoria fase 2: Agenda, Dinheiro, Clientes e Metas (Claude Code — branch `audit/fase2-agenda`, **não publicado**)
+- **Agenda**: números do topo (recebido, a receber, horas, dias) agora vêm de `src/lib/calendarAgenda.js` com as mesmas regras do Início/Dinheiro (antes contava pagamento de trabalho cancelado e com data futura, ignorava valor antigo em `actual_revenue` e horas antigas só com `work_date`). Lista, semana, próximos e o dia na grade ordenados por horário. Busca sem acento/pontuação e por razão social/apelido do cliente. "Registrar horas" não oferece mais trabalho cancelado. Menu "..." com texto invisível corrigido.
+- **Dias livres no WhatsApp**: trabalho de vários dias ocupava só o 1º dia (os outros iam como livres para o contratante). Agora todos os dias contam, inclusive vindo do mês anterior, e a mensagem junta "Dias 23 a 26 — Trabalho".
+- **Detalhe do trabalho**: "X" de fechar estava preto sobre cinza escuro; agora aparece sobre a faixa amarela.
+- **Dinheiro**: removido cálculo morto (janela de projeção nunca aberta) que rodava 3 períodos a cada abertura.
+- **Clientes**: busca achava qualquer cliente com telefone para qualquer texto; agora busca sem acento, por razão social/apelido/CNPJ do catálogo, e número só com 3+ dígitos (`src/lib/clientSearch.js`). Contagem "N shows" sem cancelados.
+- **Metas**: nomes dos níveis (não atuais) estavam invisíveis.
+- **Testes**: calendarAgenda (6), clientSearch (3). Unit 546 ok, lint e build ok.
+
+### 2026-11-29 — Catálogo de empresas publicado + entregas do dia (Claude Code — **publicado**)
+- **Catálogo (PR #20, merge `7adb2a3`)**: razão social, apelidos, busca por qualquer nome/CNPJ sem acento e sem pontuação, troca de dado existente vira sugestão com origem (Receita / nota / usuário) e o dono só aprova. Migrações **051 e 052 aplicadas** (052 testada antes em transação desfeita; 29 empresas com busca recalculada, nenhuma sugestão falsa). Vercel produção ok.
+- Também no ar hoje: PIX com +55 e tipo da chave, deslocamento fora do período no PDF, CHEGUEI com trabalho concluído e vários no dia (PR #17/#18), senha vazada bloqueada pelo HIBP grátis (PR #19), Roadie R1 + voz (PR #21, `ai-chat` v20), aba Despesas por "quem paga" (PR #22), PDF mais limpo (PR #23), IA pergunta a categoria do recibo (PR #24, `analyze-receipt` v6).
+- **Backlog**: auditoria fase 2 (Agenda, Dinheiro, Clientes, Metas, Perfil, Pendências, Mapa, Ajuda, /fechamento); A8–A10 segurança/perf do banco; A17 sync Google criando cliente por palavra genérica; Roadie R2–R5; personagem (adiado pelo Guih).
+
+### 2026-11-28 — PIX do fechamento corrigido + deslocamento + auditoria fase 1 (Claude Code — branch `fix/fechamento-pix-deslocamento`, **publicado** 29/11)
 - **PIX (crítico)**: chave de celular ia no copia-e-cola/QR sem `+55` e o banco lia como CPF. Agora `src/lib/pixKey.js` normaliza a chave no padrão BACEN em todos os pontos (PDF, link público, WhatsApp, botão rápido), detecta o tipo ao digitar no Perfil e mostra "Chave PIX (celular)" etc. Nada mudou no banco.
 - **Deslocamento**: despesa fora do período aparece como "Deslocamento de ida, antes do evento" (`src/lib/expensePeriod.js`).
 - **Auditoria fase 1**: segurança do banco e inventário de rotas; achados e decisões pendentes no projeto (`claude/auditoria-app-2026-11-28.md`).

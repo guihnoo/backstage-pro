@@ -263,6 +263,9 @@
 | Formulário reabastecido por `useEffect([event, profile, ...])` apagava o que a pessoa digitava quando os dados recarregavam (baixa de recebimento não gravava) | ✅ Corrigido | 2026-11-10 — usar `useSeedOnOpen(chave, preencher)` ou `mergeFresh` de `lib/formSeed.js`; nunca repreencher form por mudança de objeto |
 | Dinheiro com `Number(...)`/`parseFloat` ou `type="number"` ("1.200" virava 1,2; no iPhone a vírgula zerava o campo) | ✅ Corrigido | 2026-11-10 — sempre `parseBRL` de `lib/money.js` e input `type="text" inputMode="decimal"` |
 | Reação a 401 que desloga sem conferir o motivo (nos E2E derrubou 49 testes) | ✅ Corrigido | 2026-11-10 — só "JWT expired" dispara renovação; sai do aparelho só se o servidor recusar (4xx não temporário) |
+| Texto escuro (`text-[#0a0a0a]`) sobre fundo escuro: menu "..." da Agenda, nomes dos níveis em Metas, "X" do detalhe do trabalho | ✅ Corrigido | 2026-11-29 — texto preto só sobre amarelo/cor clara; conferir o par fundo/texto ao trocar cor em massa |
+| Busca de clientes com telefone: texto sem número virava `''` e `includes('')` achava todo cliente com telefone | ✅ Corrigido | 2026-11-29 — `src/lib/clientSearch.js`: número só quando a busca tem 3+ dígitos |
+| "Dias livres no WhatsApp" marcava só o 1º dia de trabalho de vários dias | ✅ Corrigido | 2026-11-29 — `bookedDaysInMonth` em `src/lib/calendarAgenda.js` |
 
 ---
 

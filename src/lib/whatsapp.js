@@ -313,7 +313,8 @@ export function buildAvailabilityMessage({ monthLabel, freeDays, bookedShows, te
   if (bookedShows.length > 0) {
     lines.push(`📌 *Já agendado:*`);
     bookedShows.forEach(s => {
-      lines.push(`• Dia ${s.day} — ${s.title}`);
+      const dias = s.endDay && s.endDay !== s.day ? `Dias ${s.day} a ${s.endDay}` : `Dia ${s.day}`;
+      lines.push(`• ${dias} — ${s.title}`);
     });
     lines.push(``);
   }
