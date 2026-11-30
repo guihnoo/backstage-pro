@@ -3329,3 +3329,6 @@ Registro cronológico de tarefas executadas por agentes.
 - **Voz** (`src/lib/roadie/voice.js`): microfone no chat (fala vira pergunta, resposta sai falada); leitura sem markdown/endereços.
 - **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
 - **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
+
+### 2026-11-29 — PDF de fechamento mais limpo (Claude Code — branch `fix/pdf-fechamento-limpo`)
+- Auditoria A11/A12/A14: coluna Alimentação some quando todos os dias são R$ 0; linhas mostram o nome curto do local (endereço completo fica só no cabeçalho); setas/emoji viram texto (a fonte do PDF não tem). `src/lib/pdfText.js` + `pdfText.test.js` (2). PDF de teste conferido.
