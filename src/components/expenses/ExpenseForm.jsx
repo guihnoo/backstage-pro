@@ -18,6 +18,7 @@ import { useExpenses } from '@/lib/useExpenses';
 import { UploadFile } from '@/api/integrations';
 import { analyzeReceipt } from '@/lib/analyzeReceiptApi';
 import { useUserSettings } from '@/lib/useUserSettings';
+import { categoryQuestionFrom } from '@/lib/receiptCategory';
 import { KM_CATEGORY, DEFAULT_KM_RATE, calcMileage, mileageNote, mileageFromExpense, parseKmRate } from '@/lib/mileage';
 
 function fileToCompressedDataUrl(file, maxWidth = 900, quality = 0.72) {
@@ -110,6 +111,7 @@ export default function ExpenseForm({
   const [analyzingReceipt, setAnalyzingReceipt] = useState(false);
   const [formData, setFormData] = useState(defaultState);
   const [receiptInfo, setReceiptInfo] = useState(null);
+  const [categoryQuestion, setCategoryQuestion] = useState(null);
 
   const initialEvent = useMemo(() => prefillEventId || initialEventId || '', [prefillEventId, initialEventId]);
 
@@ -124,6 +126,9 @@ export default function ExpenseForm({
   // Preenche só ao abrir (antes: cada recarga da despesa/lista apagava o que foi digitado).
   const seedKey = open ? `${expense?.id || 'nova'}|${initialEvent || ''}|${JSON.stringify(prefillData || null)}` : null;
   useSeedOnOpen(seedKey, () => {
+    // Nova sessão do formulário: nada do recibo anterior pode sobrar (dica da IA e pergunta de categoria).
+    setReceiptInfo(null);
+    setCategoryQuestion(null);
     const seed = expense || prefillData || {};
     const km = seed.category === KM_CATEGORY ? mileageFromExpense(seed) : null;
     const paidBy = seed.paid_by || ((seed.is_reimbursable ?? Boolean(initialEvent)) ? 'client_reimburses' : 'self');
@@ -194,13 +199,16 @@ export default function ExpenseForm({
       try {
         const extracted = await analyzeReceipt(savedUrl);
         setReceiptInfo(extracted);
+        // IA insegura da categoria: pergunta (padrão transporte) em vez de chutar.
+        const pergunta = categoryQuestionFrom(extracted);
+        setCategoryQuestion(pergunta);
         setFormData((prev) => ({
           ...prev,
           title: prev.title || extracted.title || '',
           description: prev.description || extracted.items || '',
           amount: prev.amount || (extracted.amount > 0 ? toBRLInput(extracted.amount) : ''),
           date: extracted.date || prev.date,
-          category: extracted.category || prev.category,
+          category: pergunta ? pergunta.preselect : extracted.category || prev.category,
           notes: prev.notes || extracted.notes || '',
         }));
         appToast.success('Dados do recibo preenchidos pela IA!');
@@ -299,7 +307,28 @@ export default function ExpenseForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Categoria</Label>
-                  <Select value={formData.category} onValueChange={(value) => setField('category', value)}>
+                  {categoryQuestion && (
+                    <div className="rounded-xl border border-[#ffd400]/50 bg-[#ffd400]/10 p-2.5 space-y-2" data-testid="category-question" role="group" aria-label="Qual a categoria?">
+                      <p className="text-xs text-[#ffe680]">A IA não teve certeza. Que tipo de gasto foi?</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {categoryQuestion.options.map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => {
+                              setField('category', value);
+                              setCategoryQuestion(null);
+                            }}
+                            aria-pressed={formData.category === value}
+                            className={`h-9 px-3 rounded-full text-xs font-bold border ${formData.category === value ? 'bg-[#ffd400] text-[#0a0a0a] border-[#ffd400]' : 'border-[#555555] text-white'}`}
+                          >
+                            {CATEGORIES.find((c) => c.value === value)?.label || value}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <Select value={formData.category} onValueChange={(value) => { setField('category', value); setCategoryQuestion(null); }}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -455,7 +484,7 @@ export default function ExpenseForm({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => { setField('receipt_url', ''); setReceiptInfo(null); }}
+                      onClick={() => { setField('receipt_url', ''); setReceiptInfo(null); setCategoryQuestion(null); }}
                       className="text-[#ff2e88] hover:text-[#ff2e88] hover:bg-[#ff2e88]/10 h-8 px-2"
                     >
                       <Trash2 className="w-4 h-4" />

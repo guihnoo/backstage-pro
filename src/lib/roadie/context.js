@@ -6,6 +6,17 @@
 import { buildFinanceDashboard } from '../financeDashboard';
 import { buildPendencias } from '../pendencias';
 import { calculateEventReceivableAmount, isCancelledEvent } from '../eventFinance';
+import { MEI_LIMIT } from '../meiConstants';
+import { receivedInPeriod, yearRange } from '../financeMetrics';
+
+const CATEGORIA = {
+  transporte: 'transporte', uber: 'uber', passagem: 'passagem', combustivel: 'combustível',
+  quilometragem: 'quilometragem', alimentacao: 'alimentação', hospedagem: 'hospedagem',
+  equipamento: 'equipamento', manutencao: 'manutenção', outros: 'outros',
+};
+const QUEM_PAGA = { client_reimburses: 'cliente reembolsa', client_paid: 'cliente pagou na hora', self: 'eu paguei' };
+const hora = (t) => (t ? String(t).slice(0, 5) : null);
+const local = (ev) => [ev.location, ev.location_city].filter(Boolean).join(' · ') || null;
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const shift = (monthKey, k) => {
@@ -64,8 +75,67 @@ export function buildRoadieContext({ events = [], clients = [], dailyWork = [], 
   const proximos = (events || [])
     .filter((ev) => !isCancelledEvent(ev) && (day(ev.end_date) || day(ev.start_date)) >= today)
     .sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))
-    .slice(0, 10)
-    .map((ev) => ({ id: ev.id, titulo: ev.title, cliente: clientName.get(ev.client_id) || 'Sem cliente', inicio: day(ev.start_date), fim: day(ev.end_date), cache_dia: Number(ev.daily_cache_value) || null, valor: calculateEventReceivableAmount(ev, workByEvent[ev.id] || []) }));
+    .slice(0, 14)
+    .map((ev) => ({
+      id: ev.id,
+      titulo: ev.title,
+      cliente: clientName.get(ev.client_id) || 'Sem cliente',
+      inicio: day(ev.start_date),
+      fim: day(ev.end_date),
+      horario: hora(ev.start_time),
+      local: local(ev),
+      status: ev.status || null,
+      dias_ate: day(ev.start_date) ? Math.max(0, daysBetween(day(ev.start_date), today)) : null,
+      cache_dia: Number(ev.daily_cache_value) || null,
+      valor: calculateEventReceivableAmount(ev, workByEvent[ev.id] || []),
+    }));
+
+  // Hoje: cada trabalho com o turno (chegou? saiu?) — o Roadie fala do dia sem chutar.
+  const hojeTrabalhos = (events || [])
+    .filter((ev) => !isCancelledEvent(ev) && day(ev.start_date) <= today && (day(ev.end_date) || day(ev.start_date)) >= today)
+    .map((ev) => {
+      const w = (workByEvent[ev.id] || []).find((x) => day(x.work_date || x.date) === today);
+      return {
+        id: ev.id,
+        titulo: ev.title,
+        cliente: clientName.get(ev.client_id) || 'Sem cliente',
+        horario: hora(ev.start_time),
+        local: local(ev),
+        entrada: hora(w?.entry_time),
+        saida: hora(w?.exit_time),
+        turno: w?.entry_time ? (w?.exit_time ? 'encerrado' : 'aberto') : 'não começou',
+      };
+    });
+
+  // Despesas do mês: por categoria, por quem paga e as últimas.
+  const despMes = (expenses || []).filter((x) => String(x.expense_date || x.date || '').startsWith(monthKey));
+  const somaPor = (key, map) => despMes.reduce((acc, x) => {
+    const k = map[x[key]] || x[key] || 'outros';
+    acc[k] = r2((acc[k] || 0) + (Number(x.amount) || 0));
+    return acc;
+  }, {});
+  const eventTitle = new Map((events || []).map((ev) => [ev.id, ev.title]));
+  const despesasMes = {
+    total: r2(despMes.reduce((t, x) => t + (Number(x.amount) || 0), 0)),
+    por_categoria: somaPor('category', CATEGORIA),
+    por_quem_paga: somaPor('paid_by', QUEM_PAGA),
+    ultimas: [...despMes]
+      .sort((a, b) => String(b.expense_date || b.date).localeCompare(String(a.expense_date || a.date)))
+      .slice(0, 10)
+      .map((x) => ({
+        dia: day(x.expense_date || x.date),
+        categoria: CATEGORIA[x.category] || x.category || 'outros',
+        valor: r2(x.amount),
+        descricao: x.title || x.description || null,
+        trabalho: eventTitle.get(x.event_id) || null,
+        quem_paga: QUEM_PAGA[x.paid_by] || null,
+        tem_comprovante: Boolean(x.receipt_url),
+      })),
+  };
+
+  // MEI: mesma conta da tela do MEI (useMeiStats) — recebido no ano pela data do pagamento.
+  const ano = today.slice(0, 4);
+  const faturadoAno = r2(receivedInPeriod(events || [], yearRange(Number(ano)), workByEvent));
 
   const horasMes = (dailyWork || []).filter((w) => String(w.work_date || w.date || '').startsWith(monthKey))
     .reduce((s, w) => s + (Number(w.total_hours ?? w.hours_worked) || 0), 0);
@@ -99,5 +169,21 @@ export function buildRoadieContext({ events = [], clients = [], dailyWork = [], 
     ultimos_6_meses: meses,
     clientes: clientesResumo,
     proximos_trabalhos: proximos,
+    hoje_trabalhos: hojeTrabalhos,
+    despesas_mes: despesasMes,
+    metas: {
+      faturamento_mes: Number(profile?.monthly_goal_revenue) || null,
+      progresso_faturamento_pct: Number(profile?.monthly_goal_revenue) > 0
+        ? Math.round((dash.totals.revenue / Number(profile.monthly_goal_revenue)) * 100)
+        : null,
+      diarias_mes: Number(profile?.monthly_goal_events) || null,
+    },
+    mei: {
+      ano,
+      faturado_no_ano: faturadoAno,
+      limite_anual: MEI_LIMIT,
+      usado_pct: Math.round((faturadoAno / MEI_LIMIT) * 100),
+      falta_ate_limite: r2(Math.max(0, MEI_LIMIT - faturadoAno)),
+    },
   };
 }

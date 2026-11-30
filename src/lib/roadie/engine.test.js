@@ -54,3 +54,19 @@ describe('Roadie: retrato da conta', () => {
     expect(ctx.ultimos_6_meses).toHaveLength(6);
   });
 });
+
+describe('Roadie: MEI igual à tela do MEI', () => {
+  it('conta o que foi recebido no ano pela data do pagamento', () => {
+    const ctx = buildRoadieContext({
+      today: '2026-11-08', clients,
+      events: [
+        // Show de dez/2025 pago em jan/2026: entra no MEI de 2026.
+        ev('dez25', 'r1', '2025-12-20', '2025-12-20', { payment_status: 'paid', paid_amount: 1500, paid_date: '2026-01-10' }),
+        // Show feito e ainda não pago: não entra no MEI.
+        ev('aberto', 'r1', '2026-10-24', '2026-10-24'),
+      ],
+    });
+    expect(ctx.mei.faturado_no_ano).toBe(1500);
+    expect(ctx.mei.falta_ate_limite).toBe(81000 - 1500);
+  });
+});

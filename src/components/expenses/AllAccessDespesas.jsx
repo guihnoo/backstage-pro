@@ -8,8 +8,10 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
-import { Camera, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Camera, Plus, ChevronLeft, ChevronRight, Paperclip, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import SwipeRow from '@/components/layout/SwipeRow';
+import { expensePaidBy, expenseSummary, filterExpenses, EXPENSE_FILTERS, PAID_BY_SHORT } from '@/lib/expenseControl';
 
 const CATEGORY_COLORS = {
   transporte: '#ffd400',
@@ -69,9 +71,15 @@ export default function AllAccessDespesas({
     });
   }, [expenses, currentDate]);
 
+  const [filter, setFilter] = useState('todas');
+
   const totalMonth = useMemo(() => {
-    return monthExpenses.reduce((s, e) => s + (e.amount || 0), 0);
+    return monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   }, [monthExpenses]);
+
+  // Controle do mês: o que o cliente deve, o que foi custo seu e o que o cliente pagou na hora.
+  const summary = useMemo(() => expenseSummary(monthExpenses), [monthExpenses]);
+  const visibleExpenses = useMemo(() => filterExpenses(monthExpenses, filter), [monthExpenses, filter]);
 
   // Lote 3: barras dos últimos 6 meses (até o mês escolhido); tocar troca o mês.
   const monthBars = useMemo(() => {
@@ -93,7 +101,7 @@ export default function AllAccessDespesas({
     const map = {};
     for (const exp of monthExpenses) {
       const cat = exp.category || 'outros';
-      map[cat] = (map[cat] || 0) + (exp.amount || 0);
+      map[cat] = (map[cat] || 0) + (Number(exp.amount) || 0);
     }
     const total = totalMonth || 1;
     return Object.entries(map).map(([cat, val]) => ({
@@ -105,10 +113,12 @@ export default function AllAccessDespesas({
     })).sort((a, b) => b.value - a.value);
   }, [monthExpenses, totalMonth]);
 
-  // Grouped by event
+  // Grouped by event (mais recente primeiro; dentro do grupo, por data)
   const expensesByEvent = useMemo(() => {
     const groups = new Map();
-    for (const exp of monthExpenses) {
+    const dayOf = (e) => String(e.expense_date || e.date || '');
+    const sorted = [...visibleExpenses].sort((a, b) => dayOf(b).localeCompare(dayOf(a)));
+    for (const exp of sorted) {
       const evId = exp.event_id || 'sem-evento';
       if (!groups.has(evId)) groups.set(evId, []);
       groups.get(evId).push(exp);
@@ -116,8 +126,10 @@ export default function AllAccessDespesas({
     return Array.from(groups.entries()).map(([evId, list]) => {
       const ev = eventMap.get(evId);
       const cl = ev ? clientMap.get(ev.client_id) : null;
-      const total = list.reduce((s, e) => s + (e.amount || 0), 0);
-      const reimbursable = list.filter((e) => e.is_reimbursable && !e.reimbursed).reduce((s, e) => s + (e.amount || 0), 0);
+      const total = list.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const reimbursable = list
+        .filter((e) => expensePaidBy(e) === 'client_reimburses' && !e.reimbursed)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
       return {
         event: ev,
         eventId: evId,
@@ -129,7 +141,7 @@ export default function AllAccessDespesas({
         items: list,
       };
     });
-  }, [monthExpenses, eventMap, clientMap]);
+  }, [visibleExpenses, eventMap, clientMap]);
 
   return (
     <div className="flex flex-col gap-3 max-w-2xl mx-auto w-full">
@@ -191,6 +203,41 @@ export default function AllAccessDespesas({
           Digitar
         </button>
       </div>
+
+      {/* Controle do mês */}
+      <div className="grid grid-cols-3 gap-2" data-testid="despesas-controle">
+        {[
+          { key: 'a_receber', label: 'CLIENTE TE DEVE', value: summary.aReceber, color: '#ffd400', filter: 'a_reembolsar' },
+          { key: 'meu_custo', label: 'SEU CUSTO', value: summary.meuCusto, color: '#ff2e88', filter: 'meu_custo' },
+          { key: 'cliente_pagou', label: 'CLIENTE PAGOU', value: summary.clientePagou, color: '#a8a8a8', filter: 'cliente_pagou' },
+        ].map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setFilter((f) => (f === t.filter ? 'todas' : t.filter))}
+            aria-pressed={filter === t.filter}
+            className={`rounded-2xl border p-2.5 text-left transition-colors ${filter === t.filter ? 'border-[#ffd400] bg-[#1d1a08]' : 'border-[#222222] bg-[#161616]'}`}
+          >
+            <div className="font-tag text-[9px] tracking-wider text-[#a8a8a8]">{t.label}</div>
+            <div className="font-poster text-[19px] leading-tight mt-0.5" style={{ color: t.color }}>
+              {isVisible ? formatCurrency(t.value) : '••••'}
+            </div>
+          </button>
+        ))}
+      </div>
+      {summary.semComprovante > 0 && (
+        <button
+          type="button"
+          onClick={() => setFilter('sem_comprovante')}
+          className="flex items-center gap-2 rounded-xl border border-[#ff2e88]/40 bg-[#ff2e88]/10 px-3 py-2.5 text-left text-xs text-[#ffb3d1]"
+          data-testid="despesas-sem-comprovante"
+        >
+          <AlertTriangle className="w-4 h-4 flex-shrink-0 text-[#ff2e88]" />
+          {summary.semComprovante === 1
+            ? '1 despesa a reembolsar está sem comprovante. Toque para ver.'
+            : `${summary.semComprovante} despesas a reembolsar estão sem comprovante. Toque para ver.`}
+        </button>
+      )}
 
       {/* Últimos 6 meses */}
       <div className="rounded-2xl bg-[#161616] border border-[#222222] p-3.5" data-testid="despesas-meses">
@@ -262,6 +309,19 @@ export default function AllAccessDespesas({
         <div className="font-tag text-[11px] tracking-[2px] text-[#a8a8a8] uppercase">
           POR EVENTO
         </div>
+        <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-1" role="group" aria-label="Filtrar despesas">
+          {EXPENSE_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              aria-pressed={filter === f.id}
+              className={`shrink-0 h-9 px-3 rounded-full text-xs font-bold border transition-colors ${filter === f.id ? 'bg-[#ffd400] text-[#0a0a0a] border-[#ffd400]' : 'bg-transparent text-[#c8c8c8] border-[#333333]'}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
 
         {expensesByEvent.length > 0 ? (
           <div className="space-y-4">
@@ -273,9 +333,17 @@ export default function AllAccessDespesas({
                   className="flex items-center gap-2 pt-2 border-t-2"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="text-[15px] font-extrabold text-white truncate">
-                      {grp.title}
-                    </div>
+                    {grp.event ? (
+                      <Link
+                        to={`/calendar?event=${grp.eventId}`}
+                        className="block text-[15px] font-extrabold text-white truncate underline-offset-2 hover:underline"
+                        aria-label={`Abrir trabalho ${grp.title}`}
+                      >
+                        {grp.title}
+                      </Link>
+                    ) : (
+                      <div className="text-[15px] font-extrabold text-white truncate">{grp.title}</div>
+                    )}
                     <div className="text-[11px] text-[#a8a8a8] truncate mt-0.5">
                       {grp.subtitle}
                     </div>
@@ -320,11 +388,18 @@ export default function AllAccessDespesas({
                             </div>
                           )}
                         </div>
-                        {exp.is_reimbursable && (
-                          <span className="font-tag text-[9px] font-bold text-[#ff2e88] uppercase">
-                            {exp.reimbursed ? 'REEMBOLSADO' : 'REEMBOLSÁVEL'}
+                        <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
+                          <span className={`font-tag text-[9px] font-bold uppercase ${expensePaidBy(exp) === 'client_reimburses' ? 'text-[#ffd400]' : expensePaidBy(exp) === 'self' ? 'text-[#ff2e88]' : 'text-[#a8a8a8]'}`}>
+                            {expensePaidBy(exp) === 'client_reimburses' && exp.reimbursed ? 'REEMBOLSADO' : PAID_BY_SHORT[expensePaidBy(exp)]}
                           </span>
-                        )}
+                          {exp.receipt_url ? (
+                            <span className="font-tag text-[9px] text-[#888888] inline-flex items-center gap-0.5" aria-label="Tem comprovante">
+                              <Paperclip className="w-3 h-3" /> RECIBO
+                            </span>
+                          ) : expensePaidBy(exp) === 'client_reimburses' ? (
+                            <span className="font-tag text-[9px] text-[#ff2e88]">SEM RECIBO</span>
+                          ) : null}
+                        </div>
                         <span className="font-tag text-[13px] font-bold text-white min-w-[58px] text-right">
                           {isVisible ? formatCurrency(exp.amount) : '••••'}
                         </span>
@@ -335,6 +410,11 @@ export default function AllAccessDespesas({
                 </div>
               </div>
             ))}
+          </div>
+        ) : filter !== 'todas' && monthExpenses.length > 0 ? (
+          <div className="rounded-xl bg-[#161616] border border-[#222222] p-6 text-center">
+            <p className="font-bold text-white">Nada neste filtro</p>
+            <button type="button" onClick={() => setFilter('todas')} className="mt-2 text-xs font-bold text-[#ffd400]">Ver todas</button>
           </div>
         ) : (
           <div className="rounded-xl bg-[#161616] border border-[#222222] p-8 text-center">

@@ -3321,10 +3321,30 @@ Registro cronológico de tarefas executadas por agentes.
 - **Testes**: `passwordCheck.test.js` (5). Lint ok.
 - **Deploy**: não. PR aberto.
 
+### 2026-11-29 — Roadie R1: enxerga o app inteiro, conversa melhor, voz (Claude Code — branch `feat/roadie-r1`)
+- **Pedido**: "o Roadie ainda está fraquíssimo… só responde perguntas prontas… quero que ajude, aconselhe, visão geral de todo o app, só do usuário".
+- **Diagnóstico**: retrato só com dinheiro/pendências; prompt limitado a 6 linhas (temperatura 0,4); sem IA caía em 4 frases fixas; leitura em voz alta lia o endereço dos botões; conversas só no aparelho (memória fica para R2).
+- **Contexto novo** (`src/lib/roadie/context.js`): trabalhos de hoje com turno, próximos com horário/local/dias até, despesas do mês (categoria, quem paga, últimas, comprovante), metas com progresso, MEI do ano x limite (`src/lib/meiConstants.js`). Trechos do manual que combinam com a pergunta (`src/lib/roadie/manual.js`).
+- **Servidor** (`supabase/functions/ai-chat`, **não deployado**): personalidade de roadie da equipe, tamanho de resposta conforme a pergunta, uma pergunta para continuar a conversa, "como faço X" com o manual, temperatura 0,6, 16 mensagens de histórico; respostas sem IA cobrem hoje, agenda, despesas, MEI, metas, como faço, quem deve.
+- **Voz** (`src/lib/roadie/voice.js`): microfone no chat (fala vira pergunta, resposta sai falada); leitura sem markdown/endereços.
+- **Testes**: manual (3), voz (2). Unit 523 ok. Lint e build ok. Respostas sem IA conferidas com conta de exemplo.
+- **Deploy**: não. Na publicação: merge + deploy do `ai-chat`.
+
+### 2026-11-29 — PDF de fechamento mais limpo (Claude Code — branch `fix/pdf-fechamento-limpo`)
+- Auditoria A11/A12/A14: coluna Alimentação some quando todos os dias são R$ 0; linhas mostram o nome curto do local (endereço completo fica só no cabeçalho); setas/emoji viram texto (a fonte do PDF não tem). `src/lib/pdfText.js` + `pdfText.test.js` (2). PDF de teste conferido.
+### 2026-11-29 — Auditoria fase 2: aba Despesas vira controle por "quem paga" (Claude Code — branch `feat/despesas-controle`)
+- **Pedido**: "a aba de despesas precisa ser melhorada" + "pode dar continuidade" (auditoria fase 2).
+- **Achados**: lista só mostrava "reembolsável" (sem cliente pagou / eu paguei); sem resumo de controle; comprovante invisível; grupos sem ordem; nome do trabalho não abria o trabalho; sem filtros; somas sem `Number()`.
+- **Mudança**: `src/lib/expenseControl.js` (quem paga, resumo, filtros; despesas antigas seguem `is_reimbursable`). `AllAccessDespesas.jsx`: 3 blocos "cliente te deve / seu custo / cliente pagou" (tocar filtra), aviso de despesas a reembolsar sem comprovante, filtros, selo de quem paga e de recibo em cada linha, grupos e itens por data, nome do trabalho abre o trabalho.
+- **Testes**: `expenseControl.test.js` (3). Unit 527 ok. Lint e build ok.
+### 2026-11-29 — IA pergunta a categoria quando não tem certeza (Claude Code — branch `feat/ia-pergunta-categoria`)
+- Auditoria A13 / spec de despesas ("se não tiver certeza, a IA pergunta; padrão transporte").
+- `analyze-receipt` (**não deployado**): devolve `category_confidence` e `category_options`. `src/lib/receiptCategory.js`: insegura ou "outros" → pergunta com transporte pré-selecionado + sugestões. `ExpenseForm`: caixa "Que tipo de gasto foi?" com botões. Compatível com a função antiga (só pergunta se vier "outros").
+- Testes: `receiptCategory.test.js` (4). Build ok.
 ### 2026-11-29 — Catálogo de empresas: razão social, apelidos e aprovação (Claude Code — branch `feat/catalogo-empresas`)
 - **Pedido**: "tem empresas com nome que não é o mesmo do CNPJ que emitimos a nota… agregar o máximo de infos… chega pra mim só dar o ok".
 - **Achado**: o banco já protegia o catálogo (gatilho `companies_somente_enriquecer`), mas troca de dado existente era **descartada em silêncio**; o criador ainda trocava tudo.
-- **Migração 051** (`051_catalogo_razao_social_apelidos.sql`, **não aplicada**: o teste no banco pediu confirmação ao Guih e expirou): `legal_name` (razão social), `aliases`, `search_text`; troca de valor existente e apelido novo viram sugestão com origem (Receita / nota / usuário); aprovação soma apelido; histórico inclui os campos novos.
+- **Migração 051** (`051_catalogo_razao_social_apelidos.sql`, **aplicada em 29/11** após teste em transação desfeita: preencher vazio, troca vira sugestão com origem, apelido, aprovação, busca e histórico conferidos): `legal_name` (razão social), `aliases`, `search_text`; troca de valor existente e apelido novo viram sugestão com origem (Receita / nota / usuário); aprovação soma apelido; histórico inclui os campos novos.
 - **App**: busca por qualquer nome (principal, fantasia, razão social, apelido) ou CNPJ; nome dado ao cliente vira apelido (não troca o oficial); nota fiscal completa a razão social; Admin → Catálogo com origem da sugestão, "Conferir na Receita" e aba "Completar" (busca na Receita para empresas com CNPJ); PDF e link do fechamento mostram razão social + CNPJ do contratante.
 - **Testes**: companyEnrichment (+3, 1 atualizado). Unit 521 ok. Lint e build ok. `e2e/helpers/dbSchema.js` atualizado.
-- **Deploy**: não. **Aplicar a 051 antes do merge** (o app passa a buscar por `search_text`).
+- **Deploy**: migração aplicada; merge autorizado pelo Guih ("OK AUTORIZADO", 29/11).
