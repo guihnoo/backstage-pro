@@ -8,6 +8,7 @@ import { buildAvailabilityMessage } from '@/lib/whatsapp';
 import { useAuth } from '@/lib/authContext';
 import { bookedDaysInMonth, groupBookedRanges } from '@/lib/calendarAgenda';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 
 export default function AvailabilityShareModal({ open, onClose, events = [], clients = [] }) {
   const { profile } = useAuth();
@@ -61,13 +62,12 @@ export default function AvailabilityShareModal({ open, onClose, events = [], cli
   }), [monthLabel, freeDays, bookedShows, profile]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
+    if (await copyText(message)) {
       setCopied(true);
       appToast.success('Copiado!', { description: 'Cole no WhatsApp ou onde preferir.' });
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      appToast.error('Erro ao copiar');
+    } else {
+      appToast.error('Não deu para copiar neste aparelho.', { description: 'Use o botão do WhatsApp.' });
     }
   };
 

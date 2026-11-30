@@ -8,6 +8,7 @@ import { isDoneEvent } from '@/lib/eventFinance';
 import { buildWorkByEvent, getEventReceivedAmount } from '@/lib/financeMetrics';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { Skeleton } from '@/components/ui/skeleton';
+import { searchNormalize } from '@/lib/companyEnrichment';
 import LoadErrorBanner from '@/components/layout/LoadErrorBanner';
 
 const BrazilVisitedMap = lazy(() => import('@/components/reports/BrazilVisitedMap'));
@@ -28,7 +29,8 @@ export default function Mapa() {
     for (const ev of activeEvents) {
       const city = (ev.location_city || '').trim();
       if (!city) continue;
-      const key = `${city.toLowerCase()}|${(ev.location_state || '').toUpperCase()}`;
+      // "São Paulo" e "sao paulo" são a mesma cidade (antes viravam duas).
+      const key = `${searchNormalize(city)}|${(ev.location_state || '').toUpperCase()}`;
       if (!map.has(key)) map.set(key, { city, uf: (ev.location_state || '').toUpperCase(), shows: [], earned: 0 });
       const item = map.get(key);
       item.shows.push(ev);

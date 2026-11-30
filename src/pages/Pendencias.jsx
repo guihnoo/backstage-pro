@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/authContext';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { buildPendencias, buildBaixaUpdate } from '@/lib/pendencias';
-import { parseBRL } from '@/lib/money';
+import { parseBRL, toBRLInput } from '@/lib/money';
 import { applyAuto12Hours } from '@/lib/applyAuto12Hours';
 import { computeWorkDay, defaultDayChoice } from '@/lib/workDay';
 import { getClientDisplayName } from '@/lib/eventDisplay';
@@ -61,7 +61,8 @@ export default function Pendencias() {
   useEffect(() => { setSel(new Set()); setMesmaData(''); }, [tab]);
 
   const idOf = (it) => (tab === 'saidaAberta' ? it.work.id : it.event.id);
-  const valorDe = (it) => edits[it.event.id]?.valor ?? (Number(it.valorPrevisto) > 0 ? String(it.valorPrevisto) : '');
+  // Mostra no padrão brasileiro (1234,50); antes aparecia 1234.5.
+  const valorDe = (it) => edits[it.event.id]?.valor ?? (Number(it.valorPrevisto) > 0 ? toBRLInput(it.valorPrevisto) : '');
   const dataDe = (it) => mesmaData || edits[it.event.id]?.data || it.dataSugerida;
   const estimadaDe = (it) => !mesmaData && !edits[it.event.id]?.data && it.dataEstimada;
   const setEdit = (id, patch) => setEdits((p) => ({ ...p, [id]: { ...p[id], ...patch } }));

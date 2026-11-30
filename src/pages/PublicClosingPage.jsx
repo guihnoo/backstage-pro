@@ -4,6 +4,7 @@ import { Check, Copy, Download, ExternalLink } from 'lucide-react';
 import { fetchClosingShare, notifyClosingPaid } from '@/lib/closingShareLink';
 import { generatePixQrDataUrl, generatePixPayload } from '@/lib/pixPayload';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 import { normalizePixKey, pixKeyLabel, formatPixKeyForDisplay } from '@/lib/pixKey';
 
 const fmtBRL = (v) =>
@@ -65,6 +66,7 @@ export default function PublicClosingPage() {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copiedPayload, setCopiedPayload] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
+  const [showManualPayload, setShowManualPayload] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [noticeSent, setNoticeSent] = useState(false);
   const [sendingNotice, setSendingNotice] = useState(false);
@@ -115,22 +117,30 @@ export default function PublicClosingPage() {
       ? `${fmtDate(event.startDate)} a ${fmtDate(event.endDate)}`
       : fmtDate(event.startDate);
 
+  // Navegador do WhatsApp às vezes bloqueia o copiar: aí mostramos o código para copiar à mão.
   const handleCopyPayload = async () => {
     if (!pixPayload) return;
-    await navigator.clipboard?.writeText(pixPayload);
-    setCopiedPayload(true);
-    appToast.success('PIX Copia e Cola copiado!', {
-      description: 'Abra o app do banco e escolha PIX Copia e Cola.',
-    });
-    setTimeout(() => setCopiedPayload(false), 3000);
+    if (await copyText(pixPayload)) {
+      setCopiedPayload(true);
+      appToast.success('PIX Copia e Cola copiado!', {
+        description: 'Abra o app do banco e escolha PIX Copia e Cola.',
+      });
+      setTimeout(() => setCopiedPayload(false), 3000);
+    } else {
+      setShowManualPayload(true);
+      appToast.info('Toque e segure no código abaixo para copiar.');
+    }
   };
 
   const handleCopyKey = async () => {
     if (!pix?.key) return;
-    await navigator.clipboard?.writeText(normalizePixKey(pix.key, pix.type));
-    setCopiedKey(true);
-    appToast.success('Chave PIX copiada!');
-    setTimeout(() => setCopiedKey(false), 2500);
+    if (await copyText(normalizePixKey(pix.key, pix.type))) {
+      setCopiedKey(true);
+      appToast.success('Chave PIX copiada!');
+      setTimeout(() => setCopiedKey(false), 2500);
+    } else {
+      appToast.info('Toque e segure na chave para copiar.');
+    }
   };
 
   const handleMarkPaid = async () => {
@@ -369,6 +379,16 @@ export default function PublicClosingPage() {
                   >
                     {copiedPayload ? 'Copiado ✓' : 'Copiar código PIX (valor já preenchido)'}
                   </button>
+                )}
+                {pixPayload && showManualPayload && (
+                  <textarea
+                    readOnly
+                    value={pixPayload}
+                    onFocus={(e) => e.target.select()}
+                    rows={3}
+                    aria-label="Código PIX copia e cola"
+                    className="w-full rounded-lg bg-[#0a0a0a] border border-[#333333] p-2 text-[11px] text-[#c8c8c8] font-mono break-all resize-none select-all"
+                  />
                 )}
                 {alreadyNotified ? (
                   <div className="rounded-[14px] border border-[#444444] p-2.5 text-center">

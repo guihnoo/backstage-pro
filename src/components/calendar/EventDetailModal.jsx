@@ -65,6 +65,7 @@ import { expensePeriodNote } from '@/lib/expensePeriod';
 import { createClosingShareLink } from '@/lib/closingShareLink';
 import { startTimer, getTimer, stopTimer } from '@/lib/timerStore';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
 import { getEventDisplay } from '@/lib/eventDisplay';
 import EventLocationSection from '@/components/events/EventLocationSection';
@@ -426,9 +427,9 @@ export default function EventDetailModal({
       amount,
       txId: (event.title || 'show').replace(/[^a-zA-Z0-9]/g, '').slice(0, 25) || '***',
     });
-    navigator.clipboard?.writeText(payload).then(() =>
-      appToast.success('PIX copiado!', { description: 'Cole no app do banco para pagar.' })
-    );
+    copyText(payload).then((ok) => (ok
+      ? appToast.success('PIX copiado!', { description: 'Cole no app do banco para pagar.' })
+      : appToast.error('Não deu para copiar neste aparelho.')));
   };
 
   const handlePixWhatsApp = () => {
@@ -455,9 +456,9 @@ export default function EventDetailModal({
     if (phone) {
       openWhatsAppCharge(phone, msg);
     } else {
-      navigator.clipboard?.writeText(msg).then(() =>
-        appToast.success('Mensagem PIX copiada!', { description: 'Cole no WhatsApp do cliente.' })
-      );
+      copyText(msg).then((ok) => (ok
+        ? appToast.success('Mensagem PIX copiada!', { description: 'Cole no WhatsApp do cliente.' })
+        : appToast.error('Não deu para copiar neste aparelho.')));
     }
   };
 
@@ -480,9 +481,9 @@ export default function EventDetailModal({
     if (phone) {
       openWhatsAppCharge(phone, msg);
     } else {
-      navigator.clipboard?.writeText(msg).then(() =>
-        appToast.success('Proposta copiada!', { description: 'Cole no WhatsApp do cliente.' })
-      );
+      copyText(msg).then((ok) => (ok
+        ? appToast.success('Proposta copiada!', { description: 'Cole no WhatsApp do cliente.' })
+        : appToast.error('Não deu para copiar neste aparelho.')));
     }
   };
 
@@ -516,9 +517,9 @@ export default function EventDetailModal({
     const phone = client?.phone;
     const message = buildFullReportMessage();
     if (!phone) {
-      navigator.clipboard?.writeText(message).then(() =>
-        appToast.success('Relatório completo copiado!', { description: 'Cole no WhatsApp do contratante.' })
-      );
+      copyText(message).then((ok) => (ok
+        ? appToast.success('Relatório completo copiado!', { description: 'Cole no WhatsApp do contratante.' })
+        : appToast.error('Não deu para copiar neste aparelho.')));
       return;
     }
     const ok = openWhatsAppCharge(phone, message);
@@ -535,7 +536,7 @@ export default function EventDetailModal({
         profile: { ...(profile || {}), email: profile?.email || user?.email || '' },
         userSettings: userSettings || {},
       });
-      await navigator.clipboard?.writeText(url);
+      if (!(await copyText(url))) throw new Error('Este aparelho bloqueou o copiar. Tente pelo botão de WhatsApp.');
       appToast.success('Link de Fechamento & PIX copiado!', {
         description: 'Envie para a produtora visualizar o fechamento, QR Code PIX e NF-e no navegador.',
       });
@@ -713,10 +714,11 @@ export default function EventDetailModal({
             description: 'Anexe o PDF recém-baixado na conversa do WhatsApp.',
           });
         } else {
-          await navigator.clipboard?.writeText(message);
-          appToast.success('PDF baixado + Relatório copiado!', {
-            description: filename,
-          });
+          if (await copyText(message)) {
+            appToast.success('PDF baixado + Relatório copiado!', { description: filename });
+          } else {
+            appToast.info('PDF baixado.', { description: 'Não deu para copiar o relatório neste aparelho.' });
+          }
         }
       }
     } catch (err) {

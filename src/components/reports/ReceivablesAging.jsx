@@ -5,6 +5,7 @@ import { buildChargeMessage, openWhatsAppCharge } from '@/lib/whatsapp';
 import { calculateEventReceivableAmount, isReceivableEvent } from '@/lib/eventFinance';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 import EventHeading from '@/components/events/EventHeading';
 import { getClientDisplayName } from '@/lib/eventDisplay';
 import { todayLocalISO } from '@/components/utils/dateUtils';
@@ -88,9 +89,9 @@ export default function ReceivablesAging({ events = [], clients = [], work = [] 
     if (phone) {
       openWhatsAppCharge(phone, msg);
     } else {
-      navigator.clipboard?.writeText(msg).then(() =>
-        appToast.success('Mensagem copiada!', { description: 'Cole no WhatsApp do cliente.' })
-      );
+      copyText(msg).then((ok) => (ok
+        ? appToast.success('Mensagem copiada!', { description: 'Cole no WhatsApp do cliente.' })
+        : appToast.error('Não deu para copiar neste aparelho.')));
     }
   };
 

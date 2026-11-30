@@ -10,6 +10,7 @@ import {
 } from '@/lib/financeMetrics';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 
 const MONTH_NAMES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
@@ -102,9 +103,9 @@ export default function IRSummary({ events = [], expenses = [], work = [] }) {
     if (navigator.share) {
       navigator.share({ text: lines }).catch(() => {});
     } else {
-      navigator.clipboard?.writeText(lines).then(() =>
-        appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou contador.' })
-      );
+      copyText(lines).then((ok) => (ok
+        ? appToast.success('Resumo copiado!', { description: 'Cole no WhatsApp ou contador.' })
+        : appToast.error('Não deu para copiar neste aparelho.')));
     }
   };
 

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, Zap, CheckCircle2, AlertCircle, Loader2, ChevronRight, Clock, User } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import appToast from '@/lib/appToast';
+import { copyText } from '@/lib/copyText';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 
 
@@ -113,9 +114,9 @@ export default function MessageBubble({ message }) {
                                                     size="icon"
                                                     variant="ghost"
                                                     className="absolute top-2 right-2 h-6 w-6 opacity-0 group-hover/code:opacity-100 bg-[#1f1f1f] hover:bg-[#2a2a2a]"
-                                                    onClick={() => {
-                                                        navigator.clipboard.writeText(String(children).replace(/\n$/, ''));
-                                                        appToast.success('Código copiado');
+                                                    onClick={async () => {
+                                                        if (await copyText(String(children).replace(/\n$/, ''))) appToast.success('Código copiado');
+                                                        else appToast.error('Não deu para copiar neste aparelho.');
                                                     }}
                                                     aria-label="Copiar código"
                                                 >
