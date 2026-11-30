@@ -3332,3 +3332,8 @@ Registro cronológico de tarefas executadas por agentes.
 
 ### 2026-11-29 — PDF de fechamento mais limpo (Claude Code — branch `fix/pdf-fechamento-limpo`)
 - Auditoria A11/A12/A14: coluna Alimentação some quando todos os dias são R$ 0; linhas mostram o nome curto do local (endereço completo fica só no cabeçalho); setas/emoji viram texto (a fonte do PDF não tem). `src/lib/pdfText.js` + `pdfText.test.js` (2). PDF de teste conferido.
+### 2026-11-29 — Auditoria fase 2: aba Despesas vira controle por "quem paga" (Claude Code — branch `feat/despesas-controle`)
+- **Pedido**: "a aba de despesas precisa ser melhorada" + "pode dar continuidade" (auditoria fase 2).
+- **Achados**: lista só mostrava "reembolsável" (sem cliente pagou / eu paguei); sem resumo de controle; comprovante invisível; grupos sem ordem; nome do trabalho não abria o trabalho; sem filtros; somas sem `Number()`.
+- **Mudança**: `src/lib/expenseControl.js` (quem paga, resumo, filtros; despesas antigas seguem `is_reimbursable`). `AllAccessDespesas.jsx`: 3 blocos "cliente te deve / seu custo / cliente pagou" (tocar filtra), aviso de despesas a reembolsar sem comprovante, filtros, selo de quem paga e de recibo em cada linha, grupos e itens por data, nome do trabalho abre o trabalho.
+- **Testes**: `expenseControl.test.js` (3). Unit 527 ok. Lint e build ok.
