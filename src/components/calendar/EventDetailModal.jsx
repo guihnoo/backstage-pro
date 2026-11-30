@@ -1173,7 +1173,7 @@ export default function EventDetailModal({
   return (
     <>
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-top-[100%] max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
+      <DialogContent className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-top-[100%] max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:bg-[#0a0a0a]/15 [&>button:last-child]:hover:bg-[#0a0a0a]/25 [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
         <motion.div
           drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}

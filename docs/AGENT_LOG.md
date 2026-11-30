@@ -3354,3 +3354,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **052** (`supabase/migrations/052_catalogo_busca_e_origem.sql`): testada em transação desfeita (apelido em empresa de nota → "usuario"; apelido que é o nome com outra pontuação → ignorado; troca com origem Receita → "receita"; troca digitada → "usuario"; valor atual mantido; busca "acme brasil" acha "Acme (Brasil) S.A.") e aplicada. Conferido: 29 empresas com `search_text` limpo, 0 sugestões pendentes criadas.
 - **Merge**: PR #20 → `main` (`7adb2a3`). Vercel produção: success.
 - **Docs**: RELATORIO (changelog 29/11 + cabeçalho).
+### 2026-11-29 — Auditoria fase 2: Agenda, Dinheiro, Clientes, Metas (Claude Code — branch `audit/fase2-agenda`)
+- **Pedido**: "OK PODE PROSSEGUIR" (fase 2 da auditoria).
+- **Arquivos**: `src/lib/calendarAgenda.js` (+test), `src/lib/clientSearch.js` (+test), `src/pages/Calendar.jsx`, `src/components/calendar/AvailabilityShareModal.jsx`, `src/lib/whatsapp.js`, `src/components/calendar/EventDetailModal.jsx`, `src/pages/Reports.jsx`, `src/pages/Clients.jsx`, `src/pages/Goals.jsx`, docs.
+- **Achados corrigidos**: números da Agenda divergiam do Início; dias livres no WhatsApp ignoravam dias 2+ de trabalhos longos; busca de clientes achava todos com telefone; textos invisíveis (menu da Agenda, níveis em Metas, X do detalhe); trabalho cancelado oferecido para horas; ordem por horário; código morto no Dinheiro.
+- **Build**: unit 546 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto, aguarda ok).

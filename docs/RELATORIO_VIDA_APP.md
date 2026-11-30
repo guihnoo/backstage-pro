@@ -193,6 +193,15 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-29 — Auditoria fase 2: Agenda, Dinheiro, Clientes e Metas (Claude Code — branch `audit/fase2-agenda`, **não publicado**)
+- **Agenda**: números do topo (recebido, a receber, horas, dias) agora vêm de `src/lib/calendarAgenda.js` com as mesmas regras do Início/Dinheiro (antes contava pagamento de trabalho cancelado e com data futura, ignorava valor antigo em `actual_revenue` e horas antigas só com `work_date`). Lista, semana, próximos e o dia na grade ordenados por horário. Busca sem acento/pontuação e por razão social/apelido do cliente. "Registrar horas" não oferece mais trabalho cancelado. Menu "..." com texto invisível corrigido.
+- **Dias livres no WhatsApp**: trabalho de vários dias ocupava só o 1º dia (os outros iam como livres para o contratante). Agora todos os dias contam, inclusive vindo do mês anterior, e a mensagem junta "Dias 23 a 26 — Trabalho".
+- **Detalhe do trabalho**: "X" de fechar estava preto sobre cinza escuro; agora aparece sobre a faixa amarela.
+- **Dinheiro**: removido cálculo morto (janela de projeção nunca aberta) que rodava 3 períodos a cada abertura.
+- **Clientes**: busca achava qualquer cliente com telefone para qualquer texto; agora busca sem acento, por razão social/apelido/CNPJ do catálogo, e número só com 3+ dígitos (`src/lib/clientSearch.js`). Contagem "N shows" sem cancelados.
+- **Metas**: nomes dos níveis (não atuais) estavam invisíveis.
+- **Testes**: calendarAgenda (6), clientSearch (3). Unit 546 ok, lint e build ok.
+
 ### 2026-11-29 — Catálogo de empresas publicado + entregas do dia (Claude Code — **publicado**)
 - **Catálogo (PR #20, merge `7adb2a3`)**: razão social, apelidos, busca por qualquer nome/CNPJ sem acento e sem pontuação, troca de dado existente vira sugestão com origem (Receita / nota / usuário) e o dono só aprova. Migrações **051 e 052 aplicadas** (052 testada antes em transação desfeita; 29 empresas com busca recalculada, nenhuma sugestão falsa). Vercel produção ok.
 - Também no ar hoje: PIX com +55 e tipo da chave, deslocamento fora do período no PDF, CHEGUEI com trabalho concluído e vários no dia (PR #17/#18), senha vazada bloqueada pelo HIBP grátis (PR #19), Roadie R1 + voz (PR #21, `ai-chat` v20), aba Despesas por "quem paga" (PR #22), PDF mais limpo (PR #23), IA pergunta a categoria do recibo (PR #24, `analyze-receipt` v6).

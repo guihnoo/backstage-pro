@@ -39,7 +39,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { exportCalendarIcs } from '@/lib/exportReport';
-import { format, addMonths, subMonths, startOfMonth, endOfMonth, parseISO, isValid, addWeeks, subWeeks, startOfWeek, endOfWeek, eachDayOfInterval, differenceInCalendarDays, isBefore } from 'date-fns';
+import { format, addMonths, subMonths, parseISO, isValid, addWeeks, subWeeks, startOfWeek, endOfWeek, eachDayOfInterval, differenceInCalendarDays, isBefore } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import AllAccessCalendar from '@/components/calendar/AllAccessCalendar';
 import EventForm from '@/components/calendar/EventForm';
@@ -74,13 +74,14 @@ import PullToRefreshIndicator from '@/components/layout/PullToRefreshIndicator';
 import { applyAuto12Hours } from '@/lib/applyAuto12Hours';
 import { useUserSettings } from '@/lib/useUserSettings';
 import { getEventCacheAmount } from '@/lib/eventFinance';
-import { buildMarkUnpaidUpdate } from '@/lib/financeMetrics';
+import { buildMarkUnpaidUpdate, getWorkDate } from '@/lib/financeMetrics';
 import { captureEventLocationFromGps } from '@/lib/eventLocation';
 import { useAppScrollLock } from '@/lib/useAppScrollLock';
 import EventHeading from '@/components/events/EventHeading';
 import { enrichEventsWithClients, getClientDisplayName } from '@/lib/eventDisplay';
 import { formatHours } from '@/lib/money';
 import EmptyState from '@/components/layout/EmptyState';
+import { activeEventsOnDate, calendarMonthStats, compareEventsByDateTime, eventMatchesSearch } from '@/lib/calendarAgenda';
 
 const KanbanPipeline = lazy(() => import('@/components/calendar/KanbanPipeline'));
 const CacheCalculator = lazy(() => import('@/components/calendar/CacheCalculator'));
@@ -233,20 +234,15 @@ export default function CalendarPage() {
     if (statusFilter === 'paid') base = base.filter((e) => e.payment_status === 'paid');
     else if (statusFilter !== 'all') base = base.filter((e) => matchesStatusChip(e, statusFilter));
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
+      // Sem acento e sem pontuação; acha por qualquer nome do cliente (razão social, apelido).
       const cmap = new Map(clients.map(c => [c.id, c]));
-      base = base.filter((e) => {
-        const title = (e.title || '').toLowerCase();
-        const clientName = (getClientDisplayName(cmap.get(e.client_id)) || e.client_name || '').toLowerCase();
-        const location = (e.location || '').toLowerCase();
-        return title.includes(q) || clientName.includes(q) || location.includes(q);
-      });
+      base = base.filter((e) => eventMatchesSearch(e, cmap.get(e.client_id), searchQuery));
     }
-    return base;
+    return [...base].sort(compareEventsByDateTime);
   }, [activeEvents, statusFilter, searchQuery, clients]);
 
   const listViewGroups = useMemo(() => {
-    const sorted = [...filteredEvents].sort((a, b) => (a.start_date > b.start_date ? 1 : -1));
+    const sorted = filteredEvents;
     const groups = [];
     let currentMonth = null;
     for (const ev of sorted) {
@@ -283,8 +279,7 @@ export default function CalendarPage() {
     today.setHours(0, 0, 0, 0);
     const todayIso = format(today, 'yyyy-MM-dd');
     const upcoming = filteredEvents
-      .filter(ev => (ev.end_date || ev.start_date || '') >= todayIso)
-      .sort((a, b) => (a.start_date > b.start_date ? 1 : -1));
+      .filter(ev => (ev.end_date || ev.start_date || '') >= todayIso);
 
     const groups = [];
     for (const ev of upcoming) {
@@ -439,12 +434,8 @@ export default function CalendarPage() {
       closeModals();
 
       const dateStr = normalizeDateString(targetDate);
-      const eventsForDate = events.filter((event) => {
-        if (!event?.start_date || !event?.end_date) return false;
-        const startDate = normalizeDateString(event.start_date);
-        const endDate = normalizeDateString(event.end_date);
-        return dateStr >= startDate && dateStr <= endDate;
-      });
+      // Cancelado não recebe horas; trabalho sem data final vale para o dia de início.
+      const eventsForDate = activeEventsOnDate(events, dateStr);
 
       if (eventsForDate.length === 0) {
         appToast.info(`Não há eventos para ${format(targetDate, "dd 'de' MMMM", { locale: ptBR })}`, {
@@ -811,99 +802,13 @@ export default function CalendarPage() {
     }
   }, [filteredEvents, clients, currentDate]);
 
+  // Mesma regra do Dinheiro e do Início: recebido pela data do pagamento; "a receber" =
+  // trabalhos encerrados até o fim do mês e ainda não pagos (src/lib/calendarAgenda.js).
   const monthStats = useMemo(() => {
     if (!isCoreReady) {
-      return {
-        totalEvents: 0,
-        workDays: 0,
-        totalHours: 0,
-        totalRevenue: 0,
-        uniqueClients: 0,
-        monthEvents: [],
-        monthWork: [],
-        monthEventIds: new Set(),
-        monthClientIds: new Set(),
-      };
+      return { totalEvents: 0, workDays: 0, totalHours: 0, uniqueClients: 0, received: 0, pending: 0, monthEvents: [], monthWork: [] };
     }
-
-    const monthStart = startOfMonth(currentDate);
-    const monthEnd = endOfMonth(currentDate);
-
-    const monthEvents = events.filter((event) => {
-      if (isCancelledEvent(event)) return false;
-      if (!event?.start_date || !event?.end_date) return false;
-      try {
-        const eventStart = parseISO(event.start_date);
-        const eventEnd = parseISO(event.end_date);
-        return (
-          isValid(eventStart) &&
-          isValid(eventEnd) &&
-          (eventStart >= monthStart && eventStart <= monthEnd || // Event starts in month
-            eventEnd >= monthStart && eventEnd <= monthEnd || // Event ends in month
-            eventStart <= monthStart && eventEnd >= monthEnd) // Event spans across month
-        );
-      } catch {
-        return false;
-      }
-    });
-
-    const monthEventIds = new Set(monthEvents.map((e) => e.id));
-
-    const monthWork = dailyWork.filter((work) => {
-      if (!work?.date) return false;
-      try {
-        const workDate = parseISO(work.date);
-        return isValid(workDate) && workDate >= monthStart && workDate <= monthEnd;
-      } catch {
-        return false;
-      }
-    });
-
-    const totalEvents = monthEvents.length;
-    const workDays = new Set(monthWork.map(w => w.date?.substring(0, 10)).filter(Boolean)).size;
-    const totalHours = monthWork.reduce((sum, work) => sum + (Number(work.total_hours) || 0), 0);
-
-    // Receita: soma getEventCacheAmount por evento (usa daily_cache_value como campo primário)
-    const totalRevenue = monthEvents.reduce((sum, event) => {
-      const workForEvent = dailyWork
-        .filter(w => w.event_id === event.id);
-      return sum + (calculateEventReceivableAmount(event, workForEvent));
-    }, 0);
-
-    const monthClientIds = new Set(monthEvents.map((e) => e.client_id).filter(Boolean));
-    const uniqueClients = monthClientIds.size;
-
-    // Mesma regra do Dinheiro e do Início (07/11): "no mês" = o que entrou pela data do
-    // pagamento; "a receber" = trabalhos já encerrados até o fim do mês e ainda não pagos
-    // (de qualquer mês). Antes somava shows futuros e dava R$ 2.500 aqui e R$ 700 no Início.
-    const monthStartIso = format(monthStart, 'yyyy-MM-dd');
-    const monthEndIso = format(monthEnd, 'yyyy-MM-dd');
-    const todayIso = todayLocalISO();
-    const received = events
-      .filter(e => e.payment_status === 'paid' && e.paid_date
-        && e.paid_date.slice(0, 10) >= monthStartIso && e.paid_date.slice(0, 10) <= monthEndIso)
-      .reduce((sum, e) => sum + (Number(e.paid_amount) || 0), 0);
-    const pending = events
-      .filter(e => e.payment_status !== 'paid' && !['cancelled', 'cancelado'].includes(e.status))
-      .filter(e => {
-        const end = String(e.end_date || e.start_date || '').slice(0, 10);
-        return end && end < todayIso && end <= monthEndIso;
-      })
-      .reduce((sum, e) => sum + calculateEventReceivableAmount(e, dailyWork.filter(w => w.event_id === e.id)), 0);
-
-    return {
-      totalEvents,
-      workDays,
-      totalHours: Math.round(totalHours * 10) / 10,
-      totalRevenue,
-      uniqueClients,
-      received,
-      pending,
-      monthEvents,
-      monthWork,
-      monthEventIds,
-      monthClientIds,
-    };
+    return calendarMonthStats(events, dailyWork, currentDate);
   }, [currentDate, isCoreReady, events, dailyWork]);
 
   const handleEventsClick = useCallback(() => {
@@ -942,7 +847,7 @@ export default function CalendarPage() {
       .map((work) => {
         const event = eventMap.get(work.event_id);
         const client = clientMap.get(event?.client_id);
-        const workDate = parseISO(work.date);
+        const workDate = parseISO(getWorkDate(work) || '');
 
         return {
           title: `${getClientDisplayName(client) || 'Sem empresa'} — ${event?.title || 'Evento'}`,
@@ -1126,7 +1031,7 @@ export default function CalendarPage() {
                 className={`h-11 w-11 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
                   ['week', 'list', 'kanban', 'upcoming'].includes(viewMode)
                     ? 'bg-[#ffd400] border-[#ffd400] text-[#0a0a0a]'
-                    : 'bg-[#161616] border-[#333333] text-[#0a0a0a] hover:border-[#ffd400]'
+                    : 'bg-[#161616] border-[#333333] text-white hover:border-[#ffd400]'
                 }`}
               >
                 <MoreHorizontal className="w-5 h-5" />
@@ -1147,7 +1052,7 @@ export default function CalendarPage() {
                     if (mode === 'week') setWeekStart(startOfWeek(new Date(), { weekStartsOn: 0 }));
                   }}
                   className={`flex items-center gap-2.5 h-10 rounded-[10px] cursor-pointer text-sm font-bold ${
-                    viewMode === mode ? 'bg-[#ffd400] text-[#0a0a0a] focus:bg-[#ffd400] focus:text-[#0a0a0a]' : 'text-[#0a0a0a] focus:bg-[#222222] focus:text-white'
+                    viewMode === mode ? 'bg-[#ffd400] text-[#0a0a0a] focus:bg-[#ffd400] focus:text-[#0a0a0a]' : 'text-white focus:bg-[#222222] focus:text-white'
                   }`}
                 >
                   <Icon className="w-4 h-4" />

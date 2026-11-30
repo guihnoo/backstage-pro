@@ -2,11 +2,11 @@ import { useState, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, MessageCircle, Copy, CheckCircle2 } from 'lucide-react';
-import { format, addMonths, subMonths, getDaysInMonth, parseISO, startOfDay } from 'date-fns';
+import { format, addMonths, subMonths, getDaysInMonth, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { buildAvailabilityMessage } from '@/lib/whatsapp';
 import { useAuth } from '@/lib/authContext';
-import { getEventStatus } from '@/components/utils/dateUtils';
+import { bookedDaysInMonth, groupBookedRanges } from '@/lib/calendarAgenda';
 import appToast from '@/lib/appToast';
 
 export default function AvailabilityShareModal({ open, onClose, events = [], clients = [] }) {
@@ -26,22 +26,14 @@ export default function AvailabilityShareModal({ open, onClose, events = [], cli
     const label = format(viewDate, "MMMM 'de' yyyy", { locale: ptBR });
     const capLabel = label.charAt(0).toUpperCase() + label.slice(1);
 
-    // Collect booked days from non-cancelled events
-    const bookedMap = {}; // day -> [title]
-    events.forEach(ev => {
-      if (!ev.start_date) return;
-      const st = getEventStatus(ev);
-      if (st === 'cancelled') return;
-      const d = parseISO(ev.start_date);
-      if (d.getFullYear() !== year || d.getMonth() !== month) return;
-      const day = d.getDate();
-      if (!bookedMap[day]) bookedMap[day] = [];
+    // Dias ocupados: cada dia de um trabalho de vários dias conta (antes só o 1º dia,
+    // e o WhatsApp oferecia como livres os outros dias do mesmo trabalho).
+    const bookedMap = bookedDaysInMonth(events, viewDate, (ev) => {
       const clientName = clientMap.get(ev.client_id)?.name;
-      const label = ev.title || (clientName ? `Show — ${clientName}` : 'Evento');
-      bookedMap[day].push(label);
+      return ev.title || (clientName ? `Show — ${clientName}` : 'Evento');
     });
 
-    const bookedDays = new Set(Object.keys(bookedMap).map(Number));
+    const bookedDays = new Set(bookedMap.keys());
     const today = startOfDay(new Date());
     const isPastMonth = new Date(year, month + 1, 0) < today;
 
@@ -56,9 +48,7 @@ export default function AvailabilityShareModal({ open, onClose, events = [], cli
       free.push(d);
     }
 
-    const booked = Object.entries(bookedMap)
-      .sort((a, b) => Number(a[0]) - Number(b[0]))
-      .map(([day, titles]) => ({ day: Number(day), title: titles[0] }));
+    const booked = groupBookedRanges(bookedMap);
 
     return { freeDays: free, bookedShows: booked, monthLabel: capLabel };
   }, [viewDate, events, clientMap]);

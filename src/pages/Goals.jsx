@@ -1107,8 +1107,8 @@ export default function Goals() {
                       isCurrent
                         ? 'bg-[#ffd400] border-[#ffd400] text-[#0a0a0a]'
                         : reached
-                        ? 'bg-[#161616] border-[#222222] text-[#0a0a0a]'
-                        : 'bg-[#161616] border-[#222222] text-[#0a0a0a] opacity-40'
+                        ? 'bg-[#161616] border-[#222222] text-white'
+                        : 'bg-[#161616] border-[#222222] text-white opacity-40'
                     }`}
                   >
                     <div
