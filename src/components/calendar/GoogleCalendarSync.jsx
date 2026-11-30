@@ -179,6 +179,9 @@ export default function GoogleCalendarSync() {
     const { data } = await googleSyncNow();
     if (data?.success) {
       const parts = syncSummary(data);
+      if (!importOn || !settings?.google_import_calendar_id) {
+        parts.push('trazer shows do Google está desligado (ligue abaixo)');
+      }
       setLastSyncStatus({ success: true, message: `Pronto: ${parts.join(', ')}.` });
       appToast.success('Sincronização concluída!', { description: parts.join(' · ') });
       refetchEvents?.();
@@ -288,7 +291,11 @@ export default function GoogleCalendarSync() {
                 title="Trazer shows do Google para o app"
                 description="Só entra o que estiver na agenda que você escolher. Compromisso pessoal fica de fora."
                 checked={importOn}
-                onChange={(v) => saveOption({ google_import_enabled: v })}
+                // Ligar já escolhe a agenda principal se nenhuma foi escolhida (antes ficava ligado
+                // sem agenda e nada entrava no app — o usuário achava que "não dá para importar").
+                onChange={(v) => saveOption(v && !settings?.google_import_calendar_id
+                  ? { google_import_enabled: true, google_import_calendar_id: 'primary' }
+                  : { google_import_enabled: v })}
               >
                 <div className="space-y-3">
                   <div>
@@ -300,6 +307,8 @@ export default function GoogleCalendarSync() {
                       className={`${fieldCls} ${settings?.google_import_calendar_id ? '' : 'border-[#ffd400]'}`}
                     >
                       <option value="">Escolha a agenda</option>
+                      {/* Lista do Google indisponível: a agenda principal sempre funciona */}
+                      {calendars.length === 0 && <option value="primary">Agenda principal</option>}
                       {calendars.map((c) => (
                         <option key={calendarValue(c)} value={calendarValue(c)}>
                           {c.primary ? `${c.summary} (principal)` : c.summary}

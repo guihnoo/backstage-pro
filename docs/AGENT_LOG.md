@@ -3368,3 +3368,6 @@ Registro cronológico de tarefas executadas por agentes.
 - **Causa raiz**: PR #20 manteve o join `company:companies(...)` no cliente, escondendo a coluna de texto `clients.company`.
 - **Arquivos**: `companyEnrichment.js` (`clientCatalog`, `clientCompanyText`, `withCompanyLogo`, `stripInheritedLogo`), `useClients.js`, `useBackstageData.js`, `eventDisplay.js`, `clientSearch.js`, `calendarAgenda.js`, `nfeReconcile.js`, `EventPDFDocument.jsx`, `closingShareLink.js`, `QuotePDFDocument.jsx`, `quote.js`, `jobMessageParser.js`, `roadie/context.js`, testes, `AGENTS.md`.
 - **Build**: unit 551 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-11-30 — Google Agenda: usuário de teste não conseguia trazer eventos para o app (Claude Code — branch `fix/google-trazer-shows`)
+- **Diagnóstico** (usuário de teste do Google Cloud): conexão ok, token renovando, sincronização a cada 15 min sem erro — mas `google_import_enabled = false` e sem agenda escolhida. Só o "enviar para o Google" estava ligado, então nada vinha do Google.
+- **Correção** (`GoogleCalendarSync.jsx`): ligar "Trazer shows do Google" já escolhe a agenda principal; se a lista de agendas do Google falhar, "Agenda principal" aparece como opção; "Sincronizar agora" avisa quando trazer está desligado. Nenhum dado do usuário foi alterado.
