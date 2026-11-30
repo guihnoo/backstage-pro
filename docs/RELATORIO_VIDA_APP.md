@@ -193,6 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-30 — Auditoria fase 2 (parte 3): Perfil, senha e login, Admin do catálogo (Claude Code — branch `audit/fase2-perfil`, **não publicado**)
+- **Perfil**: cachê/meta digitados errado ("8oo") apagavam o valor salvo sem aviso → agora avisa e não salva (`src/lib/profileValidation.js`). Aviso quando CPF/CNPJ não confere (vai no PDF e na nota). "Procurar atualização" não fica girando para sempre se falhar. "Sair" funciona sem internet (encerra só no aparelho). Cidades da "credencial" sem duplicar por acento.
+- **Nova senha**: link vencido/usado mostrava o login sem explicação → agora "LINK VENCIDO" + "Pedir novo link" (abre o Esqueci a senha). Erros do Supabase em português (`src/lib/authErrors.js`) também no login e cadastro.
+- **Admin › Completar**: erro ao carregar aparecia como "todas completas".
+- **Testes**: profileValidation (2), authErrors (3). Unit 554 ok, lint e build ok.
+
 ### 2026-11-29 — Auditoria fase 2 (parte 2): copiar que não copiava, fechamento público, Mapa, Pendências (Claude Code — branch `audit/fase2-parte2`, **não publicado**)
 - **Copiar (todas as telas)**: no navegador do WhatsApp/Instagram `navigator.clipboard` pode não existir; o app dizia "copiado" sem copiar, e em `clipboard?.writeText(x).then(...)` dava erro. Novo `src/lib/copyText.js` (plano B + resposta honesta) em: link público do fechamento, detalhe do trabalho (PIX, proposta, relatório, link), dias livres, calculadora, IR, cobrança, Metas, exportar, Roadie.
 - **Link público do fechamento** (`/fechamento`): se o copiar falhar, mostra o código PIX para tocar e segurar.

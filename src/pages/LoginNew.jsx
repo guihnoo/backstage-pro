@@ -15,6 +15,7 @@ import {
   AA_INPUT_CLASS,
 } from '@/components/auth/AllAccessAuth';
 import appToast from '@/lib/appToast';
+import { humanizeAuthError } from '@/lib/authErrors';
 
 function humanizeLoginError(message) {
   if (!message) return 'Erro ao entrar. Tente novamente.';
@@ -26,7 +27,7 @@ function humanizeLoginError(message) {
   if (message.toLowerCase().includes('network') || message.toLowerCase().includes('fetch')) {
     return 'Sem conexão com o servidor. Verifique sua internet.';
   }
-  return message;
+  return humanizeAuthError(message, 'Erro ao entrar. Tente novamente.');
 }
 
 export default function LoginNew() {
@@ -38,7 +39,9 @@ export default function LoginNew() {
   const [errorType, setErrorType] = useState(null); // 'invalid_credentials' | 'email_not_confirmed'
 
   // Forgot password
-  const [forgotMode, setForgotMode] = useState(false);
+  // Vem da tela de nova senha com link vencido (?esqueci=1): abre direto o "Esqueci a senha".
+  const [forgotMode, setForgotMode] = useState(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('esqueci') === '1');
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
@@ -109,7 +112,7 @@ export default function LoginNew() {
       await resetPassword(target);
       setForgotSent(true);
     } catch (err) {
-      appToast.error(err.message || 'Não foi possível enviar o email.');
+      appToast.error(humanizeAuthError(err?.message, 'Não foi possível enviar o email.'));
     } finally {
       setForgotLoading(false);
     }
