@@ -3337,3 +3337,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Achados**: lista só mostrava "reembolsável" (sem cliente pagou / eu paguei); sem resumo de controle; comprovante invisível; grupos sem ordem; nome do trabalho não abria o trabalho; sem filtros; somas sem `Number()`.
 - **Mudança**: `src/lib/expenseControl.js` (quem paga, resumo, filtros; despesas antigas seguem `is_reimbursable`). `AllAccessDespesas.jsx`: 3 blocos "cliente te deve / seu custo / cliente pagou" (tocar filtra), aviso de despesas a reembolsar sem comprovante, filtros, selo de quem paga e de recibo em cada linha, grupos e itens por data, nome do trabalho abre o trabalho.
 - **Testes**: `expenseControl.test.js` (3). Unit 527 ok. Lint e build ok.
+### 2026-11-29 — IA pergunta a categoria quando não tem certeza (Claude Code — branch `feat/ia-pergunta-categoria`)
+- Auditoria A13 / spec de despesas ("se não tiver certeza, a IA pergunta; padrão transporte").
+- `analyze-receipt` (**não deployado**): devolve `category_confidence` e `category_options`. `src/lib/receiptCategory.js`: insegura ou "outros" → pergunta com transporte pré-selecionado + sugestões. `ExpenseForm`: caixa "Que tipo de gasto foi?" com botões. Compatível com a função antiga (só pergunta se vier "outros").
+- Testes: `receiptCategory.test.js` (4). Build ok.
