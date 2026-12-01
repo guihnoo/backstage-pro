@@ -171,6 +171,7 @@ export function buildEventReport({
   lines.push(`━━━━━━━━━━━━━━━━━━━━`);
   lines.push(`🎭 *${eventTitle}*`);
   lines.push(`🏢 ${clientName}`);
+  if (event?.producer_name) lines.push(`👤 Produtor / quem chamou: ${event.producer_name}`);
   if (dateLine) lines.push(`📅 ${dateLine}`);
   if (event?.location) lines.push(`📍 ${event.location}`);
   if (nfeNum) lines.push(`📄 NF-e / NFS-e: *Nº ${nfeNum}*`);

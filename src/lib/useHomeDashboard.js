@@ -20,7 +20,8 @@ import {
 import { mapRowFromDb } from './useDailyWork';
 import { getClientDisplayName } from './eventDisplay';
 
-const EVENT_SELECT = '*, clients (id, name, email, phone)';
+// producer: WhatsApp de quem chamou (migração 053) para o botão do card do Início
+const EVENT_SELECT = '*, clients (id, name, email, phone), producer:client_contacts (phone)';
 
 const EMPTY_STATS = {
   faturamento_pago: 0,

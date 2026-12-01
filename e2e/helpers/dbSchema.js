@@ -9,6 +9,7 @@
 export const DB_SCHEMA = {
   ai_conversations: "id user_id! title messages context created_at updated_at",
   client_interactions: "id user_id! client_id! type notes follow_up_date created_at",
+  client_contacts: "id user_id client_id! name! phone last_used_at created_at updated_at",
   clients: "id user_id! name! email phone company city state notes is_favorite total_events total_spent created_at updated_at contact_person logo_url policy_default_payment_model policy_allows_meio_e_dobra_juntos default_daily_cache invoice_portal_url profile_complete brand_color company_id client_type meal_policy meal_daily_value",
   closing_shares: "id token user_id! event_id! snapshot! expires_at revoked_at created_at client_notice_at",
   companies: "id name! trading_name legal_name aliases search_text cnpj city state address phone email website logo_url cnae porte status source verified created_by created_at updated_at",
@@ -16,7 +17,7 @@ export const DB_SCHEMA = {
   company_suggestions: "id! company_id! suggested_by field! current_value suggested_value! source status created_at reviewed_at",
   daily_work: "id user_id! event_id work_date! hours_worked description status created_at updated_at date total_hours entry_time exit_time overtime_hours daily_cache photo_url notes regime hora_extra origem meal_allowance",
   event_templates: "id user_id! name! title color payment_model daily_cache_value notes created_at updated_at",
-  events: "id user_id! title! description event_date! start_time end_time location client_id category category_label status payment_status daily_rate estimated_revenue actual_revenue notes created_at updated_at start_date end_date color paid auto_hours_applied daily_cache_value cache_valor_base payment_model payment_due_date observacoes_md paid_amount paid_date paid_date_meta google_event_id google_calendar_id google_synced_at location_city location_state location_lat location_lng client_rating client_rating_notes nf_number nf_issued_at checklist_items nfe_numero nfe_arquivo_url nfe_arquivo_nome nfe_analise payment_method meal_policy google_origin work_log_mode equipment_items",
+  events: "id user_id! title! description event_date! start_time end_time location client_id category category_label status payment_status daily_rate estimated_revenue actual_revenue notes created_at updated_at start_date end_date color paid auto_hours_applied daily_cache_value cache_valor_base payment_model payment_due_date observacoes_md paid_amount paid_date paid_date_meta google_event_id google_calendar_id google_synced_at location_city location_state location_lat location_lng client_rating client_rating_notes nf_number nf_issued_at checklist_items nfe_numero nfe_arquivo_url nfe_arquivo_nome nfe_analise payment_method meal_policy google_origin work_log_mode equipment_items producer_id producer_name",
   expenses: "id user_id! event_id title! category amount! expense_date! payment_method notes receipt_url created_at updated_at is_reimbursable reimbursed description distance_km",
   feedback: "id user_id user_email rating message! created_at type page_path app_version screenshot_url status owner_notes updated_at",
   google_calendar_connections: "user_id! refresh_token! access_token token_expires_at created_at updated_at scope",

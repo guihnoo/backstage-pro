@@ -56,6 +56,7 @@ export function buildClosingShareData({
     },
     event: {
       title: event?.title || 'Evento',
+      producer: event?.producer_name || '',
       startDate: event?.start_date || '',
       endDate: event?.end_date || event?.start_date || '',
       location: [

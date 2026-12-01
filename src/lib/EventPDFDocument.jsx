@@ -454,6 +454,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
   // Dados completos do evento e contratante
   const clientName = client?.name || event?.client_name || 'Contratante';
   const eventTitle = event?.title && event.title !== clientName ? event.title : (event?.title || '');
+  const producerName = pdfText(String(event?.producer_name || '').trim());
   const catalog = clientCatalog(client);
   const clientDoc = client?.cnpj || client?.cpf || catalog?.cnpj || '';
   // Razão social do catálogo (a da nota) quando é diferente do nome que o usuário usa.
@@ -552,6 +553,7 @@ export function EventPDFDocument({ event, client, work = [], expenses = [], prof
             <Text style={s.infoName}>{clientName}</Text>
             {eventTitle ? <Text style={s.infoDetail}>Evento: {eventTitle}</Text> : null}
             {clientLegal ? <Text style={s.infoDetail}>Razão social: {clientLegal}</Text> : null}
+            {producerName ? <Text style={s.infoDetail}>Produtor / quem chamou: {producerName}</Text> : null}
             {clientDoc ? <Text style={s.infoDetail}>CNPJ/CPF: {clientDoc}</Text> : null}
             {clientContact ? <Text style={s.infoDetail}>Contato: {clientContact}</Text> : null}
             {location ? <Text style={s.infoDetail}>Local: {location}</Text> : null}

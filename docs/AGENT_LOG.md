@@ -3368,3 +3368,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Causa raiz**: PR #20 manteve o join `company:companies(...)` no cliente, escondendo a coluna de texto `clients.company`.
 - **Arquivos**: `companyEnrichment.js` (`clientCatalog`, `clientCompanyText`, `withCompanyLogo`, `stripInheritedLogo`), `useClients.js`, `useBackstageData.js`, `eventDisplay.js`, `clientSearch.js`, `calendarAgenda.js`, `nfeReconcile.js`, `EventPDFDocument.jsx`, `closingShareLink.js`, `QuotePDFDocument.jsx`, `quote.js`, `jobMessageParser.js`, `roadie/context.js`, testes, `AGENTS.md`.
 - **Build**: unit 551 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-11-30 — "Produtor / quem chamou" (Claude Code — branch `feat/produtor-quem-chamou`)
+- **Pedido**: ideia do usuário Francimar; Guih decidiu: guardar WhatsApp, editar na ficha do cliente, mostrar no relatório, nome "Produtor / quem chamou".
+- **Arquivos**: `supabase/migrations/053_produtores_quem_chamou.sql`, `src/lib/producers.js` (+test), `ProducerField.jsx`, `ClientProducers.jsx`, `EventForm.jsx`, `ClientDetail.jsx`, `ProximoShow.jsx`, `useHomeDashboard.js`, `EventDetailModal.jsx`, `EventPDFDocument.jsx`, `closingShareLink.js`, `PublicClosingPage.jsx`, `whatsapp.js`, `roadie/context.js`, `e2e/helpers/dbSchema.js`.
+- **053**: teste em transação desfeita pendente (confirmação do Supabase sem resposta às 21:2x). Aplicar antes do merge.
+- **Build**: unit 556 ok (offlineDb conhecido), lint ok, build ok.
