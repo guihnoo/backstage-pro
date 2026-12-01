@@ -7,7 +7,7 @@
 export function getClientDisplayName(client) {
   if (!client) return null;
   const name = (client.name || '').trim();
-  const company = (client.company || '').trim();
+  const company = typeof client.company === 'string' ? client.company.trim() : '';
   if (name) return name;
   if (company) return company;
   return null;

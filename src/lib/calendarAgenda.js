@@ -3,7 +3,7 @@
  * Funções puras: ordem dos trabalhos no dia, quem cai num dia, busca e números do mês.
  * Dinheiro e horas usam os mesmos módulos do Início e do Dinheiro (financeMetrics / eventFinance).
  */
-import { companyNames, searchNormalize } from './companyEnrichment';
+import { clientCatalog, clientCompanyText, companyNames, searchNormalize } from './companyEnrichment';
 import { calculateEventReceivableAmount, isCancelledEvent, isReceivableEvent } from './eventFinance';
 import {
   buildWorkByEvent,
@@ -56,14 +56,14 @@ export function activeEventsOnDate(events = [], dateIso) {
 export function eventMatchesSearch(event, client, query) {
   const q = searchNormalize(query);
   if (!q) return true;
-  const company = client?.company && typeof client.company === 'object' ? client.company : null;
+  const company = clientCatalog(client);
   const haystack = searchNormalize([
     event?.title,
     event?.location,
     event?.location_city,
     event?.client_name,
     client?.name,
-    typeof client?.company === 'string' ? client.company : '',
+    clientCompanyText(client),
     ...companyNames(company),
   ].filter(Boolean).join(' '));
   return q.split(' ').every((word) => haystack.includes(word));

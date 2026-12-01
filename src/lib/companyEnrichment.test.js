@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   buildCompanyPatchDiff,
   buildCompanySuggestions,
+  clientCatalog,
+  clientCompanyText,
   clientDataFromCompany,
   companyMatchesName,
   companyNames,
@@ -14,6 +16,7 @@ import {
   stripInheritedLogo,
   withCompanyLogo,
 } from './companyEnrichment';
+import { getClientDisplayName } from './eventDisplay';
 
 describe('normalizeCompanyKey', () => {
   it('ignora acentos e caixa', () => {
@@ -113,17 +116,28 @@ describe('companyPatchFromClient', () => {
 
 describe('withCompanyLogo / stripInheritedLogo', () => {
   it('ficha sem logo mostra o logo do catálogo', () => {
-    const c = withCompanyLogo({ id: 'c1', logo_url: null, company: { logo_url: 'https://cat.png' } });
+    const c = withCompanyLogo({ id: 'c1', logo_url: null, company: 'Sincronia Eventos', catalog: { logo_url: 'https://cat.png' } });
     expect(c.logo_url).toBe('https://cat.png');
     expect(c.logo_from_company).toBe(true);
-    // Dados públicos do catálogo continuam disponíveis para o fechamento (razão social, CNPJ).
-    expect(c.company).toEqual({ logo_url: 'https://cat.png' });
-    // ...e saem antes de salvar a ficha.
-    expect(stripInheritedLogo(c, c).company).toBeUndefined();
+    // Dados públicos do catálogo ficam em `catalog` (razão social, CNPJ)...
+    expect(c.catalog).toEqual({ logo_url: 'https://cat.png' });
+    // ...e o texto `company` do cliente continua texto (antes era trocado pela ficha e quebrava a tela).
+    expect(c.company).toBe('Sincronia Eventos');
+    const salvo = stripInheritedLogo(c, c);
+    expect(salvo.catalog).toBeUndefined();
+    expect(salvo.company).toBe('Sincronia Eventos');
+  });
+
+  it('cache antigo (ficha em `company`) não quebra a tela', () => {
+    const c = withCompanyLogo({ id: 'c1', company: { logo_url: 'https://cat.png', legal_name: 'X Ltda' } });
+    expect(clientCatalog(c)).toEqual({ logo_url: 'https://cat.png', legal_name: 'X Ltda' });
+    expect(clientCompanyText(c)).toBe('');
+    expect(getClientDisplayName({ name: '', company: { name: 'obj' } })).toBeNull();
+    expect(getClientDisplayName({ name: '', company: 'Texto' })).toBe('Texto');
   });
 
   it('logo próprio tem prioridade', () => {
-    const c = withCompanyLogo({ id: 'c1', logo_url: 'https://meu.png', company: { logo_url: 'https://cat.png' } });
+    const c = withCompanyLogo({ id: 'c1', logo_url: 'https://meu.png', catalog: { logo_url: 'https://cat.png' } });
     expect(c.logo_url).toBe('https://meu.png');
     expect(c.logo_from_company).toBeUndefined();
   });
@@ -203,5 +217,15 @@ describe('busca do catálogo ignora pontuação (052)', () => {
     expect(searchNormalize('Acme (Brasil), Ltda.')).toBe('acme brasil ltda');
     expect(companyMatchesName({ name: 'Acme (Brasil)' }, 'acme brasil')).toBe(true);
     expect(companyMatchesName({ name: 'R1 Audiovisual' }, 'R1-Audiovisual')).toBe(true);
+  });
+});
+
+describe('trava: o join do catálogo nunca pode se chamar `company`', () => {
+  it('clients.company é texto; o join usa `catalog`', async () => {
+    const fs = await import('node:fs');
+    for (const file of ['src/lib/useClients.js', 'src/lib/useBackstageData.js']) {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src, file).not.toMatch(/company:companies\(/);
+    }
   });
 });

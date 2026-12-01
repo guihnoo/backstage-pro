@@ -6,7 +6,7 @@ const client = {
   contact_person: 'João',
   phone: '(19) 99562-2753',
   city: 'São Paulo',
-  company: { legal_name: 'Sincronia Produções Ltda.', aliases: ['SYNC'], cnpj: '12.345.678/0001-90' },
+  catalog: { legal_name: 'Sincronia Produções Ltda.', aliases: ['SYNC'], cnpj: '12.345.678/0001-90' },
 };
 
 describe('busca de clientes', () => {

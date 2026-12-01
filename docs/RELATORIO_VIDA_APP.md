@@ -193,6 +193,14 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-30 — Google Agenda: avisos para trazer shows (Claude Code — branch `fix/google-trazer-shows`)
+- Usuário de teste não via eventos do Google no app: "Trazer shows do Google" estava desligado e sem agenda escolhida (o envio para o Google funcionava). Agora a opção "Agenda principal" aparece mesmo se a lista do Google falhar, e "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda.
+
+### 2026-11-30 — HOTFIX "Oops! Algo deu errado" no Início (Claude Code — branch `fix/cliente-empresa-catalogo`)
+- **Erro**: `TypeError: (n.company || "").trim is not a function` (print do Guih, 20:44).
+- **Causa**: no PR #20 (catálogo, 29/11) o join `company:companies(...)` passou a ficar no cliente com o **mesmo nome da coluna de texto `clients.company`**. O texto sumia e `getClientDisplayName` fazia `.trim()` num objeto → Início, Agenda e outras telas quebravam. A hipótese anterior (arquivo de versão antiga, PR #28) não era a causa; o teste de reprodução usou clientes sem o join e por isso não pegou.
+- **Correção**: join renomeado para `catalog:companies(...)`; `clientCatalog()` e `clientCompanyText()` em `companyEnrichment.js` usados em todo lugar (PDF, fechamento, busca, NF-e, orçamento, Roadie, parser); cache antigo com a ficha em `company` é convertido; `stripInheritedLogo` não apaga mais o texto da empresa ao salvar.
+- **Para não voltar**: teste de trava (join não pode se chamar `company`) + regra no `AGENTS.md`.
 ### 2026-11-30 — Auditoria fase 2 (parte 3): Perfil, senha e login, Admin do catálogo (Claude Code — branch `audit/fase2-perfil`, **não publicado**)
 - **Perfil**: cachê/meta digitados errado ("8oo") apagavam o valor salvo sem aviso → agora avisa e não salva (`src/lib/profileValidation.js`). Aviso quando CPF/CNPJ não confere (vai no PDF e na nota). "Procurar atualização" não fica girando para sempre se falhar. "Sair" funciona sem internet (encerra só no aparelho). Cidades da "credencial" sem duplicar por acento.
 - **Nova senha**: link vencido/usado mostrava o login sem explicação → agora "LINK VENCIDO" + "Pedir novo link" (abre o Esqueci a senha). Erros do Supabase em português (`src/lib/authErrors.js`) também no login e cadastro.

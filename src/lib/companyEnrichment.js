@@ -144,13 +144,32 @@ export function companyPatchFromClient(client) {
 }
 
 /** Cliente sem logo próprio mostra o logo do catálogo (sem gravar na ficha pessoal). */
+/**
+ * Ficha do catálogo ligada ao cliente (join `catalog:companies(...)`).
+ * NUNCA use `client.company` para isso: `clients.company` é a coluna de TEXTO (nome da empresa).
+ * Até 30/11/2026 o join se chamava `company` e escondia o texto — telas que faziam
+ * `client.company.trim()` quebravam ("Oops! Algo deu errado"). Aceita cache antigo no formato velho.
+ */
+export function clientCatalog(client) {
+  if (!client) return null;
+  if (client.catalog && typeof client.catalog === 'object') return client.catalog;
+  if (client.company && typeof client.company === 'object') return client.company;
+  return null;
+}
+
+/** Texto da coluna `clients.company` (sempre string). */
+export function clientCompanyText(client) {
+  return typeof client?.company === 'string' ? client.company.trim() : '';
+}
+
 export function withCompanyLogo(client) {
   if (!client) return client;
-  const { company, ...rest } = client;
-  const companyLogo = company?.logo_url || null;
-  // Mantém os dados públicos do catálogo (razão social, CNPJ) para o fechamento;
-  // stripInheritedLogo tira `company` antes de salvar.
-  const base = company ? { ...rest, company } : rest;
+  const catalog = clientCatalog(client);
+  const { catalog: _ignored, ...rest } = client;
+  // Cache antigo trazia a ficha em `company`: devolve o texto ao lugar (vazio se não houver).
+  if (rest.company && typeof rest.company === 'object') rest.company = null;
+  const base = catalog ? { ...rest, catalog } : rest;
+  const companyLogo = catalog?.logo_url || null;
   if (!rest.logo_url && companyLogo) {
     return { ...base, logo_url: companyLogo, logo_from_company: true };
   }
@@ -166,7 +185,8 @@ export function searchNormalize(text) {
 export function stripInheritedLogo(payload, original) {
   if (!payload) return payload;
   const next = { ...payload };
-  delete next.company;
+  delete next.catalog; // ficha do catálogo (join) não é coluna
+  if (next.company && typeof next.company === 'object') delete next.company; // cache antigo
   delete next.logo_from_company;
   if (original?.logo_from_company && next.logo_url === original.logo_url) {
     next.logo_url = null;

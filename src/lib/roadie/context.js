@@ -33,7 +33,7 @@ export function buildRoadieContext({ events = [], clients = [], dailyWork = [], 
     if (!w?.event_id) continue;
     (workByEvent[w.event_id] ||= []).push(w);
   }
-  const clientName = new Map((clients || []).map((c) => [c.id, c.name || c.company || 'Cliente']));
+  const clientName = new Map((clients || []).map((c) => [c.id, c.name || (typeof c.company === 'string' && c.company) || 'Cliente']));
   const monthKey = today.slice(0, 7);
   const dash = buildFinanceDashboard({ events, clients, expenses, workByEvent, monthKey, today });
   const pend = buildPendencias({ events, dailyWork, clients, today, now });

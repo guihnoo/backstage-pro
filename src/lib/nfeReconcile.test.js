@@ -5,7 +5,7 @@ import { calculateEventReceivableAmount } from './eventFinance';
 const empresa = {
   id: 'c1', name: 'Palco Norte', client_type: 'empresa', company: 'Palco Norte Produções',
 };
-const vinculada = { ...empresa, company: { cnpj: '12.345.678/0001-90', name: 'PALCO NORTE PRODUCOES ARTISTICAS LTDA', trading_name: 'Palco Norte' } };
+const vinculada = { ...empresa, catalog: { cnpj: '12.345.678/0001-90', name: 'PALCO NORTE PRODUCOES ARTISTICAS LTDA', trading_name: 'Palco Norte' } };
 
 describe('normalizeCompanyName', () => {
   it('tira acento, pontuação e LTDA/ME/S/A', () => {
@@ -29,8 +29,8 @@ describe('reconcileNFe — empresa', () => {
     expect(reconcileNFe({ analise: { nfe_tomador_nome: 'Outra Produtora LTDA', nfe_tomador_cnpj: '11111111000111' }, client: vinculada, expectedAmount: 0 }).empresa).toBe('cnpj_diferente');
     expect(reconcileNFe({ analise: { nfe_tomador_nome: 'Outra Produtora LTDA' }, client: empresa, expectedAmount: 0 }).empresa).toBe('nome_diferente');
   });
-  it('lista os nomes conhecidos do cliente', () => {
-    expect(clientKnownNames(vinculada)).toEqual(['palco norte', 'palco norte producoes artisticas']);
+  it('lista os nomes conhecidos do cliente (inclusive o texto "empresa", que antes ficava escondido)', () => {
+    expect(clientKnownNames(vinculada)).toEqual(['palco norte', 'palco norte producoes', 'palco norte producoes artisticas']);
   });
 });
 
