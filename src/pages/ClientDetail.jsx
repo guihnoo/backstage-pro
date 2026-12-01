@@ -29,6 +29,7 @@ import appToast from '@/lib/appToast';
 import LoadingSpinner from '@/components/layout/LoadingSpinner';
 import EmptyState from '@/components/layout/EmptyState';
 import ClientForm from '@/components/clients/ClientForm';
+import ClientProducers from '@/components/clients/ClientProducers';
 import EventForm from '@/components/calendar/EventForm';
 import EventDetailModal from '@/components/calendar/EventDetailModal';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
@@ -361,6 +362,9 @@ export default function ClientDetailPage() {
             <div className="text-[11px] text-[#a8a8a8] mt-0.5">padrão deste cliente</div>
           </div>
         </div>
+
+        {/* Produtor / quem chamou (migração 053) — só para empresa */}
+        {client.client_type !== 'pessoa' && <ClientProducers clientId={client.id} events={clientEvents} />}
 
         {/* Shows History Card */}
         <div className="rounded-2xl bg-[#161616] border border-[#222222] p-4 sm:p-5">

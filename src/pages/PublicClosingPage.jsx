@@ -164,6 +164,7 @@ export default function PublicClosingPage() {
 
       const syntheticEvent = {
         title: event.title,
+        producer_name: event.producer || '',
         client_name: client.name,
         start_date: event.startDate,
         end_date: event.endDate,
@@ -208,7 +209,7 @@ export default function PublicClosingPage() {
       const blob = await pdf(
         <EventPDFDocument
           event={syntheticEvent}
-          client={{ name: client.name, cnpj: client.doc, contact_name: client.contact, company: { legal_name: client.legal_name || '' } }}
+          client={{ name: client.name, cnpj: client.doc, contact_name: client.contact, catalog: { legal_name: client.legal_name || '' } }}
           work={syntheticWork}
           expenses={syntheticExpenses}
           profile={{
@@ -298,6 +299,7 @@ export default function PublicClosingPage() {
                 <div className="text-[11px] text-[#a8a8a8]">Razão social: {client.legal_name}</div>
               )}
               {client.doc && <div className="text-[11px] text-[#a8a8a8]">CNPJ/CPF: {client.doc}</div>}
+              {event?.producer && <div className="text-[11px] text-[#a8a8a8]">Produtor / quem chamou: {event.producer}</div>}
             </div>
           </div>
 

@@ -28,6 +28,8 @@ import { useClients } from '@/lib/useClients';
 import ClientCombobox from '@/components/clients/ClientCombobox';
 import EventLocationSection from '@/components/events/EventLocationSection';
 import GoogleBusyWarning from './GoogleBusyWarning';
+import ProducerField from './ProducerField';
+import { cleanProducerName, findProducerByName, useClientProducers } from '@/lib/producers';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 import { parseBRL } from '@/lib/money';
 import { useSeedOnOpen } from '@/lib/formSeed';
@@ -65,6 +67,9 @@ const defaultState = {
   nf_issued_at: '',
   work_log_mode: null, // null = segue o Perfil (ideia #107)
   category: null, // função neste trabalho (ideia #109); null = função principal do Perfil
+  producer_name: '', // "Produtor / quem chamou" (migração 053) — opcional
+  producer_id: null,
+  producer_phone: '', // só para salvar o WhatsApp de produtor novo na ficha do cliente
 };
 
 export default function EventForm({
@@ -133,6 +138,9 @@ export default function EventForm({
       nf_issued_at: seed.nf_issued_at ? seed.nf_issued_at.slice(0, 10) : '',
       work_log_mode: seed.work_log_mode || null,
       category: seed.category || null,
+      producer_name: seed.producer_name || '',
+      producer_id: seed.producer_id || null,
+      producer_phone: '',
     });
     // "Repetir" sempre começa desligado ao abrir o formulário (antes ficava ligado e duplicava séries).
     setRepeatEnabled(false);
@@ -144,6 +152,8 @@ export default function EventForm({
     // Editando com algo preenchido nos detalhes: abre "Mais detalhes" para nao esconder o que existe.
     setShowMore(Boolean(isEditing && (seed.payment_due_date || seed.nf_number || seed.nfe_numero || seed.observacoes_md)));
   });
+
+  const clientProducers = useClientProducers(isOpen ? formData.client_id : null);
 
   const setField = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -313,6 +323,12 @@ export default function EventForm({
     const client = allClients.find((c) => c.id === clientId);
     setFormData((prev) => {
       const next = { ...prev, client_id: clientId };
+      // Produtor é do cliente: trocar de cliente limpa a escolha
+      if (clientId !== prev.client_id) {
+        next.producer_name = '';
+        next.producer_id = null;
+        next.producer_phone = '';
+      }
       if (event || !client) return next;
 
       const cacheEmpty = prev.daily_cache_value === '' || prev.daily_cache_value == null;
@@ -490,7 +506,31 @@ export default function EventForm({
         observacoes_md: formData.observacoes_md || null,
         nf_number: formData.nf_number?.trim() || null,
         nf_issued_at: formData.nf_issued_at || null,
+        // Produtor / quem chamou (migração 053): só manda quando trocou. O banco liga ou cria
+        // o produtor na ficha do cliente pelo nome (funciona até offline).
+        ...(cleanProducerName(formData.producer_name) !== (event?.producer_name || '') || (formData.producer_id || null) !== (event?.producer_id || null)
+          ? { producer_name: cleanProducerName(formData.producer_name) || null, producer_id: formData.producer_id || null }
+          : {}),
       };
+
+      // WhatsApp do produtor: grava na ficha do cliente antes do trabalho (falha não impede salvar)
+      const producerName = cleanProducerName(formData.producer_name);
+      const producerPhone = String(formData.producer_phone || '').trim();
+      if (producerName && producerPhone && formData.client_id) {
+        try {
+          const known = findProducerByName(clientProducers.producers, producerName);
+          if (known) {
+            if (!known.phone) await clientProducers.update(known.id, { phone: producerPhone });
+            payload.producer_id = known.id;
+          } else {
+            const created = await clientProducers.create({ name: producerName, phone: producerPhone });
+            if (created?.id) payload.producer_id = created.id;
+          }
+          payload.producer_name = producerName;
+        } catch {
+          /* sem internet: o nome vai no trabalho e o banco cria o produtor; o WhatsApp dá para pôr depois na ficha */
+        }
+      }
 
       if (event?.id) {
         await updateEvent(event.id, payload);
@@ -646,6 +686,14 @@ export default function EventForm({
               </div>
             )}
           </div>
+
+          <ProducerField
+            clientId={formData.client_id}
+            producers={clientProducers.producers}
+            name={formData.producer_name}
+            phone={formData.producer_phone}
+            onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+          />
 
           <div>
             <Label htmlFor="ef-title" className="sr-only">Nome do evento</Label>

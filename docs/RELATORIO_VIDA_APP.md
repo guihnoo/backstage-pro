@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-30 — "Produtor / quem chamou" (ideia do Francimar) (Claude Code — branch `feat/produtor-quem-chamou`, **não publicado**, migração 053 **não aplicada**)
+- **Novo trabalho**: campo opcional "Produtor / quem chamou" com os produtores salvos do cliente (último que chamou primeiro); nome novo fica salvo sozinho na ficha do cliente; WhatsApp opcional (`ProducerField.jsx`, `src/lib/producers.js`).
+- **Banco (053)**: tabela `client_contacts` (RLS por `user_id`), `events.producer_id` + `producer_name`; gatilho liga/cria o produtor pelo nome (funciona offline), renomear produtor atualiza os trabalhos; o "Contato" atual de cada empresa vira o 1º produtor.
+- **Ficha do cliente**: "Produtor / quem chamou" com trabalhos, último job, WhatsApp, editar e apagar (`ClientProducers.jsx`).
+- **Mostra em**: card do Início ("Chamado por…" + botão WhatsApp), detalhe do trabalho, PDF, link público do fechamento, relatório do WhatsApp e contexto do Roadie.
+- **Ordem**: aplicar 053 ANTES de publicar (o Início já pede `producer:client_contacts`).
+
 ### 2026-11-30 — HOTFIX "Oops! Algo deu errado" no Início (Claude Code — branch `fix/cliente-empresa-catalogo`)
 - **Erro**: `TypeError: (n.company || "").trim is not a function` (print do Guih, 20:44).
 - **Causa**: no PR #20 (catálogo, 29/11) o join `company:companies(...)` passou a ficar no cliente com o **mesmo nome da coluna de texto `clients.company`**. O texto sumia e `getClientDisplayName` fazia `.trim()` num objeto → Início, Agenda e outras telas quebravam. A hipótese anterior (arquivo de versão antiga, PR #28) não era a causa; o teste de reprodução usou clientes sem o join e por isso não pegou.

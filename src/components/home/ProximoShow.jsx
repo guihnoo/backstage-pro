@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, ChevronRight, Navigation, CheckCircle2, Loader2, Plus } from 'lucide-react';
+import { MapPin, ChevronRight, Navigation, CheckCircle2, Loader2, Plus, MessageCircle } from 'lucide-react';
+import { producerWhatsAppUrl } from '@/lib/producers';
 import appToast from '@/lib/appToast';
 import { useCountdown } from '@/lib/useBackstageData';
 import { hardNavigate } from '@/lib/hardNavigate';
@@ -146,6 +147,7 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
     ? format(parseISO(`2000-01-01T${event.start_time}`), 'HH:mm', { locale: ptBR })
     : 'A definir';
   const { companyName, eventName, showEventSubtitle } = getEventDisplay(event, event.clients);
+  const producerWa = event.producer_name ? producerWhatsAppUrl(event.producer?.phone) : null;
   const bigTitle = showEventSubtitle ? eventName : companyName;
   const tag = live
     ? (isLiveShift ? 'AO VIVO · TURNO ROLANDO' : `HOJE · ${shortDate}`)
@@ -181,6 +183,9 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
           {showEventSubtitle && event.client_id && companyName !== 'Sem empresa' && (
             <p className="text-sm font-bold mt-1 truncate">{companyName}</p>
           )}
+          {event.producer_name && (
+            <p className="text-xs font-bold mt-1 truncate opacity-80">Chamado por {event.producer_name}</p>
+          )}
           <div className="grid grid-cols-3 gap-3 mt-4 pt-3 border-t-2 border-dashed border-[#0a0a0a]/25">
             <InfoCell label="HORÁRIO">{formattedTime}</InfoCell>
             <InfoCell label="LOCAL">{event.location_city || event.location || 'Sem local'}</InfoCell>
@@ -189,6 +194,18 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
         </div>
         <div className="h-3" style={{ background: 'repeating-linear-gradient(90deg, #0a0a0a 0 14px, transparent 14px 20px)' }} />
       </motion.button>
+
+      {producerWa && (
+        <a
+          href={producerWa}
+          target="_blank"
+          rel="noreferrer"
+          className="h-11 w-full rounded-full border border-[#333333] bg-[#161616] text-white text-sm font-extrabold flex items-center justify-center gap-2"
+        >
+          <MessageCircle className="w-4 h-4 text-[#ffd400]" aria-hidden />
+          Falar com {event.producer_name} no WhatsApp
+        </a>
+      )}
 
       {isOnStage && (
         <div className="space-y-3">

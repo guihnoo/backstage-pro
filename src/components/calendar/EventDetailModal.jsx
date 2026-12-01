@@ -66,6 +66,7 @@ import { createClosingShareLink } from '@/lib/closingShareLink';
 import { startTimer, getTimer, stopTimer } from '@/lib/timerStore';
 import appToast from '@/lib/appToast';
 import { copyText } from '@/lib/copyText';
+import { PRODUCER_LABEL } from '@/lib/producers';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
 import { getEventDisplay } from '@/lib/eventDisplay';
 import EventLocationSection from '@/components/events/EventLocationSection';
@@ -1303,6 +1304,12 @@ export default function EventDetailModal({
                         <p className="text-xs text-[#a8a8a8] mb-1">Data Fim</p>
                         <p className="text-white font-medium text-sm">{formatDisplayDate(event.end_date)}</p>
                       </div>
+                    </div>
+                  )}
+                  {event.producer_name && (
+                    <div>
+                      <p className="text-xs text-[#a8a8a8] mb-1">{PRODUCER_LABEL}</p>
+                      <p className="text-white font-medium text-sm break-words">{event.producer_name}</p>
                     </div>
                   )}
                   {event.description && (
