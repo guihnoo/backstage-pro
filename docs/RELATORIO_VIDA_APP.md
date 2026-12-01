@@ -193,6 +193,11 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-11-30 — Conselho open source instalado + reunião 1 (Claude Code — branch `chore/conselho-opensource`, **só docs e .claude**)
+- Conselheiros de código aberto em `.claude/skills` e `.claude/agents` (Anthropic frontend-design, UI UX Pro Max, Motion, Addy Osmani web-quality e agent-skills, Supabase oficial, Trail of Bits, VoltAgent), com commit fixado e licença em `.claude/CONSELHO.md`. Subagentes só leem.
+- Reunião 1: ata em `docs/conselho/2026-11-30-reuniao-01.md` — visual All Access (tokens `aa-*`, PassCard), vocabulário de motion, Credencial do evento V1 (bucket privado `credenciais`, offline, tela Portaria), Mapa "Minha estrada", orçamento de desempenho, 7 achados de segurança (bucket `backstage` público, chave Gemini na URL, SSRF nas edge functions, logout não limpa cache offline).
+- Nenhuma mudança de código do app. Aguarda decisões do Guih (8 itens na ata).
+
 ### 2026-11-30 — Google Agenda: avisos para trazer shows (Claude Code — branch `fix/google-trazer-shows`)
 - Usuário de teste não via eventos do Google no app: "Trazer shows do Google" estava desligado e sem agenda escolhida (o envio para o Google funcionava). Agora a opção "Agenda principal" aparece mesmo se a lista do Google falhar, e "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda.
 

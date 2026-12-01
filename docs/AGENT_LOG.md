@@ -3380,3 +3380,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
 - **Correção**: `reloadForChunkError` em `src/lib/chunkReload.js` (1 recarga a cada 30 s), usada no `ErrorBoundary` e em todos os `lazy` (Home, Agenda, Clientes, Despesas, Dinheiro, Metas, Mapa, Notificações). Teste novo em `chunkReload.test.js`.
 - **Build**: unit 550 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-11-30 — Conselho open source + reunião 1 (Claude Code — branch `chore/conselho-opensource`)
+- **Pedido**: "SIM PODEMOS . SEM GERAR CUSTOS. PODE PROSSEGUIR" (23:28) — instalar conselheiros open source e fazer a 1ª reunião.
+- **Arquivos**: `.claude/skills/*` (16 skills), `.claude/agents/*` (8 subagentes, só leitura, `model: inherit`), `.claude/CONSELHO.md`, `AGENTS.md`, `docs/conselho/2026-11-30-reuniao-01.md`, docs.
+- **Cuidados**: cada repo clonado à parte e lido antes; scripts que instalam pacotes removidos (motion); testes da UI UX Pro Max removidos; licença CC-BY-SA (Trail of Bits) creditada.
+- **Medições da reunião**: "/" com 356 KB gz de JS, LCP 4,0 s em 4G ruim; 3.583 hex soltos; bucket `backstage` público confirmado.
+- **Build**: lint ok; build ok (app sem mudança). **Deploy**: não.
