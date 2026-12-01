@@ -27,3 +27,9 @@ Estes arquivos têm lógica crítica — editar com atenção, não refatorar se
 ## Log de atividade
 
 Ver `docs/AGENT_LOG.md` — append-only (somente anexar novas entradas).
+
+## Regra: `clients.company` é TEXTO (30/11/2026)
+- A ficha do catálogo ligada ao cliente vem no join **`catalog:companies(...)`** — nunca `company:companies(...)`, que esconde a coluna de texto e quebra telas (`(n.company || "").trim is not a function`, "Oops! Algo deu errado" no Início).
+- Ler a ficha só com `clientCatalog(client)`; ler o texto só com `clientCompanyText(client)` (`src/lib/companyEnrichment.js`).
+- Teste de trava em `companyEnrichment.test.js` falha se o join voltar a se chamar `company`.
+

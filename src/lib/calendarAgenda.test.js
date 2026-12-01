@@ -36,7 +36,7 @@ describe('agenda: ordem e dias', () => {
 describe('agenda: busca', () => {
   it('ignora acento e pontuação e acha por razão social ou apelido', () => {
     const ev = { title: 'Montagem', location: 'São Paulo' };
-    const client = { name: 'Sincronia', company: { legal_name: 'Sincronia Eventos Ltda.', aliases: ['SYNC'] } };
+    const client = { name: 'Sincronia', catalog: { legal_name: 'Sincronia Eventos Ltda.', aliases: ['SYNC'] } };
     expect(eventMatchesSearch(ev, client, 'sao paulo')).toBe(true);
     expect(eventMatchesSearch(ev, client, 'eventos ltda')).toBe(true);
     expect(eventMatchesSearch(ev, client, 'sync')).toBe(true);

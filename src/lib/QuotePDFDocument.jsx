@@ -1,4 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { clientCompanyText } from './companyEnrichment';
 
 // Orçamento para a produtora (ideia #111). Dados montados em src/lib/quote.js (buildQuote).
 
@@ -86,7 +87,7 @@ export function QuotePDFDocument({ quote }) {
             <View style={s.item}>
               <Text style={s.label}>CONTRATANTE</Text>
               <Text style={s.value}>{client.name}</Text>
-              {client.company ? <Text style={{ fontSize: 8, color: C.muted }}>{client.company}</Text> : null}
+              {clientCompanyText(client) ? <Text style={{ fontSize: 8, color: C.muted }}>{clientCompanyText(client)}</Text> : null}
             </View>
             {client.phone || client.email ? (
               <View style={s.item}>

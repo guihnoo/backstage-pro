@@ -361,12 +361,15 @@ function CompletarComReceita() {
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState({});
 
+  const [loadError, setLoadError] = useState(null);
   const load = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('companies')
       .select('id, name, trading_name, legal_name, cnpj, city, state, cnae, porte, status, address')
       .not('cnpj', 'is', null)
       .order('name');
+    // Erro não pode virar "todas completas".
+    setLoadError(error ? error.message : null);
     setRows((data || []).filter((c) => !c.legal_name || !c.city || !c.cnae));
   }, []);
 
@@ -393,6 +396,7 @@ function CompletarComReceita() {
   };
 
   if (rows === null) return <div className="py-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#888888]" /></div>;
+  if (loadError) return <p className="text-sm text-[#ff2e88] text-center py-8">Não deu para carregar as empresas: {loadError}</p>;
   if (!rows.length) return <p className="text-sm text-[#888888] text-center py-8">Todas as empresas com CNPJ já estão completas.</p>;
   return (
     <ul className="space-y-2" data-testid="completar-receita">

@@ -14,6 +14,7 @@ import {
 } from '@/components/auth/AllAccessAuth';
 import { checkNewPassword } from '@/lib/passwordCheck';
 import appToast from '@/lib/appToast';
+import { humanizeAuthError } from '@/lib/authErrors';
 
 /** Nome provisório da credencial, tirado do começo do e-mail enquanto a pessoa digita. */
 function credentialName(email) {
@@ -65,7 +66,7 @@ export default function SignupNew() {
       } else if (msg.toLowerCase().includes('password')) {
         setError('Senha muito fraca. Use pelo menos 6 caracteres.');
       } else {
-        setError(msg || 'Erro ao criar conta. Tente novamente.');
+        setError(humanizeAuthError(msg, 'Erro ao criar conta. Tente novamente.'));
       }
     } finally {
       setLoading(false);
@@ -84,7 +85,7 @@ export default function SignupNew() {
       if (resendError) throw resendError;
       appToast.success('Email reenviado! Verifique sua caixa de entrada.');
     } catch (err) {
-      appToast.error(err.message || 'Não foi possível reenviar.');
+      appToast.error(humanizeAuthError(err?.message, 'Não foi possível reenviar.'));
     } finally {
       setResendLoading(false);
     }

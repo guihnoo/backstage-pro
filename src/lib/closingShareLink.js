@@ -1,6 +1,7 @@
 import { buildEventClosing } from '@/lib/eventClosing';
 import { getCategoryLabel } from '@/lib/categoryConfig';
 import { todayLocalISO } from '@/components/utils/dateUtils';
+import { clientCatalog } from './companyEnrichment';
 
 /**
  * Monta um payload compacto e autocontido do Fechamento de Evento
@@ -49,8 +50,8 @@ export function buildClosingShareData({
     },
     client: {
       name: clientName,
-      doc: client?.cnpj || client?.cpf || client?.company?.cnpj || '',
-      legal_name: client?.company?.legal_name || '',
+      doc: client?.cnpj || client?.cpf || clientCatalog(client)?.cnpj || '',
+      legal_name: clientCatalog(client)?.legal_name || '',
       contact: [client?.contact_name, client?.phone].filter(Boolean).join(' · '),
     },
     event: {

@@ -3,6 +3,7 @@ import { hardNavigate } from '@/lib/hardNavigate';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { checkNewPassword } from '@/lib/passwordCheck';
+import { authErrorFromUrl, humanizeAuthError } from '@/lib/authErrors';
 import {
   AuthScreen,
   AuthLabel,
@@ -19,14 +20,17 @@ export default function ResetPassword() {
   const [error, setError] = useState(null);
   const [done, setDone] = useState(false);
 
-  // Se o usuário não tem sessão ativa (link expirado), manda pro login
+  // Link vencido ou já usado: explica e oferece pedir outro (antes ia para o login sem aviso).
+  const [linkProblem, setLinkProblem] = useState(() =>
+    typeof window !== 'undefined' ? authErrorFromUrl(window.location.hash, window.location.search) : null);
   useEffect(() => {
+    if (linkProblem) return;
     const check = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) hardNavigate('/login', { replace: true });
+      if (!session) setLinkProblem('O link venceu ou já foi usado. Peça um novo em "Esqueci a senha".');
     };
     check();
-  }, []);
+  }, [linkProblem]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,7 +45,7 @@ export default function ResetPassword() {
       if (updateError) throw updateError;
       setDone(true);
     } catch (err) {
-      setError(err.message || 'Não foi possível redefinir a senha. Tente novamente.');
+      setError(humanizeAuthError(err?.message, 'Não foi possível redefinir a senha. Tente novamente.'));
     } finally {
       setLoading(false);
     }
@@ -54,7 +58,19 @@ export default function ResetPassword() {
         <h1 className="font-poster text-[44px] leading-none">NOVA SENHA</h1>
         <p className="text-[15px] text-[#c8c8c8] leading-snug">Escolha uma nova senha para sua conta.</p>
 
-        {done ? (
+        {linkProblem && !done ? (
+          <div role="alert" className="rounded-2xl border-2 border-[#ff2e88] p-3.5 flex flex-col gap-2">
+            <p className="font-poster text-2xl text-[#ff2e88]">LINK VENCIDO</p>
+            <p className="text-sm text-[#e0e0e0]">{linkProblem}</p>
+            <button
+              type="button"
+              onClick={() => hardNavigate('/login?esqueci=1', { replace: true })}
+              className="h-12 rounded-3xl bg-[#ffd400] text-[#0a0a0a] font-poster text-xl tracking-[2px] border-0"
+            >
+              PEDIR NOVO LINK
+            </button>
+          </div>
+        ) : done ? (
           <div role="status" className="rounded-2xl border-2 border-[#ffd400] p-3.5 flex flex-col gap-2">
             <p className="font-poster text-2xl text-[#ffd400]">SENHA REDEFINIDA ✓</p>
             <p className="text-sm text-[#e0e0e0]">Sua nova senha foi salva com sucesso.</p>

@@ -36,6 +36,9 @@ import { useEvents } from '@/lib/useEvents';
 import { isDoneEvent } from '@/lib/eventFinance';
 import DeleteAccountDialog from '@/components/profile/DeleteAccountDialog';
 import { PIX_TYPES, detectPixKeyType, resolvePixKeyType, pixKeyWarning } from '@/lib/pixKey';
+import { cpfCnpjWarning, profileSaveProblems } from '@/lib/profileValidation';
+import { searchNormalize } from '@/lib/companyEnrichment';
+import { supabase } from '@/lib/supabase';
 
 const ABERTAS_KEY = 'bp_perfil_abertas';
 function loadAbertas() {
@@ -149,7 +152,7 @@ export default function ProfileSimple() {
   const { events: allEvents } = useEvents();
   const crewStats = useMemo(() => {
     const valid = (allEvents || []).filter((e) => isDoneEvent(e));
-    const cities = new Set(valid.map((e) => (e.location_city || '').trim().toLowerCase()).filter(Boolean));
+    const cities = new Set(valid.map((e) => searchNormalize(e.location_city || '')).filter(Boolean));
     return { shows: valid.length, cities: cities.size };
   }, [allEvents]);
   const categoryId = profile?.category || 'lighting';
@@ -225,6 +228,11 @@ export default function ProfileSimple() {
   // Um botao Salvar so (missao 196d6): grava perfil e PIX/PDF. Se uma parte falhar, avisa qual
   // e mantem o que foi digitado na tela para tentar de novo.
   const handleSave = async () => {
+    const problemas = profileSaveProblems(form);
+    if (problemas.length) {
+      appToast.error('Confira antes de salvar', { description: problemas.join(' ') });
+      return;
+    }
     setSaving(true);
     let perfilOk = false;
     // O que vai ser gravado vira a nova base: quando o perfil recarregar, os campos iguais ao
@@ -283,24 +291,34 @@ export default function ProfileSimple() {
 
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
-    const newer = await hasNewerBuild();
-    if (newer) {
-      appToast.info('Versão nova encontrada. Atualizando…');
-      await hardRefresh();
-      return;
+    try {
+      const newer = await hasNewerBuild();
+      if (newer) {
+        appToast.info('Versão nova encontrada. Atualizando…');
+        await hardRefresh();
+        return;
+      }
+      appToast.success('Você já está na versão mais recente.');
+    } catch {
+      appToast.error('Não deu para procurar atualização agora.', { description: 'Confira a internet e tente de novo.' });
     }
     setCheckingUpdate(false);
-    appToast.success('Você já está na versão mais recente.');
   };
 
+  // Sair funciona mesmo sem internet (antes travava se o servidor não respondesse).
   const handleLogout = async () => {
-    await signOut();
+    try {
+      await signOut();
+    } catch {
+      // Sem resposta do servidor: encerra a sessão só neste aparelho.
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    }
     hardNavigate('/login');
   };
 
   // Conta já apagada no servidor: só limpa a sessão local e volta ao login
   const handleAccountDeleted = async () => {
-    await signOut().catch(() => {});
+    await signOut().catch(() => supabase.auth.signOut({ scope: 'local' }).catch(() => {}));
     hardNavigate('/login');
   };
 
@@ -614,6 +632,9 @@ export default function ProfileSimple() {
                 className={fieldCls}
               />
             </div>
+            {cpfCnpjWarning(pixForm.cpf_cnpj) && (
+              <p className="text-[11px] text-[#ffd400] mt-1" data-testid="cpf-cnpj-warning">{cpfCnpjWarning(pixForm.cpf_cnpj)}</p>
+            )}
           </div>
           <div>
             <label htmlFor="profile-report-subtitle" className={labelCls}>Subtítulo no PDF (opcional)</label>

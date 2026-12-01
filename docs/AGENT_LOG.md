@@ -3363,6 +3363,18 @@ Registro cronológico de tarefas executadas por agentes.
 - **PR #25** publicado ("PODE PUBLICAR E CONTINUAR", 23:25): merge `f532986`, Vercel produção ok. Revisão Codex (2 P2: trabalho sem data final) corrigida em `03b465a` antes do merge.
 - **Parte 2**: `src/lib/copyText.js` (+test) em 11 telas; `/fechamento` mostra código PIX quando o copiar falha; Mapa junta cidades com/sem acento (`Mapa.jsx`, `BrazilVisitedMap.jsx`); Pendências mostra valor em 1234,50.
 - **Build**: unit 549 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
+### 2026-11-30 — HOTFIX `client.company` (Claude Code — branch `fix/cliente-empresa-catalogo`)
+- **Pedido**: "PODE CORRIGIR ISSO AGORA E VER A CAUSA DISSO E NAO DEIXAR MAIS ACONTECER" (20:44), com o erro `(n.company || "").trim is not a function`.
+- **Causa raiz**: PR #20 manteve o join `company:companies(...)` no cliente, escondendo a coluna de texto `clients.company`.
+- **Arquivos**: `companyEnrichment.js` (`clientCatalog`, `clientCompanyText`, `withCompanyLogo`, `stripInheritedLogo`), `useClients.js`, `useBackstageData.js`, `eventDisplay.js`, `clientSearch.js`, `calendarAgenda.js`, `nfeReconcile.js`, `EventPDFDocument.jsx`, `closingShareLink.js`, `QuotePDFDocument.jsx`, `quote.js`, `jobMessageParser.js`, `roadie/context.js`, testes, `AGENTS.md`.
+- **Build**: unit 551 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-11-30 — Google Agenda: usuário de teste não conseguia trazer eventos para o app (Claude Code — branch `fix/google-trazer-shows`)
+- **Diagnóstico** (usuário de teste do Google Cloud): conexão ok, token renovando, sincronização a cada 15 min sem erro — mas `google_import_enabled = false` e sem agenda escolhida. Só o "enviar para o Google" estava ligado, então nada vinha do Google.
+- **Correção** (`GoogleCalendarSync.jsx`): a agenda continua sendo escolha do usuário (revisão Codex: escolher a principal sozinho traria compromissos pessoais); se a lista de agendas do Google falhar, "Agenda principal" aparece como opção; "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda. Nenhum dado do usuário foi alterado.
+### 2026-11-30 — Publicado PR #26 + auditoria fase 2 parte 3 (Claude Code — branch `audit/fase2-perfil`)
+- **PR #26** publicado ("OK AUTORIZADO", 00:25): merge `0d68dbf`, Vercel produção ok.
+- **Parte 3**: `src/lib/profileValidation.js` (+test), `src/lib/authErrors.js` (+test), `ProfileSimple.jsx`, `ResetPassword.jsx`, `LoginNew.jsx` (`?esqueci=1`), `SignupNew.jsx`, `AdminEmpresas.jsx`.
+- **Build**: unit 554 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
 ### 2026-11-30 — "Oops! Algo deu errado" no Início após publicações (Claude Code — branch `fix/tela-erro-versao-nova`)
 - **Relato**: print do Guih 17:19, tela de erro no Início (produção).
 - **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
