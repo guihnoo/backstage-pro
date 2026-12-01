@@ -3375,3 +3375,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **PR #26** publicado ("OK AUTORIZADO", 00:25): merge `0d68dbf`, Vercel produção ok.
 - **Parte 3**: `src/lib/profileValidation.js` (+test), `src/lib/authErrors.js` (+test), `ProfileSimple.jsx`, `ResetPassword.jsx`, `LoginNew.jsx` (`?esqueci=1`), `SignupNew.jsx`, `AdminEmpresas.jsx`.
 - **Build**: unit 554 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
+### 2026-11-30 — "Oops! Algo deu errado" no Início após publicações (Claude Code — branch `fix/tela-erro-versao-nova`)
+- **Relato**: print do Guih 17:19, tela de erro no Início (produção).
+- **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
+- **Correção**: `reloadForChunkError` em `src/lib/chunkReload.js` (1 recarga a cada 30 s), usada no `ErrorBoundary` e em todos os `lazy` (Home, Agenda, Clientes, Despesas, Dinheiro, Metas, Mapa, Notificações). Teste novo em `chunkReload.test.js`.
+- **Build**: unit 550 ok (offlineDb conhecido), lint ok, build ok.

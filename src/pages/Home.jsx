@@ -29,9 +29,10 @@ import HomeMonthSummary from '@/components/home/HomeMonthSummary';
 import LoadErrorBanner from '@/components/layout/LoadErrorBanner';
 import PendenciasBanner from '@/components/home/PendenciasBanner';
 import EscalaDoDia from '@/components/home/EscalaDoDia';
+import { withChunkReload } from '@/lib/chunkReload';
 
-const EventDetailModal = lazy(() => import('@/components/calendar/EventDetailModal'));
-const EventForm = lazy(() => import('@/components/calendar/EventForm'));
+const EventDetailModal = lazy(withChunkReload(() => import('@/components/calendar/EventDetailModal')));
+const EventForm = lazy(withChunkReload(() => import('@/components/calendar/EventForm')));
 
 // Bloco da Início no visual "All Access": etiqueta de credencial + conteúdo.
 function HomeSection({ label, children }) {

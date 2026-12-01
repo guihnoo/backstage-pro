@@ -41,14 +41,15 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useConnectivity } from '@/lib/offline/useConnectivity';
 
-const InactiveClientsPanel = lazy(() => import('@/components/clients/InactiveClientsPanel'));
-const ClientForm = lazy(() => import('@/components/clients/ClientForm'));
+const InactiveClientsPanel = lazy(withChunkReload(() => import('@/components/clients/InactiveClientsPanel')));
+const ClientForm = lazy(withChunkReload(() => import('@/components/clients/ClientForm')));
 import EmptyState from '@/components/layout/EmptyState';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
 
 import appToast from '@/lib/appToast';
 import { usePullToRefresh } from '@/lib/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/layout/PullToRefreshIndicator';
+import { withChunkReload } from '@/lib/chunkReload';
 
 const ClientsSkeleton = () => (
   <div className="space-y-6">

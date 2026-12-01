@@ -18,9 +18,9 @@ import { copyText } from '@/lib/copyText';
 import StatValuePulse from '@/components/home/StatValuePulse';
 import ConfirmDialog from '@/components/layout/ConfirmDialog';
 
-const MeiDashboard = lazy(() => import('@/components/goals/MeiDashboard'));
-const EventDetailModal = lazy(() => import('@/components/calendar/EventDetailModal'));
-const EventForm = lazy(() => import('@/components/calendar/EventForm'));
+const MeiDashboard = lazy(withChunkReload(() => import('@/components/goals/MeiDashboard')));
+const EventDetailModal = lazy(withChunkReload(() => import('@/components/calendar/EventDetailModal')));
+const EventForm = lazy(withChunkReload(() => import('@/components/calendar/EventForm')));
 import { useEvents as useEventsStore } from '@/lib/useEvents';
 import { useClients } from '@/lib/useClients';
 import { format, parseISO, differenceInCalendarDays } from 'date-fns';
@@ -35,6 +35,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { LOOP, loopAnim } from '@/lib/liteMotion';
 import LoadErrorBanner from '@/components/layout/LoadErrorBanner';
+import { withChunkReload } from '@/lib/chunkReload';
 
 function CirclesSkeleton() {
   return (

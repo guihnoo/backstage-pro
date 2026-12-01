@@ -35,13 +35,14 @@ import PullToRefreshIndicator from '@/components/layout/PullToRefreshIndicator';
 import { enrichEventsWithClients } from '@/lib/eventDisplay';
 
 import { useConnectivity } from '@/lib/offline/useConnectivity';
+import { withChunkReload } from '@/lib/chunkReload';
 
-const EventDetailModal = lazy(() => import('@/components/calendar/EventDetailModal'));
-const PaymentConfirmModal = lazy(() => import('@/components/reports/PaymentConfirmModal'));
-const EventForm = lazy(() => import('@/components/calendar/EventForm'));
-const NfTracker = lazy(() => import('@/components/reports/NfTracker'));
-const HoursReviewList = lazy(() => import('@/components/reports/HoursReviewList'));
-const IRSummary = lazy(() => import('@/components/reports/IRSummary'));
+const EventDetailModal = lazy(withChunkReload(() => import('@/components/calendar/EventDetailModal')));
+const PaymentConfirmModal = lazy(withChunkReload(() => import('@/components/reports/PaymentConfirmModal')));
+const EventForm = lazy(withChunkReload(() => import('@/components/calendar/EventForm')));
+const NfTracker = lazy(withChunkReload(() => import('@/components/reports/NfTracker')));
+const HoursReviewList = lazy(withChunkReload(() => import('@/components/reports/HoursReviewList')));
+const IRSummary = lazy(withChunkReload(() => import('@/components/reports/IRSummary')));
 
 function ChartBlockSkeleton({ className = 'h-64' }) {
   return <Skeleton className={`w-full rounded-lg ${className}`} />;

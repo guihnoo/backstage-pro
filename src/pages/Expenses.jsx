@@ -13,9 +13,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { usePullToRefresh } from '@/lib/usePullToRefresh';
 import PullToRefreshIndicator from '@/components/layout/PullToRefreshIndicator';
 import AllAccessDespesas from '@/components/expenses/AllAccessDespesas';
+import { withChunkReload } from '@/lib/chunkReload';
 
-const ExpenseForm = lazy(() => import('@/components/expenses/ExpenseForm'));
-const ReceiptAnalyzer = lazy(() => import('@/components/expenses/ReceiptAnalyzer'));
+const ExpenseForm = lazy(withChunkReload(() => import('@/components/expenses/ExpenseForm')));
+const ReceiptAnalyzer = lazy(withChunkReload(() => import('@/components/expenses/ReceiptAnalyzer')));
 
 const ExpensesSkeleton = () => (
     <div className="p-4 md:p-6 space-y-6">
