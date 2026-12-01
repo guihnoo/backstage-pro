@@ -179,6 +179,11 @@ export default function GoogleCalendarSync() {
     const { data } = await googleSyncNow();
     if (data?.success) {
       const parts = syncSummary(data);
+      if (!importOn) {
+        parts.push('trazer shows do Google está desligado (ligue abaixo)');
+      } else if (!settings?.google_import_calendar_id) {
+        parts.push('escolha a "Agenda dos shows" abaixo para trazer do Google');
+      }
       setLastSyncStatus({ success: true, message: `Pronto: ${parts.join(', ')}.` });
       appToast.success('Sincronização concluída!', { description: parts.join(' · ') });
       refetchEvents?.();
@@ -288,6 +293,8 @@ export default function GoogleCalendarSync() {
                 title="Trazer shows do Google para o app"
                 description="Só entra o que estiver na agenda que você escolher. Compromisso pessoal fica de fora."
                 checked={importOn}
+                // A agenda é escolha da pessoa: escolher sozinho a principal traria compromissos
+                // pessoais antes de ela preencher o filtro. Sem agenda escolhida, nada entra.
                 onChange={(v) => saveOption({ google_import_enabled: v })}
               >
                 <div className="space-y-3">
@@ -300,6 +307,8 @@ export default function GoogleCalendarSync() {
                       className={`${fieldCls} ${settings?.google_import_calendar_id ? '' : 'border-[#ffd400]'}`}
                     >
                       <option value="">Escolha a agenda</option>
+                      {/* Lista do Google indisponível: a agenda principal sempre funciona */}
+                      {calendars.length === 0 && <option value="primary">Agenda principal</option>}
                       {calendars.map((c) => (
                         <option key={calendarValue(c)} value={calendarValue(c)}>
                           {c.primary ? `${c.summary} (principal)` : c.summary}
