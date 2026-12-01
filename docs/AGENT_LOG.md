@@ -3371,3 +3371,7 @@ Registro cronológico de tarefas executadas por agentes.
 ### 2026-11-30 — Google Agenda: usuário de teste não conseguia trazer eventos para o app (Claude Code — branch `fix/google-trazer-shows`)
 - **Diagnóstico** (usuário de teste do Google Cloud): conexão ok, token renovando, sincronização a cada 15 min sem erro — mas `google_import_enabled = false` e sem agenda escolhida. Só o "enviar para o Google" estava ligado, então nada vinha do Google.
 - **Correção** (`GoogleCalendarSync.jsx`): a agenda continua sendo escolha do usuário (revisão Codex: escolher a principal sozinho traria compromissos pessoais); se a lista de agendas do Google falhar, "Agenda principal" aparece como opção; "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda. Nenhum dado do usuário foi alterado.
+### 2026-11-30 — Publicado PR #26 + auditoria fase 2 parte 3 (Claude Code — branch `audit/fase2-perfil`)
+- **PR #26** publicado ("OK AUTORIZADO", 00:25): merge `0d68dbf`, Vercel produção ok.
+- **Parte 3**: `src/lib/profileValidation.js` (+test), `src/lib/authErrors.js` (+test), `ProfileSimple.jsx`, `ResetPassword.jsx`, `LoginNew.jsx` (`?esqueci=1`), `SignupNew.jsx`, `AdminEmpresas.jsx`.
+- **Build**: unit 554 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (PR aberto).
