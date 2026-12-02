@@ -2,6 +2,7 @@
 // Num celular emprestado ou compartilhado, a próxima pessoa não pode ver trabalhos,
 // clientes ou valores de quem saiu — nem sem internet.
 import { clearUserOfflineData, getSyncQueueCount } from '@/lib/offline/offlineDb';
+import { clearSignedUrlCache } from '@/lib/storageFiles';
 
 // Mesmo nome do cache de API em vite.config.js (runtimeCaching).
 export const API_CACHE_NAME = 'supabase-api';
@@ -18,6 +19,7 @@ export async function pendingOfflineChanges(userId) {
 
 /** Apaga dados offline do usuário e o cache de respostas da API. Nunca lança erro. */
 export async function clearDeviceData(userId, { cacheStorage = globalThis.caches, storage = globalThis.localStorage } = {}) {
+  clearSignedUrlCache();
   const tasks = [];
   if (userId) tasks.push(clearUserOfflineData(userId));
   if (cacheStorage?.delete) tasks.push(cacheStorage.delete(API_CACHE_NAME));

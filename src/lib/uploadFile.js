@@ -1,6 +1,9 @@
 import { supabase } from './supabase';
+import { LEGACY_PUBLIC_BUCKET, PRIVATE_BUCKET, PRIVATE_FOLDERS, privateFileUrl } from './storageFiles';
 
-const BUCKET = 'backstage';
+// Logos e fotos de perfil seguem no bucket público "backstage" (não são sensíveis).
+// Recibos, notas, fotos de trabalho e prints vão para o bucket privado (segurança, 02/12/2026).
+const BUCKET = LEGACY_PUBLIC_BUCKET;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 function buildObjectPath(userId, folder, file) {
@@ -47,8 +50,10 @@ export async function uploadUserFile(original, { folder = 'uploads' } = {}) {
     throw new Error('Envie uma foto ou PDF (JPG, PNG, WebP, HEIC ou PDF).');
   }
 
-  // Só comprovantes são reduzidos: logos e outras imagens seguem como foram enviadas (preserva transparência).
-  const shouldCompress = folder === 'receipts' && !isPdf;
+  // Arquivos privados são redesenhados (reduz o tamanho e apaga EXIF/GPS da foto).
+  // Logos e outras imagens públicas seguem como foram enviadas (preserva transparência).
+  const isPrivate = PRIVATE_FOLDERS.has(folder);
+  const shouldCompress = isPrivate && !isPdf;
   const file = shouldCompress ? await compressImageForUpload(original) : original;
 
   if (file.size > MAX_BYTES) {
@@ -62,7 +67,8 @@ export async function uploadUserFile(original, { folder = 'uploads' } = {}) {
   }
 
   const path = buildObjectPath(userId, folder, file);
-  const { data, error } = await supabase.storage.from(BUCKET).upload(path, file, {
+  const bucket = isPrivate ? PRIVATE_BUCKET : BUCKET;
+  const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
     cacheControl: '3600',
     upsert: false,
     contentType: file.type,
@@ -71,12 +77,15 @@ export async function uploadUserFile(original, { folder = 'uploads' } = {}) {
   if (error) {
     if (error.message?.includes('Bucket not found')) {
       throw new Error(
-        'Bucket "backstage" não encontrado no Supabase Storage. Verifique o projeto ou contate o suporte.'
+        `Pasta de arquivos "${bucket}" não encontrada no servidor. Avise o suporte pelo Perfil → Feedback.`
       );
     }
     throw error;
   }
 
+  if (isPrivate) {
+    return { file_url: privateFileUrl(data.path), path: data.path, bucket };
+  }
   const { data: urlData } = supabase.storage.from(BUCKET).getPublicUrl(data.path);
-  return { file_url: urlData.publicUrl, path: data.path };
+  return { file_url: urlData.publicUrl, path: data.path, bucket };
 }

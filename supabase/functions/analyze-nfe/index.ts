@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
     //    Só a pasta do próprio usuário, com o login dele e limite de tamanho.
     const pdfFile = await downloadOwnFile(supabase, user.id, body.pdf_url, {
       supabaseUrl: Deno.env.get('SUPABASE_URL') ?? '',
-      buckets: ['backstage'],
+      buckets: ['backstage', 'privado'],
       maxBytes: 10 * 1024 * 1024,
       label: 'PDF da nota',
     });

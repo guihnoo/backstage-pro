@@ -1,12 +1,13 @@
+import { parseStorageUrl } from './storageFiles';
+
+const NFE_BUCKETS = ['backstage', 'privado'];
+
 // Só operações do próprio usuário podem remover um objeto identificado pelo app.
-function ownedPath(url, userId) {
+function ownedRef(url, userId) {
   if (!url || !userId) return null;
-  try {
-    const path = decodeURIComponent(new URL(url).pathname.split('/storage/v1/object/public/backstage/')[1] || '');
-    return path.startsWith(`${userId}/nfe/`) && !path.split('/').includes('..') ? path : null;
-  } catch {
-    return null;
-  }
+  const ref = parseStorageUrl(url);
+  if (!ref || !NFE_BUCKETS.includes(ref.bucket)) return null;
+  return ref.path.startsWith(`${userId}/nfe/`) ? ref : null;
 }
 
 export async function updateNFeWithLegacyFallback(updateEvent, eventId, patch) {
@@ -24,31 +25,37 @@ export async function updateNFeWithLegacyFallback(updateEvent, eventId, patch) {
   }
 }
 
+/**
+ * Remove o PDF anterior. `storage` pode ser uma função (bucket → storage do bucket)
+ * ou, no formato antigo, o storage já preso ao bucket "backstage".
+ */
 export async function removePreviousNFe(storage, url, userId) {
-  const path = ownedPath(url, userId);
-  if (!path) return true;
+  const ref = ownedRef(url, userId);
+  if (!ref) return true;
   try {
-    const { error } = await storage.remove([path]);
+    const target = typeof storage === 'function' ? storage(ref.bucket) : (ref.bucket === 'backstage' ? storage : null);
+    if (!target) return false;
+    const { error } = await target.remove([ref.path]);
     return !error;
   } catch {
     return false;
   }
 }
 
-export async function replaceNFeFile({ storage, file, userId, eventId, previousUrl, patch, update }) {
+export async function replaceNFeFile({ storage, toUrl, file, userId, eventId, previousUrl, patch, update, removeStorage }) {
   const path = `${userId}/nfe/${eventId}-${crypto.randomUUID()}.pdf`;
   const { data, error } = await storage.upload(path, file, {
     cacheControl: '3600', upsert: false, contentType: 'application/pdf',
   });
   if (error) throw error;
-  const { data: urlData } = storage.getPublicUrl(data.path);
-  const url = urlData.publicUrl;
+  // Bucket privado: o banco guarda o endereço "authenticated" (toUrl); legado: link público.
+  const url = toUrl ? toUrl(data.path) : storage.getPublicUrl(data.path).data.publicUrl;
   const saved = await update({ ...patch, nfe_arquivo_url: url, nfe_arquivo_nome: file.name });
   if (saved?.nfe_arquivo_url !== url) {
     throw new Error('O vínculo do PDF não foi confirmado. O arquivo anterior foi preservado.');
   }
   // Falha de gravação pode ter resposta ambígua de rede: não apagar o novo objeto
   // no catch. Preservar ambos é preferível a remover um PDF já vinculado no servidor.
-  const cleaned = previousUrl === url || await removePreviousNFe(storage, previousUrl, userId);
+  const cleaned = previousUrl === url || await removePreviousNFe(removeStorage || storage, previousUrl, userId);
   return { url, cleanupPending: !cleaned };
 }
