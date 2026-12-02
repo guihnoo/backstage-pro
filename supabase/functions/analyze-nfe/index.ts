@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { downloadOwnFile, geminiFetch, PublicError, safeErrorBody } from '../_shared/safeIo.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -27,8 +28,9 @@ async function uploadPdfToGemini(pdfBytes: ArrayBuffer, geminiKey: string): Prom
   const numBytes = pdfBytes.byteLength;
 
   // 1. Inicia sessão de upload resumível
-  const startRes = await fetch(
-    `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(geminiKey)}`,
+  const startRes = await geminiFetch(
+    '/upload/v1beta/files',
+    geminiKey,
     {
       method: 'POST',
       headers: {
@@ -78,10 +80,8 @@ async function uploadPdfToGemini(pdfBytes: ArrayBuffer, geminiKey: string): Prom
 function deleteGeminiFile(fileUri: string, geminiKey: string): void {
   try {
     const name = fileUri.split('/').pop();
-    fetch(
-      `https://generativelanguage.googleapis.com/v1beta/files/${name}?key=${encodeURIComponent(geminiKey)}`,
-      { method: 'DELETE' },
-    ).catch(() => {});
+    if (!name || !/^[a-z0-9-]+$/i.test(name)) return;
+    geminiFetch(`/v1beta/files/${name}`, geminiKey, { method: 'DELETE' }).catch(() => {});
   } catch { /* ignorar */ }
 }
 
@@ -132,9 +132,17 @@ Deno.serve(async (req) => {
     }
 
     // 1. Baixa o PDF do Supabase Storage
-    const pdfRes = await fetch(body.pdf_url);
-    if (!pdfRes.ok) throw new Error(`Erro ao buscar PDF: ${pdfRes.status}`);
-    const pdfBytes = await pdfRes.arrayBuffer();
+    //    Só a pasta do próprio usuário, com o login dele e limite de tamanho.
+    const pdfFile = await downloadOwnFile(supabase, user.id, body.pdf_url, {
+      supabaseUrl: Deno.env.get('SUPABASE_URL') ?? '',
+      buckets: ['backstage'],
+      maxBytes: 10 * 1024 * 1024,
+      label: 'PDF da nota',
+    });
+    const pdfBytes = await pdfFile.blob.arrayBuffer();
+    if (new TextDecoder().decode(new Uint8Array(pdfBytes.slice(0, 5))) !== '%PDF-') {
+      throw new PublicError('Esse arquivo não é um PDF de nota fiscal.', 400);
+    }
 
     // 2. Faz upload do PDF para a Google AI Files API
     //    (gemini-2.5-flash requer Files API para PDFs — inline_data não funciona)
@@ -166,8 +174,7 @@ Retorne SOMENTE JSON válido (sem markdown, sem blocos de código, sem texto adi
 - "divergencias": array de strings descrevendo divergências encontradas (vazio se tudo ok)`;
 
     // 3. Chama Gemini usando file_data (Files API — único modo suportado para PDFs)
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const geminiRes = await fetch(geminiUrl, {
+    const geminiRes = await geminiFetch('/v1beta/models/gemini-2.5-flash:generateContent', geminiKey, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -190,6 +197,7 @@ Retorne SOMENTE JSON válido (sem markdown, sem blocos de código, sem texto adi
 
     const geminiJson = await geminiRes.json();
     if (!geminiRes.ok) {
+      if (geminiRes.status === 429) throw new PublicError('A IA está ocupada agora. Tente de novo em 1 minuto.', 429);
       throw new Error(geminiJson.error?.message ?? `Gemini API ${geminiRes.status}`);
     }
 
@@ -257,9 +265,9 @@ Retorne SOMENTE JSON válido (sem markdown, sem blocos de código, sem texto adi
     });
 
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erro interno';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
+    const { status, body: errBody } = safeErrorBody(err, 'Não deu para ler a nota agora. Tente de novo em instantes.');
+    return new Response(JSON.stringify(errBody), {
+      status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

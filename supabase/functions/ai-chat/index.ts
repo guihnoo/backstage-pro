@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { geminiFetch, safeErrorBody } from '../_shared/safeIo.ts';
 
 // Roadie (08/11): o assistente do Backstage Pro. O app manda o retrato da conta
 // (src/lib/roadie/context.js, mesmas regras das telas); aqui só conversamos com a IA.
@@ -140,8 +141,7 @@ async function callGemini(apiKey: string, system: string, messages: ChatMessage[
     .filter((m) => m.role === 'user' || m.role === 'assistant')
     .slice(-16)
     .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(url, {
+  const response = await geminiFetch('/v1beta/models/gemini-2.5-flash:generateContent', apiKey, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -197,9 +197,9 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erro interno';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    const { status, body } = safeErrorBody(err, 'O Roadie não conseguiu responder agora. Tente de novo.');
+    return new Response(JSON.stringify(body), {
+      status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
 });

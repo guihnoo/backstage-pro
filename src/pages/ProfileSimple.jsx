@@ -39,6 +39,7 @@ import { PIX_TYPES, detectPixKeyType, resolvePixKeyType, pixKeyWarning } from '@
 import { cpfCnpjWarning, profileSaveProblems } from '@/lib/profileValidation';
 import { searchNormalize } from '@/lib/companyEnrichment';
 import { supabase } from '@/lib/supabase';
+import { clearDeviceData, pendingOfflineChanges } from '@/lib/clearDeviceData';
 
 const ABERTAS_KEY = 'bp_perfil_abertas';
 function loadAbertas() {
@@ -165,6 +166,7 @@ export default function ProfileSimple() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [pendingOffline, setPendingOffline] = useState(0);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -305,20 +307,33 @@ export default function ProfileSimple() {
     setCheckingUpdate(false);
   };
 
+  // Ao abrir "Tem certeza que quer sair?", confere se há alteração feita sem internet ainda não enviada.
+  useEffect(() => {
+    if (!showLogoutConfirm) return undefined;
+    let alive = true;
+    pendingOfflineChanges(user?.id).then((n) => { if (alive) setPendingOffline(n); });
+    return () => { alive = false; };
+  }, [showLogoutConfirm, user?.id]);
+
   // Sair funciona mesmo sem internet (antes travava se o servidor não respondesse).
+  // Ao sair, apaga deste aparelho os dados guardados para uso offline (celular compartilhado).
   const handleLogout = async () => {
+    const userId = user?.id;
     try {
       await signOut();
     } catch {
       // Sem resposta do servidor: encerra a sessão só neste aparelho.
       await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     }
+    await clearDeviceData(userId);
     hardNavigate('/login');
   };
 
   // Conta já apagada no servidor: só limpa a sessão local e volta ao login
   const handleAccountDeleted = async () => {
+    const userId = user?.id;
     await signOut().catch(() => supabase.auth.signOut({ scope: 'local' }).catch(() => {}));
+    await clearDeviceData(userId);
     hardNavigate('/login');
   };
 
@@ -804,12 +819,22 @@ export default function ProfileSimple() {
           {showLogoutConfirm ? (
             <div className="rounded-[12px] bg-[#0a0a0a] border border-[#ff2e88]/40 p-3 space-y-2.5">
               <p className="text-sm font-bold text-white text-center">Tem certeza que quer sair?</p>
+              {pendingOffline > 0 ? (
+                <p role="alert" className="text-xs text-[#ff2e88] text-center">
+                  {pendingOffline === 1
+                    ? '1 alteração feita sem internet ainda não foi enviada. Se sair agora, ela se perde.'
+                    : `${pendingOffline} alterações feitas sem internet ainda não foram enviadas. Se sair agora, elas se perdem.`}
+                  {' '}Conecte à internet e espere enviar.
+                </p>
+              ) : (
+                <p className="text-xs text-[#a8a8a8] text-center">Os dados guardados neste celular para usar sem internet serão apagados.</p>
+              )}
               <div className="flex gap-2">
                 <button type="button" onClick={() => setShowLogoutConfirm(false)} className="flex-1 h-11 rounded-full border border-[#444444] text-white text-sm font-extrabold">
                   Cancelar
                 </button>
                 <button type="button" onClick={handleLogout} className="flex-1 h-11 rounded-full bg-[#ff2e88] text-[#0a0a0a] text-sm font-extrabold">
-                  Sair
+                  {pendingOffline > 0 ? 'Sair mesmo assim' : 'Sair'}
                 </button>
               </div>
             </div>
