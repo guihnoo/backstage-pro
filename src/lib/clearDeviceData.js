@@ -6,6 +6,23 @@ import { clearUserOfflineData, getSyncQueueCount } from '@/lib/offline/offlineDb
 // Mesmo nome do cache de API em vite.config.js (runtimeCaching).
 export const API_CACHE_NAME = 'supabase-api';
 
+/**
+ * Chaves do aparelho com dado da pessoa que está saindo:
+ * perfil offline, configurações (PIX, CPF/CNPJ), visibilidade dos valores, conversas do Roadie,
+ * cronômetro e avisos dispensados.
+ */
+export function userStorageKeys(userId) {
+  return [
+    `backstage:profile:${userId}`,
+    `backstage:user_settings:${userId}`,
+    `backstage:financial_visibility:${userId}`,
+    `backstage_ai_conversations:${userId}`,
+    'backstage_timer',
+    'bp_roadie_dispensados',
+    'bp_dismissed_alerts',
+  ];
+}
+
 /** Quantas alterações feitas sem internet ainda não subiram (0 se não der para saber). */
 export async function pendingOfflineChanges(userId) {
   if (!userId) return 0;
@@ -23,10 +40,12 @@ export async function clearDeviceData(userId, { cacheStorage = globalThis.caches
   if (cacheStorage?.delete) tasks.push(cacheStorage.delete(API_CACHE_NAME));
   await Promise.allSettled(tasks);
   if (storage && userId) {
-    try {
-      storage.removeItem(`backstage:profile:${userId}`); // perfil para abrir offline (offlineProfileCache.js)
-    } catch {
-      /* armazenamento bloqueado: segue */
+    for (const key of userStorageKeys(userId)) {
+      try {
+        storage.removeItem(key);
+      } catch {
+        /* armazenamento bloqueado: segue */
+      }
     }
   }
 }

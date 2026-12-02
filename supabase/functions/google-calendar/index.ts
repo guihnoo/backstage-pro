@@ -8,6 +8,7 @@ import {
   getRedirectUri,
   GOOGLE_SCOPES,
   jsonResponse,
+  googleStateSecret,
   signState,
   normalizeTitleKey,
   pickDefaultClientColor,
@@ -500,14 +501,14 @@ Deno.serve(async (req) => {
 
     const user = await authUser(req);
     if (!user) return jsonResponse({ success: false, error: 'Não autorizado' }, 401);
-    const jwtSecret = getEnv('SUPABASE_JWT_SECRET', getEnv('SUPABASE_SERVICE_ROLE_KEY'));
+    const stateSecret = googleStateSecret();
 
     if (action === 'auth-start') {
       const clientId = getEnv('GOOGLE_CLIENT_ID');
       if (!clientId) {
         return jsonResponse({ success: false, error: 'GOOGLE_CLIENT_ID não configurado nos Supabase Secrets.' }, 500);
       }
-      const state = await signState(user.id, jwtSecret);
+      const state = await signState(user.id, stateSecret);
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: getRedirectUri(),
