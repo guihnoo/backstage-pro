@@ -3386,3 +3386,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Cuidados**: cada repo clonado à parte e lido antes; scripts que instalam pacotes removidos (motion); testes da UI UX Pro Max removidos; licença CC-BY-SA (Trail of Bits) creditada.
 - **Medições da reunião**: "/" com 356 KB gz de JS, LCP 4,0 s em 4G ruim; 3.583 hex soltos; bucket `backstage` público confirmado.
 - **Build**: lint ok; build ok (app sem mudança). **Deploy**: não.
+### 2026-12-02 — Segurança 1 e 2 + manual do conselho (Claude Code)
+- **Pedido**: "pode começar pela segurança e dar continuidade em tudo" + conselho estudar o app a fundo + mais animação (03:54).
+- **PR #33** `fix/seguranca-arquivos-ia`: `_shared/safeIo.ts`, 4 funções de IA, `google-calendar(-callback)`, `search-company`, `delete-account`, `clearDeviceData.js`, `ProfileSimple.jsx`, `vite.config.js`, migração 054 (aplicada 01/12), testes `edgeSafeIo`, `clearDeviceData`, `googleState`.
+- **PR #34** `fix/arquivos-privados`: `storageFiles.js`, `PrivateImage.jsx`, `uploadFile.js`, `nfeFileSafety.js`, `closingShareLink.js`, telas de recibo/foto/NF-e/feedback, `delete-account`, função `migrar-arquivos-privados`, migração 055 (não aplicada; teste no banco sem resposta à confirmação).
+- **PR #32**: `docs/conselho/conhecimento/*` (5 agentes), skill `backstage-pro-especialista`, subagentes apontam para ela.
+- **Build**: unit 580 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (aguarda OK).

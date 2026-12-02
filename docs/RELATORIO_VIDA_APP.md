@@ -193,6 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-02 — Segurança (PRs #33 e #34) + manual do conselho (Claude Code — **não publicado**)
+- **PR #33 Segurança 1** (`fix/seguranca-arquivos-ia`): chave do Gemini no cabeçalho e erro genérico nas funções de IA; recibo/NF-e só da pasta do próprio usuário; sair da conta limpa dados do celular (offline, cache, PIX/CPF, Roadie, cronômetro) e avisa se há alteração sem internet; state do login com Google reforçado (com validade); `search-company` exige login. Migração `054` **já aplicada** (01/12).
+- **PR #34 Segurança 2** (`fix/arquivos-privados`, depende do #33): bucket privado `privado` (migração `055`, não aplicada) para recibos, NF-e, fotos de trabalho e prints; link temporário (`storageFiles.js`, `PrivateImage`); NF-e no fechamento com link que vence junto; fotos sem GPS; função `migrar-arquivos-privados` (só o dono, `dry_run`).
+- **Conselho** (PR #32): manual em `docs/conselho/conhecimento/` (5 capítulos, ~3.000 linhas) + skill `backstage-pro-especialista`; subagentes leem antes de opinar. Decisões do Guih registradas na ata de 30/11.
+- Repo é **público**: detalhe de falha ainda não publicada fica fora do repo.
+
 ### 2026-11-30 — Conselho open source instalado + reunião 1 (Claude Code — branch `chore/conselho-opensource`, **só docs e .claude**)
 - Conselheiros de código aberto em `.claude/skills` e `.claude/agents` (Anthropic frontend-design, UI UX Pro Max, Motion, Addy Osmani web-quality e agent-skills, Supabase oficial, Trail of Bits, VoltAgent), com commit fixado e licença em `.claude/CONSELHO.md`. Subagentes só leem.
 - Reunião 1: ata em `docs/conselho/2026-11-30-reuniao-01.md` — visual All Access (tokens `aa-*`, PassCard), vocabulário de motion, Credencial do evento V1 (bucket privado `credenciais`, offline, tela Portaria), Mapa "Minha estrada", orçamento de desempenho, 7 achados de segurança (bucket `backstage` público, chave Gemini na URL, SSRF nas edge functions, logout não limpa cache offline).
