@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { getAppUrl, getEnv, getRedirectUri, verifyState } from '../_shared/googleCalendar.ts';
+import { getAppUrl, getEnv, getRedirectUri, googleStateSecret, verifyState } from '../_shared/googleCalendar.ts';
 
 Deno.serve(async (req) => {
   const url = new URL(req.url);
@@ -16,8 +16,7 @@ Deno.serve(async (req) => {
   }
 
   const serviceKey = getEnv('SUPABASE_SERVICE_ROLE_KEY');
-  const jwtSecret = getEnv('SUPABASE_JWT_SECRET', serviceKey);
-  const userId = await verifyState(state, jwtSecret);
+  const userId = await verifyState(state, googleStateSecret());
   if (!userId) {
     return Response.redirect(`${appUrl}/profile?error=${encodeURIComponent('invalid_state')}`, 302);
   }

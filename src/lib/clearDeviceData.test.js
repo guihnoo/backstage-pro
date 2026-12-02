@@ -26,6 +26,24 @@ describe('clearDeviceData', () => {
     expect(storage.has('backstage:profile:u2')).toBe(true);
   });
 
+  it('apaga PIX/CPF, conversas do Roadie, visibilidade e cronômetro de quem sai, e só dele', async () => {
+    const storage = memoryStorage({
+      'backstage:user_settings:u1': '{"pix_key":"x"}',
+      'backstage:user_settings:u2': '{}',
+      'backstage:financial_visibility:u1': 'true',
+      'backstage_ai_conversations:u1': '[]',
+      backstage_timer: '{}',
+      'backstage:calendar-view-mode': 'month',
+    });
+    await clearDeviceData('u1', { cacheStorage: null, storage });
+    expect(storage.has('backstage:user_settings:u1')).toBe(false);
+    expect(storage.has('backstage:financial_visibility:u1')).toBe(false);
+    expect(storage.has('backstage_ai_conversations:u1')).toBe(false);
+    expect(storage.has('backstage_timer')).toBe(false);
+    expect(storage.has('backstage:user_settings:u2')).toBe(true);
+    expect(storage.has('backstage:calendar-view-mode')).toBe(true);
+  });
+
   it('nunca trava o sair, mesmo se a limpeza falhar', async () => {
     clearUserOfflineData.mockRejectedValueOnce(new Error('IndexedDB bloqueado'));
     const cacheStorage = { delete: vi.fn(async () => { throw new Error('sem cache'); }) };

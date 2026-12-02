@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
     return json({ success: true, removed_files: removedFiles });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erro ao excluir a conta';
-    return json({ success: false, error: message }, 500);
+    console.error('[delete-account]', err);
+    return json({ success: false, error: 'Não deu para excluir a conta agora. Tente de novo em instantes ou fale com o suporte.' }, 500);
   }
 });
