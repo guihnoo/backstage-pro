@@ -174,7 +174,7 @@ export default function AllAccessCalendar({
                         ? 'text-[#ffd400] font-bold'
                         : inMonth
                         ? 'text-white'
-                        : 'text-[#666666]'
+                        : 'text-[#888888]'
                     }`}
                   >
                     {dayNum}

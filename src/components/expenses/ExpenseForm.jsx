@@ -480,7 +480,7 @@ export default function ExpenseForm({
                         <p className="text-[11px] text-[#a8a8a8] truncate">Incluído automaticamente no Fechamento</p>
                       </div>
                     </div>
-                    <Button
+                    <Button aria-label="Remover comprovante"
                       type="button"
                       variant="ghost"
                       size="sm"

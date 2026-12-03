@@ -81,7 +81,9 @@ export default function FeedbackLayer() {
           <motion.div
             key={check}
             data-testid="save-check"
-            className="absolute left-1/2 top-[38%] -translate-x-1/2 w-20 h-20 rounded-full bg-[#ffd400] shadow-[0_10px_40px_rgba(255,212,0,0.35)] flex items-center justify-center"
+            className="absolute left-1/2 top-[38%] w-20 h-20 rounded-full bg-[#ffd400] shadow-[0_10px_40px_rgba(255,212,0,0.35)] flex items-center justify-center"
+            // Centralizar pelo motion (x: -50%): a classe -translate-x-1/2 era apagada pelo transform da animação.
+            style={{ x: '-50%' }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.9 }}

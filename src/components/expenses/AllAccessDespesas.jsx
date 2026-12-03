@@ -259,7 +259,7 @@ export default function AllAccessDespesas({
                 transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 style={{ background: b.current ? '#ff2e88' : b.total > 0 ? '#3a3a3a' : '#262626' }}
               />
-              <span className={`font-tag text-[10px] capitalize ${b.current ? 'text-[#ff2e88] font-bold' : 'text-[#777]'}`}>{b.label}</span>
+              <span className={`font-tag text-[10px] capitalize ${b.current ? 'text-[#ff2e88] font-bold' : 'text-[#888888]'}`}>{b.label}</span>
             </button>
           ))}
         </div>

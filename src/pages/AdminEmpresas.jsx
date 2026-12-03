@@ -70,7 +70,7 @@ async function consultarReceita(cnpj) {
 function ReceitaCheck({ suggestion }) {
   const [state, setState] = useState({ loading: false, data: null, done: false });
   const cnpj = suggestion.company?.cnpj;
-  if (!cnpj) return <p className="text-[11px] text-[#666666]">Sem CNPJ no catálogo: não dá para conferir na Receita.</p>;
+  if (!cnpj) return <p className="text-[11px] text-[#888888]">Sem CNPJ no catálogo: não dá para conferir na Receita.</p>;
   const key = RECEITA_FIELD[suggestion.field];
   const check = async () => {
     setState({ loading: true, data: null, done: false });
@@ -125,7 +125,7 @@ function fmtDate(iso) {
 }
 
 function Value({ field, value }) {
-  if (value == null || value === '') return <span className="text-[#666666]">vazio</span>;
+  if (value == null || value === '') return <span className="text-[#888888]">vazio</span>;
   if (field === 'logo_url') {
     return <img src={value} alt="" className="w-10 h-10 rounded bg-white object-contain p-0.5 inline-block" />;
   }
@@ -342,7 +342,7 @@ export default function AdminEmpresas() {
                 {h.action !== 'criou' && (
                   <div className="flex items-center gap-2 mt-1.5 text-xs">
                     <Value field={h.field} value={h.old_value} />
-                    <span className="text-[#666666]">→</span>
+                    <span className="text-[#888888]">→</span>
                     <Value field={h.field} value={h.new_value} />
                   </div>
                 )}

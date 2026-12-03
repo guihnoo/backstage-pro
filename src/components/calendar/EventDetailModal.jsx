@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import PaymentConfirmModal from '@/components/reports/PaymentConfirmModal';
 import { getEventCacheAmount, calculateEventReceivableAmount, isEstimatedWork, isCancelledEvent, isDoneEvent } from '@/lib/eventFinance';
 import { buildEventClosing } from '@/lib/eventClosing';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -264,6 +264,37 @@ export default function EventDetailModal({
   const { expenses, refetch: refetchExpenses } = useExpenses();
   const { settings: userSettings, upsert: upsertUserSettings } = useUserSettings();
   const [activeTab, setActiveTab] = useState(initialTab || 'resumo');
+
+  // Gaveta (conselho, 02/12/2026): no celular entra por baixo, acompanha o dedo no puxador
+  // e sai deslizando para baixo antes de fechar (o pai desmonta o componente direto).
+  const sheetRef = useRef(null);
+  const closingRef = useRef(false);
+  const reduceMotion = useReducedMotion();
+  const closeAnimated = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    const el = sheetRef.current;
+    if (!el || reduceMotion) { onClose?.(); return; }
+    const isSheet = window.matchMedia?.('(max-width: 639px)')?.matches;
+    // Mexe só na variável do Tailwind (--tw-translate-y): a centralização (-50% em x) continua valendo.
+    el.style.transition = 'transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease-in';
+    if (isSheet) el.style.setProperty('--tw-translate-y', '100%');
+    else el.style.opacity = '0';
+    window.setTimeout(() => onClose?.(), 180);
+  }, [onClose, reduceMotion]);
+  const dragSheet = useCallback((_, info) => {
+    const el = sheetRef.current;
+    if (!el) return;
+    el.style.transition = 'none';
+    el.style.setProperty('--tw-translate-y', `${Math.max(0, info.offset.y)}px`);
+  }, []);
+  const endDragSheet = useCallback((_, info) => {
+    if (info.offset.y > 90 || info.velocity.y > 600) { closeAnimated(); return; }
+    const el = sheetRef.current;
+    if (!el) return;
+    el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+    el.style.setProperty('--tw-translate-y', '0px');
+  }, [closeAnimated]);
   const [activeTimer, setActiveTimer] = useState(() => getTimer());
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [sharingPDF, setSharingPDF] = useState(false);
@@ -1174,14 +1205,16 @@ export default function EventDetailModal({
 
   return (
     <>
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-top-[100%] max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:bg-[#0a0a0a]/15 [&>button:last-child]:hover:bg-[#0a0a0a]/25 [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
+    <Dialog open={true} onOpenChange={(open) => { if (!open) closeAnimated(); }}>
+      <DialogContent ref={sheetRef} className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-bottom-[100%] max-sm:data-[state=open]:duration-300 max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:bg-[#0a0a0a]/15 [&>button:last-child]:hover:bg-[#0a0a0a]/25 [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
         <motion.div
           drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0, bottom: 0.6 }}
-          onDragEnd={(_, info) => { if (info.offset.y > 90 || info.velocity.y > 600) onClose?.(); }}
-          className="sm:hidden absolute top-0 left-0 right-0 h-6 z-20 flex justify-center items-start pt-2 cursor-grab touch-none"
+          dragElastic={0}
+          dragMomentum={false}
+          onDrag={dragSheet}
+          onDragEnd={endDragSheet}
+          className="sm:hidden absolute top-0 left-0 right-12 h-8 z-20 flex justify-center items-start pt-2 cursor-grab touch-none"
           aria-hidden="true"
           data-testid="gaveta-puxador"
         >
@@ -1549,7 +1582,7 @@ export default function EventDetailModal({
                               : work ? 'bg-[#ffd400]/10 border-[#ffd400]/40 text-[#ffd400]'
                               : isToday ? 'border-2 text-white hover:opacity-80'
                               : isPast ? 'bg-[#ff2e88]/10 border-[#ff2e88]/30 text-[#ff2e88] hover:bg-[#ff2e88]/20'
-                              : 'bg-[#1a1a1a] border-[#262626] text-[#666666] cursor-not-allowed'
+                              : 'bg-[#1a1a1a] border-[#262626] text-[#888888] cursor-not-allowed'
                             }`}
                             style={isToday && !work ? { borderColor: primaryHex, background: `${primaryHex}20`, color: primaryHex } : undefined}
                           >
@@ -1707,7 +1740,7 @@ export default function EventDetailModal({
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="text-[10px] text-[#888888]">{EXPENSE_CATEGORY_LABELS[exp.category] || exp.category}</span>
                               {exp.date && (
-                                <span className="text-[10px] text-[#666666]">
+                                <span className="text-[10px] text-[#888888]">
                                   · {format(new Date(exp.date + 'T12:00:00'), 'dd/MM', { locale: ptBR })}
                                 </span>
                               )}
@@ -1830,7 +1863,7 @@ export default function EventDetailModal({
                           if (detected) setQuickPixType(detected);
                         }}
                         placeholder="Sua chave PIX..."
-                        className="h-11 flex-1 min-w-[150px] rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400]"
+                        className="h-11 flex-1 min-w-[150px] rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white placeholder:text-[#888888] focus:outline-none focus:border-[#ffd400]"
                       />
                       <Button
                         type="button"

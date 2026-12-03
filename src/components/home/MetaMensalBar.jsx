@@ -69,7 +69,7 @@ export default function MetaMensalBar({ profile, stats, isLoading, accentColor =
               </span>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-[#a8a8a8] transition-colors" />
+          <ChevronRight className="w-4 h-4 text-[#888888] group-hover:text-[#a8a8a8] transition-colors" />
         </div>
       </motion.button>
     );
@@ -108,7 +108,7 @@ export default function MetaMensalBar({ profile, stats, isLoading, accentColor =
         </div>
         <span className="text-xs font-tag text-[#a8a8a8] flex items-center gap-1">
           ⏱️ {formatHours(horasAtual)} no mês
-          <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-[#a8a8a8] transition-colors" />
+          <ChevronRight className="w-4 h-4 text-[#888888] group-hover:text-[#a8a8a8] transition-colors" />
         </span>
       </div>
 

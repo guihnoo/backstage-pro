@@ -156,7 +156,7 @@ export default function NfTracker({ events = [], clients = [], onOpenEvent }) {
 
       {pending.length === 0 && issued.length === 0 && (
         <div className="rounded-2xl bg-[#161616] border border-[#222222] p-4 text-center">
-          <FileText className="w-6 h-6 mx-auto mb-1.5 text-[#555555]" />
+          <FileText className="w-6 h-6 mx-auto mb-1.5 text-[#888888]" />
           <p className="text-sm font-bold text-white">Nenhuma nota para acompanhar ainda</p>
           <p className="text-xs text-[#888888] mt-0.5">Shows com cachê aparecem aqui depois que acontecem.</p>
         </div>

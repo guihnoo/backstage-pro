@@ -224,7 +224,7 @@ const KanbanPipeline = ({ events = [], clients = [], onEventClick }) => {
           <span className="text-2xl">📋</span>
         </div>
         <p className="text-sm font-medium text-[#a8a8a8]">Nenhum evento no pipeline</p>
-        <p className="text-xs text-[#666666] mt-1">Eventos confirmados ou em negociação aparecem aqui</p>
+        <p className="text-xs text-[#888888] mt-1">Eventos confirmados ou em negociação aparecem aqui</p>
       </div>
     );
   }
@@ -316,7 +316,7 @@ const KanbanPipeline = ({ events = [], clients = [], onEventClick }) => {
               {/* Cards */}
               <div className="flex-1 p-2 space-y-2 min-h-[120px]">
                 {col.events.length === 0 ? (
-                  <p className="text-[11px] text-[#666666] text-center py-6">vazio</p>
+                  <p className="text-[11px] text-[#888888] text-center py-6">vazio</p>
                 ) : (
                   col.events.map((ev) => (
                     <KanbanCard

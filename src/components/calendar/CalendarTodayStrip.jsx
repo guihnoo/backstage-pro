@@ -151,7 +151,7 @@ export default function CalendarTodayStrip({
                     </span>
                   )}
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#666666] flex-shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[#888888] flex-shrink-0" />
               </button>
             );
           })}

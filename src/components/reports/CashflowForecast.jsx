@@ -182,7 +182,7 @@ export default function CashflowForecast({ events = [], work = [], clients = [],
                           <span className="text-[10px] text-[#888888]">{dateStr}</span>
                           <span className={`text-[10px] ${cfg.color}`}>{cfg.label}</span>
                           {ev.location_city && (
-                            <span className="text-[10px] text-[#666666] truncate">{ev.location_city}</span>
+                            <span className="text-[10px] text-[#888888] truncate">{ev.location_city}</span>
                           )}
                         </div>
                       </div>

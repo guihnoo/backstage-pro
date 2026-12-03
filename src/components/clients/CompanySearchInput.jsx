@@ -104,7 +104,7 @@ function CompanyCard({ company, onSelect, sourceBadge }) {
               <p className="text-sm font-semibold text-white truncate leading-tight">{displayName}</p>
               {razao && (
                 <p className="text-[11px] text-[#888888] truncate mt-0.5">
-                  <span className="text-[#666666]">Razão Social: </span>{razao}
+                  <span className="text-[#888888]">Razão Social: </span>{razao}
                 </p>
               )}
             </div>
@@ -152,7 +152,7 @@ function CompanyCard({ company, onSelect, sourceBadge }) {
           )}
         </div>
 
-        <ChevronRight className="w-4 h-4 text-[#666666] group-hover:text-[var(--bp-primary)] transition-colors flex-shrink-0 mt-1" />
+        <ChevronRight className="w-4 h-4 text-[#888888] group-hover:text-[var(--bp-primary)] transition-colors flex-shrink-0 mt-1" />
       </div>
     </motion.div>
   );
@@ -182,7 +182,7 @@ function SelectedCompany({ company, onClear }) {
           )}
           <div className="flex items-center gap-2 mt-0.5">
             {location && <span className="text-[11px] text-[#888888]">{location}</span>}
-            {company.cnpj && <span className="text-[11px] text-[#666666] font-tag">{formatCNPJ(company.cnpj)}</span>}
+            {company.cnpj && <span className="text-[11px] text-[#888888] font-tag">{formatCNPJ(company.cnpj)}</span>}
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -203,19 +203,19 @@ function SelectedCompany({ company, onClear }) {
         <div className="border-t border-[color-mix(in_srgb,var(--bp-primary)_15%,transparent)] px-3 py-2 flex flex-wrap gap-x-4 gap-y-1">
           {company.trading_name && (
             <span className="text-[10px] text-[#888888]">
-              <span className="text-[#666666]">Nome Fantasia: </span>
+              <span className="text-[#888888]">Nome Fantasia: </span>
               <span className="bp-text-primary font-semibold">{company.trading_name}</span>
             </span>
           )}
           {razao && (
             <span className="text-[10px] text-[#888888]">
-              <span className="text-[#666666]">Razão Social: </span>
+              <span className="text-[#888888]">Razão Social: </span>
               <span className="text-[#c8c8c8]">{razao}</span>
             </span>
           )}
           {company.cnpj && (
             <span className="text-[10px] text-[#888888] font-tag">
-              <span className="text-[#666666]">CNPJ: </span>{formatCNPJ(company.cnpj)}
+              <span className="text-[#888888]">CNPJ: </span>{formatCNPJ(company.cnpj)}
             </span>
           )}
         </div>
@@ -488,7 +488,7 @@ export default function CompanySearchInput({ onSelect, disabled }) {
               </Button>
             </div>
 
-            <p className="text-[10px] text-[#666666]">
+            <p className="text-[10px] text-[#888888]">
               Dica: se não encontrar pelo nome, use a aba <strong className="text-[#888888]">CNPJ</strong> com o número do cartão CNPJ ou NF.
             </p>
 
@@ -531,9 +531,9 @@ export default function CompanySearchInput({ onSelect, disabled }) {
 
               {searched && results.length === 0 && !loading && !error && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-2 py-5 text-center">
-                  <Building2 className="w-9 h-9 text-[#555555]" />
+                  <Building2 className="w-9 h-9 text-[#888888]" />
                   <p className="text-sm text-[#a8a8a8]">Empresa não encontrada</p>
-                  <p className="text-xs text-[#666666]">Tente pela aba CNPJ ou importe uma NF-e</p>
+                  <p className="text-xs text-[#888888]">Tente pela aba CNPJ ou importe uma NF-e</p>
                   <div className="flex gap-2 mt-1">
                     <button type="button" onClick={() => setTab('cnpj')}
                       className="text-xs px-3 py-1.5 rounded-lg bg-[#1f1f1f] text-[#c8c8c8] hover:bg-[#2a2a2a] transition-colors flex items-center gap-1">
@@ -632,13 +632,13 @@ export default function CompanySearchInput({ onSelect, disabled }) {
                 {nfeParsing ? (
                   <Loader2 className="w-8 h-8 text-[#888888] animate-spin" />
                 ) : (
-                  <FileUp className="w-8 h-8 text-[#666666]" />
+                  <FileUp className="w-8 h-8 text-[#888888]" />
                 )}
                 <div className="text-center">
                   <p className="text-sm text-[#a8a8a8] font-medium">
                     {nfeParsing ? 'Lendo arquivo…' : 'Clique para selecionar o XML'}
                   </p>
-                  <p className="text-[11px] text-[#666666] mt-0.5">Aceita arquivos .xml de NF-e</p>
+                  <p className="text-[11px] text-[#888888] mt-0.5">Aceita arquivos .xml de NF-e</p>
                 </div>
                 <input
                   ref={fileRef}
@@ -686,7 +686,7 @@ export default function CompanySearchInput({ onSelect, disabled }) {
                     />
                   </div>
                 )}
-                <p className="text-[10px] text-[#666666]">
+                <p className="text-[10px] text-[#888888]">
                   Dados extraídos localmente — confirme com a Receita Federal via aba CNPJ para dados completos.
                 </p>
               </motion.div>
