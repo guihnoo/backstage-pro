@@ -20,6 +20,7 @@ Não é ferramenta do produtor. Dono: Guih, técnico de iluminação em Campinas
 | `20-dados-servidor-integracoes.md` | Banco, RLS, Storage, Edge Functions, offline, push, Google Agenda, IA, deploy. As 18 tabelas e o que acontece quando cada integração cai |
 | `30-regras-e-calculos.md` | Qualquer número: cachê por dia, hora extra, meia/dobra, a receber, vencimento, despesas, NF/MEI, PIX, metas, Mapa. Fórmulas, testes e as funções que nunca podem quebrar |
 | `40-visual-motion-componentes.md` | Visual All Access, cores, fontes, componentes, todas as animações, scroll e z-index, acessibilidade e o catálogo de ~60 oportunidades de motion |
+| `50-segundo-estudo-2026-12-03.md` | Sempre que for decidir prioridade ou mexer em motion. Achados novos do 2º estudo (dinheiro que diverge, avisos repetidos, ações sem desfazer, vocabulário), perguntas abertas e o mapa de motion tela a tela com as 15 ideias de "uau" |
 
 2. Leia também: `AGENTS.md` (arquivos protegidos e regras), `CLAUDE.md`, `.claude/CONSELHO.md`,
    a ata mais recente em `docs/conselho/` e o changelog em `docs/RELATORIO_VIDA_APP.md`.

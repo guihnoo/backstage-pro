@@ -7,9 +7,9 @@ são arquivos de texto lidos pelo próprio agente.
 
 ## Regras de uso
 
-- **Antes de qualquer parecer, leia `docs/conselho/MANUAL_DO_APP.md`** (manual mestre: por que o app existe,
-  regras de dinheiro, cada tela item a item, banco/servidor e mapa de motion). Vale o código quando o
-  manual e o código discordarem; quem achar divergência atualiza o manual.
+- **Antes de qualquer parecer, use a skill `backstage-pro-especialista`** e leia os capítulos de
+  `docs/conselho/conhecimento/` (00 sempre; 50 traz os achados do 2º estudo e o mapa de motion).
+  Vale o código quando o capítulo e o código discordarem; quem achar divergência corrige o capítulo.
 - Conselheiro **aconselha**. Os subagentes só leem (`Read, Grep, Glob`; pesquisa
   e produto também podem pesquisar na web). Quem muda código é a sessão principal.
 - O que vale no projeto continua valendo por cima de qualquer skill:

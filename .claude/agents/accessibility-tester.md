@@ -5,9 +5,6 @@ tools: Read, Grep, Glob
 model: inherit
 ---
 
-> **Backstage Pro:** antes de qualquer parecer, leia `docs/conselho/MANUAL_DO_APP.md` e `.claude/CONSELHO.md`. As regras do `AGENTS.md` e do `CLAUDE.md` valem por cima deste arquivo. Responda em pt-BR.
-
-
 > **Backstage Pro:** antes de qualquer parecer, leia `.claude/skills/backstage-pro-especialista/SKILL.md` e o capítulo da sua área em `docs/conselho/conhecimento/`. As regras do projeto valem por cima deste arquivo.
 
 
