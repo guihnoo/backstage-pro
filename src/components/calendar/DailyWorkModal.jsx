@@ -237,7 +237,7 @@ export default function DailyWorkModal({ isOpen, onClose, date, event, existingW
               {timerForThisEvent && (
                 <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[#ffd400]/10 border border-[#ffd400]/30">
                   <div className="flex items-center gap-2 text-[#ffd400] text-sm">
-                    <Timer className="w-4 h-4 flex-shrink-0 animate-pulse" />
+                    <Timer className="w-4 h-4 flex-shrink-0 bp-live-dot" />
                     <span>Timer ativo: <span className="font-tag font-bold">{formatElapsed(timerElapsed)}</span></span>
                   </div>
                   <Button

@@ -188,7 +188,7 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
         <div className="px-4 pt-7 pb-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-tag text-[11px] font-bold tracking-[0.14em] flex items-center gap-1.5">
-              {live && <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: PINK }} />}
+              {live && <span className="w-2 h-2 rounded-full bp-live-dot" style={{ background: PINK }} />}
               {tag}
             </span>
             <span className="h-6 px-2 rounded-full bg-[#0a0a0a] font-tag text-[10px] font-bold flex items-center" style={{ color: Y }}>

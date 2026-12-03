@@ -257,12 +257,23 @@ body:has([role="alertdialog"][data-state="open"]) [data-app-scroll] {
   outline-color: #0a0a0a;
 }
 
+/* Pontos "ao vivo" (turno rolando, hoje, pendências): pulsam no computador; no celular
+   (html.bp-lite, ver liteMotion.js) pulsam 2 vezes e param — sem loop gastando bateria. */
+@keyframes bp-pulse { 50% { opacity: .35; } }
+@keyframes bp-ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+.bp-live-dot { animation: bp-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+.bp-live-ping { animation: bp-ping 1.2s cubic-bezier(0, 0, .2, 1) infinite; }
+.bp-lite .bp-live-dot,
+.bp-lite .bp-live-ping { animation-iteration-count: 2; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
   .animate-spin,
   .animate-bounce,
   .animate-ping,
-  .animate-shimmer {
+  .animate-shimmer,
+  .bp-live-dot,
+  .bp-live-ping {
     animation: none !important;
   }
   /* Abrir/fechar de janelas (tailwindcss-animate): sem deslizar, só aparece. */

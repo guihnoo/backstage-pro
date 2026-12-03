@@ -1151,7 +1151,7 @@ export default function CalendarPage() {
               if (!weekContainsToday || todayActive.length === 0) return null;
               return (
                 <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border bp-today-surface">
-                  <div className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ background: config.primaryHex }} />
+                  <div className="w-2 h-2 rounded-full bp-live-dot flex-shrink-0" style={{ background: config.primaryHex }} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold bp-text-primary">
                       Hoje — {todayActive.length} show{todayActive.length > 1 ? 's' : ''}

@@ -120,11 +120,16 @@ function LifecycleBar({ event, hasWork, onStep }) {
               data-testid={`ciclo-${step.key}`}
               className="flex flex-col items-center gap-0.5 flex-shrink-0 min-w-[44px] min-h-[44px] justify-center rounded-lg active:scale-95 transition-transform"
             >
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${step.key === nextKey ? 'animate-pulse' : ''}`}
+              {/* Ciclo: a bolinha feita "estala"; a próxima dá um cutucão ao abrir (sem loop) — motion 03/12/2026. */}
+              <motion.div
+                key={step.done ? 'feito' : 'aberto'}
+                initial={step.done ? { scale: 0.6 } : step.key === nextKey ? { scale: 1 } : false}
+                animate={step.done ? { scale: [0.6, 1.15, 1] } : step.key === nextKey ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+                transition={{ duration: 0.45, delay: step.key === nextKey ? 0.5 : 0, ease: 'easeOut' }}
+                className="w-6 h-6 rounded-full flex items-center justify-center border-2 transition-colors"
                 style={{
                   backgroundColor: step.done ? step.color : 'transparent',
-                  borderColor: step.done ? step.color : '#555555',
+                  borderColor: step.done ? step.color : step.key === nextKey ? '#ffd400' : '#555555',
                 }}
               >
                 {step.done && (
@@ -132,16 +137,21 @@ function LifecycleBar({ event, hasWork, onStep }) {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 )}
-              </div>
+              </motion.div>
               <span className={`text-[10px] font-medium leading-none ${step.done ? 'text-[#e0e0e0]' : step.key === nextKey ? 'text-[#ffd400]' : 'text-[#888888]'}`}>
                 {step.label}
               </span>
             </button>
             {i < steps.length - 1 && (
-              <div
-                className="flex-1 h-0.5 mb-4 transition-colors"
-                style={{ backgroundColor: steps[i + 1].done ? step.color : '#333333' }}
-              />
+              <div className="flex-1 h-0.5 mb-4 bg-[#333333] overflow-hidden">
+                <motion.div
+                  className="h-full w-full origin-left"
+                  style={{ backgroundColor: step.color }}
+                  initial={false}
+                  animate={{ scaleX: steps[i + 1].done ? 1 : 0 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                />
+              </div>
             )}
           </span>
         ))}
@@ -1286,19 +1296,28 @@ export default function EventDetailModal({
             <TabsList className="w-full bg-transparent h-10 p-0 gap-1.5">
               <TabsTrigger
                 value="resumo"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'resumo'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Resumo
               </TabsTrigger>
               <TabsTrigger
                 value="trabalho"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'trabalho'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Horas{eventWork.length > 0 ? ` (${eventWork.length})` : ''}
               </TabsTrigger>
               <TabsTrigger
                 value="fiscal"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'fiscal'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Dinheiro{(event.nfe_arquivo_url || event.nfe_numero) ? ' ●' : ''}
               </TabsTrigger>

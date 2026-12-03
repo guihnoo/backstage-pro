@@ -71,7 +71,7 @@ export default function CalendarTodayStrip({
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
                 style={{ background: `${primaryHex}33`, color: primaryHex, border: `1px solid ${primaryHex}55` }}
               >
-                <Radio className="w-3 h-3 animate-pulse" />
+                <Radio className="w-3 h-3 bp-live-dot" />
                 TURNO AO VIVO
               </span>
             )}
