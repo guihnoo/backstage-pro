@@ -166,7 +166,8 @@ export default function ProfileSimple() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [pendingOffline, setPendingOffline] = useState(0);
+  // null = ainda conferindo; o botão Sair só libera depois da conferência (não perder alteração offline).
+  const [pendingOffline, setPendingOffline] = useState(null);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -311,6 +312,7 @@ export default function ProfileSimple() {
   useEffect(() => {
     if (!showLogoutConfirm) return undefined;
     let alive = true;
+    setPendingOffline(null);
     pendingOfflineChanges(user?.id).then((n) => { if (alive) setPendingOffline(n); });
     return () => { alive = false; };
   }, [showLogoutConfirm, user?.id]);
@@ -318,6 +320,7 @@ export default function ProfileSimple() {
   // Sair funciona mesmo sem internet (antes travava se o servidor não respondesse).
   // Ao sair, apaga deste aparelho os dados guardados para uso offline (celular compartilhado).
   const handleLogout = async () => {
+    if (pendingOffline === null) return;
     const userId = user?.id;
     try {
       await signOut();
@@ -833,8 +836,13 @@ export default function ProfileSimple() {
                 <button type="button" onClick={() => setShowLogoutConfirm(false)} className="flex-1 h-11 rounded-full border border-[#444444] text-white text-sm font-extrabold">
                   Cancelar
                 </button>
-                <button type="button" onClick={handleLogout} className="flex-1 h-11 rounded-full bg-[#ff2e88] text-[#0a0a0a] text-sm font-extrabold">
-                  {pendingOffline > 0 ? 'Sair mesmo assim' : 'Sair'}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={pendingOffline === null}
+                  className="flex-1 h-11 rounded-full bg-[#ff2e88] text-[#0a0a0a] text-sm font-extrabold disabled:opacity-60"
+                >
+                  {pendingOffline === null ? 'Conferindo…' : pendingOffline > 0 ? 'Sair mesmo assim' : 'Sair'}
                 </button>
               </div>
             </div>
