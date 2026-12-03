@@ -41,7 +41,10 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.hostname.endsWith('supabase.co'),
+            // Login e links temporários de arquivo nunca vão para o cache (segurança, 01/12/2026).
+            urlPattern: ({ url }) => url.hostname.endsWith('supabase.co')
+              && !url.pathname.startsWith('/auth/')
+              && !url.pathname.startsWith('/storage/v1/object/sign/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'supabase-api',

@@ -42,42 +42,55 @@ export function formatBRL(value: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
 
-export async function signState(userId: string, secret: string) {
-  const nonce = crypto.randomUUID();
-  const payload = `${userId}:${nonce}`;
+// "state" do login com Google (segurança, 02/12/2026).
+// Antes a assinatura usava só os 32 primeiros caracteres do segredo — numa chave JWT antiga
+// isso é o cabeçalho "eyJhbGciOi...", igual em todo projeto Supabase, e o state não vencia.
+// Agora: chave inteira (GOOGLE_STATE_SECRET, ou a service role), validade de 15 min e
+// comparação em tempo constante. Formato: <userId>:<nonce>:<emitidoEmMs>:<assinatura>.
+const STATE_TTL_MS = 15 * 60 * 1000;
+
+async function hmacB64(secret: string, payload: string): Promise<string> {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(secret.slice(0, 32).padEnd(32, '0')),
+    encoder.encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
+    ['sign'],
   );
-  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
-  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig)))
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(`bp-google-state:${payload}`));
+  return btoa(String.fromCharCode(...new Uint8Array(sig)))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  return `${payload}:${sigB64}`;
 }
 
-export async function verifyState(state: string, secret: string): Promise<string | null> {
+function sameText(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function signState(userId: string, secret: string, now = Date.now()) {
+  if (!secret || secret.length < 32) throw new Error('Segredo do state do Google ausente ou curto');
+  const payload = `${userId}:${crypto.randomUUID()}:${now}`;
+  return `${payload}:${await hmacB64(secret, payload)}`;
+}
+
+export async function verifyState(state: string, secret: string, now = Date.now()): Promise<string | null> {
+  if (!state || !secret || secret.length < 32) return null;
   const parts = state.split(':');
-  if (parts.length < 3) return null;
-  const sigB64 = parts.pop()!;
-  const userId = parts[0];
-  const payload = parts.join(':');
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret.slice(0, 32).padEnd(32, '0')),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(payload));
-  const expected = btoa(String.fromCharCode(...new Uint8Array(sig)))
-    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  if (sigB64 !== expected) return null;
-  return userId;
+  if (parts.length !== 4) return null;
+  const [userId, nonce, issuedRaw, sigB64] = parts;
+  const issued = Number(issuedRaw);
+  if (!/^[0-9a-f-]{36}$/i.test(userId) || !nonce || !Number.isFinite(issued)) return null;
+  if (now - issued > STATE_TTL_MS || issued - now > 60_000) return null;
+  const expected = await hmacB64(secret, `${userId}:${nonce}:${issuedRaw}`);
+  return sameText(sigB64, expected) ? userId : null;
+}
+
+/** Segredo do state: GOOGLE_STATE_SECRET se existir; senão a service role inteira. */
+export function googleStateSecret() {
+  return getEnv('GOOGLE_STATE_SECRET') || getEnv('SUPABASE_SERVICE_ROLE_KEY');
 }
 
 export function eventToGooglePayload(event: Record<string, unknown>, clientName: string | null, includeFinancial: boolean) {
