@@ -7,6 +7,7 @@ Leia **antes de qualquer tarefa**:
 3. `docs/IDEIAS_PENDENTES.md` — ideias do usuário ainda não implementadas
 4. `docs/AGENT_LOG.md` — histórico cronológico (somente **append** ao final)
 5. `AGENTS.md` — arquivos LOCKED e convenções
+6. `docs/conselho/MANUAL_DO_APP.md` — manual mestre do app (o que cada coisa faz e por quê) e `.claude/CONSELHO.md` (conselheiros)
 
 ## Obrigatório ao final de cada sessão
 
