@@ -5,7 +5,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 //
 // Para cada linha com link público de recibo, NF-e, foto de trabalho ou print de feedback:
 //   1) baixa do "backstage";  2) envia para o "privado" no MESMO caminho;
-//   3) troca o link na linha pelo endereço "authenticated";  4) só então apaga o antigo.
+//   3) NF-e: troca o link nos fechamentos ainda válidos por link assinado que vence junto;
+//   4) troca o link na linha pelo endereço "authenticated";  5) só então apaga o antigo.
 // Se qualquer passo falha, a linha fica como estava (o link antigo continua abrindo).
 //
 // Corpo: { dry_run?: boolean (padrão true), limit?: number (padrão 50, máx. 200) }
@@ -47,6 +48,29 @@ function legacyPath(url: string, base: string): string | null {
   }
 }
 
+// Links de fechamento já enviados guardam o link público da NF-e no snapshot. Antes de apagar o
+// arquivo antigo, troca esse link por um link assinado do "privado" que vence junto com o link
+// de fechamento (revisão Codex no PR #34). Links vencidos ou revogados não abrem mais: ficam como estão.
+// deno-lint-ignore no-explicit-any
+async function refreshClosingSnapshots(svc: any, oldUrl: string, path: string) {
+  const { data: shares, error } = await svc
+    .from('closing_shares')
+    .select('id, snapshot, expires_at')
+    .eq('snapshot->nfe->>fileUrl', oldUrl)
+    .is('revoked_at', null)
+    .gt('expires_at', new Date().toISOString());
+  if (error) throw error;
+  for (const share of shares ?? []) {
+    const secs = Math.max(60, Math.ceil((new Date(share.expires_at).getTime() - Date.now()) / 1000) + 3600);
+    const { data: signed, error: signErr } = await svc.storage.from(TO).createSignedUrl(path, secs);
+    if (signErr || !signed?.signedUrl) throw signErr ?? new Error('link assinado vazio');
+    const snapshot = { ...share.snapshot, nfe: { ...(share.snapshot?.nfe ?? {}), fileUrl: signed.signedUrl } };
+    const { error: updErr } = await svc.from('closing_shares').update({ snapshot }).eq('id', share.id);
+    if (updErr) throw updErr;
+  }
+  return (shares ?? []).length;
+}
+
 function privateUrl(base: string, path: string) {
   return `${base.replace(/\/+$/, '')}/storage/v1/object/authenticated/${TO}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
@@ -68,7 +92,7 @@ Deno.serve(async (req) => {
   const limit = Math.min(Math.max(Number(body?.limit) || 50, 1), 200);
 
   const svc = createClient(base, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
-  const report: Record<string, { pendentes: number; movidos: number; falhas: number }> = {};
+  const report: Record<string, { pendentes: number; movidos: number; falhas: number; links_fechamento?: number }> = {};
   let budget = limit;
 
   for (const { table, column, folder } of TARGETS) {
@@ -95,6 +119,10 @@ Deno.serve(async (req) => {
           contentType: blob.type || undefined, upsert: true,
         });
         if (upErr) throw upErr;
+        if (folder === 'nfe') {
+          // Antes de trocar a linha: se falhar, nada muda e o link de fechamento continua abrindo.
+          r.links_fechamento = (r.links_fechamento ?? 0) + await refreshClosingSnapshots(svc, oldUrl, path);
+        }
         const newUrl = privateUrl(base, path);
         const { error: updErr } = await svc.from(table).update({ [column]: newUrl }).eq('id', row.id).eq(column, oldUrl);
         if (updErr) throw updErr;
