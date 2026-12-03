@@ -3380,3 +3380,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
 - **Correção**: `reloadForChunkError` em `src/lib/chunkReload.js` (1 recarga a cada 30 s), usada no `ErrorBoundary` e em todos os `lazy` (Home, Agenda, Clientes, Despesas, Dinheiro, Metas, Mapa, Notificações). Teste novo em `chunkReload.test.js`.
 - **Build**: unit 550 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-12-03 — Segurança (revisões), visual + motion, 2º estudo do conselho (Claude Code)
+- **Pedido**: "mais animação, motions, interatividade… começar pela segurança e dar continuidade em tudo… conselho estudar o app e ser especialista master" (01:01).
+- **Segurança**: #33 `c9d8f84` (Sair só libera depois de conferir a fila offline); #34 `migrar-arquivos-privados` atualiza snapshots de fechamento válidos antes de apagar a NF-e pública. Threads do Codex respondidas e resolvidas. Publicação ainda aguarda OK.
+- **Visual/motion**: branch `feat/visual-base-motion`, PR #35 — `motionTokens.js`, `ModoPalcoActions`, `FeedbackLayer`, `EmptyState`, `SwipeRow`, `PipelineFinanceiro`, `ui/tabs.jsx`, `EventDetailModal` (abas, ciclo, gaveta), `AllAccessCalendar`, `appToast` (`quiet`), `PaymentConfirmModal`, `liteMotion` (`bp-lite`), barras em scale.
+- **Conselho**: 5 especialistas estudaram a `main`; capítulo 50 no PR #32; versão completa no Projeto `claude/manual-mestre-estudo-2-2026-12-03.md`.
+- **Build**: lint ok, unit 560 ok, build ok, e2e (Chrome) 20/20. **Deploy**: não.
