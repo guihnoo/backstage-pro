@@ -11,10 +11,10 @@ function ProgressBar({ value, max, color }) {
   return (
     <div className="h-2.5 rounded-full bg-[#2a2a2a] overflow-hidden">
       <motion.div
-        className="h-full rounded-full"
+        className="h-full w-full rounded-full origin-left"
         style={{ background: color }}
-        initial={{ width: 0 }}
-        animate={{ width: `${pct}%` }}
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: pct / 100 }}
         transition={{ duration: 0.8, ease: 'easeOut' }}
       />
     </div>

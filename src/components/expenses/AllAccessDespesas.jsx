@@ -253,10 +253,10 @@ export default function AllAccessDespesas({
               className="flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0"
             >
               <motion.span
-                className="block w-full rounded-t-md"
-                initial={{ height: 0 }}
-                animate={{ height: `${isVisible ? Math.max(b.total > 0 ? 6 : 2, (b.total / barMax) * 100) : 30}%` }}
-                transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                className="block w-full flex-1 rounded-t-md origin-bottom"
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: (isVisible ? Math.max(b.total > 0 ? 6 : 2, (b.total / barMax) * 100) : 30) / 100 }}
+                transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 style={{ background: b.current ? '#ff2e88' : b.total > 0 ? '#3a3a3a' : '#262626' }}
               />
               <span className={`font-tag text-[10px] capitalize ${b.current ? 'text-[#ff2e88] font-bold' : 'text-[#888888]'}`}>{b.label}</span>

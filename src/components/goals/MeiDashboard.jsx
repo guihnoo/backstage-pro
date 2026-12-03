@@ -203,10 +203,10 @@ export default function MeiDashboard({ annualRevenue = 0, loading = false, dasTy
         {/* Progress bar */}
         <div className="mt-4 h-2 rounded-full bg-[#1f1f1f] overflow-hidden">
           <motion.div
-            className="h-full rounded-full"
+            className="h-full w-full rounded-full origin-left"
             style={{ background: `linear-gradient(90deg, ${threshold.color}cc, ${threshold.color})` }}
-            initial={{ width: 0 }}
-            animate={{ width: `${pct}%` }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: Math.min(pct, 100) / 100 }}
             transition={{ duration: 1, ease: 'easeOut' }}
           />
         </div>

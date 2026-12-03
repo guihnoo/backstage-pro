@@ -148,7 +148,7 @@ export default function Pendencias() {
         <div className="mt-3" data-testid="pendencias-progresso">
           <div className="flex justify-between text-[12px] text-[#a8a8a8]"><span>{inicio - pend.total} de {inicio} resolvidos</span></div>
           <div className="h-2 rounded-full bg-[#222] overflow-hidden mt-1">
-            <motion.div className="h-full bg-[#ffd400] rounded-full" initial={false} animate={{ width: `${((inicio - pend.total) / inicio) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+            <motion.div className="h-full w-full bg-[#ffd400] rounded-full origin-left" initial={false} animate={{ scaleX: (inicio - pend.total) / inicio }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
         </div>
       )}

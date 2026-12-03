@@ -210,9 +210,9 @@ function BadgeCard({ icon: Icon, title, description, unlocked, progress, onClick
           </div>
           <div className="h-1.5 rounded-full bg-[#0a0a0a] overflow-hidden">
             <motion.div
-              className="h-full rounded-full bg-[#ffd400]"
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
+              className="h-full w-full rounded-full bg-[#ffd400] origin-left"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: Math.min(pct, 100) / 100 }}
               transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
             />
           </div>
@@ -546,10 +546,10 @@ export default function Goals() {
             <>
               <div className="bg-[#0a0a0a]/15 rounded-full h-2.5 overflow-hidden mt-3">
                 <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(levelProgress, 100)}%` }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(levelProgress, 100) / 100 }}
                   transition={{ duration: 1, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-[#0a0a0a]"
+                  className="h-full w-full rounded-full bg-[#0a0a0a] origin-left"
                 />
               </div>
               <p className="font-tag text-[10px] font-bold mt-1.5">PRÓXIMO: {levelInfo.nextTitle?.toUpperCase()}</p>
@@ -1045,10 +1045,10 @@ export default function Goals() {
                           className="flex-1 h-full flex items-end min-w-0"
                         >
                           <motion.span
-                            className="block w-full rounded-t-md"
-                            initial={{ height: 0 }}
-                            animate={{ height: `${isVisible ? Math.max(m.revenue > 0 ? 3 : 1.5, (m.revenue / last12Max) * 100) : 30}%` }}
-                            transition={{ duration: 0.6, delay: i * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                            className="block w-full h-full rounded-t-md origin-bottom"
+                            initial={{ scaleY: 0 }}
+                            animate={{ scaleY: (isVisible ? Math.max(m.revenue > 0 ? 3 : 1.5, (m.revenue / last12Max) * 100) : 30) / 100 }}
+                            transition={{ duration: 0.6, delay: Math.min(i, 6) * 0.03, ease: [0.16, 1, 0.3, 1] }}
                             style={{
                               background: m.isCurrent ? '#ffd400' : m.hit ? '#ffd400cc' : m.revenue > 0 ? '#4a4a4a' : '#262626',
                               outline: mesFocoKey === m.monthStr ? '2px solid #fff' : 'none',

@@ -118,7 +118,7 @@ export default function AReceber({ rows, totalReceivable, isLoading, onOpenEvent
             key={row.clientId}
             initial={{ opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: idx * 0.05 }}
+            transition={{ delay: Math.min(idx, 6) * 0.05 }}
             className="rounded-2xl bg-[#161616] border border-[#222222] overflow-hidden transition-colors"
           >
             <div className="flex items-center gap-3 p-3.5">
