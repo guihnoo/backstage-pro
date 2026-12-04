@@ -28,21 +28,36 @@ export function useClientPaidNotices() {
   useEffect(() => {
     if (!user?.id || !supabase) return undefined;
     let alive = true;
-    setLoading(true);
-    supabase
-      .from('closing_shares')
-      .select('event_id, client_notice_at')
-      .eq('user_id', user.id)
-      .not('client_notice_at', 'is', null)
-      .order('client_notice_at', { ascending: false })
-      .limit(200)
-      .then(({ data, error }) => {
-        if (!alive) return;
-        // Sem internet ou erro: só não mostra o aviso (nada quebra).
-        if (!error) setNotices(noticesByEvent(data));
-        setLoading(false);
-      }, () => alive && setLoading(false));
-    return () => { alive = false; };
+    const load = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      setLoading(true);
+      supabase
+        .from('closing_shares')
+        .select('event_id, client_notice_at')
+        .eq('user_id', user.id)
+        .not('client_notice_at', 'is', null)
+        .order('client_notice_at', { ascending: false })
+        .limit(200)
+        .then(({ data, error }) => {
+          if (!alive) return;
+          // Sem internet ou erro: só não mostra o aviso (nada quebra).
+          if (!error) setNotices(noticesByEvent(data));
+          setLoading(false);
+        }, () => alive && setLoading(false));
+    };
+    load();
+    // O cliente pode avisar com a tela aberta: confere de novo ao voltar para o app, ao
+    // reconectar e a cada 2 min com a tela visível (revisão Codex, PR #36).
+    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', load);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 120_000);
+    return () => {
+      alive = false;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', load);
+      clearInterval(timer);
+    };
   }, [user?.id]);
 
   return { notices, loading };
