@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import AnimatedStatValue from '@/components/home/AnimatedStatValue';
 
 // Visual "All Access": quanto sobrou no bolso no mês + recebido / a receber / despesas.
-function Tile({ label, value, color = '#ffffff', onClick }) {
+function Tile({ label, value, color = '#ffffff', onClick, note }) {
   return (
     <button
       type="button"
@@ -15,11 +15,12 @@ function Tile({ label, value, color = '#ffffff', onClick }) {
     >
       <p className="font-tag text-[10px] font-bold tracking-[0.08em] text-[#a8a8a8]">{label}</p>
       <p className="font-poster text-[19px] leading-tight truncate" style={{ color }}>{value}</p>
+      {note ? <p className="font-tag text-[9.5px] leading-tight text-[#a8a8a8] mt-0.5 truncate">{note}</p> : null}
     </button>
   );
 }
 
-export default function PipelineFinanceiro({ stats, despesasMes = 0, isLoading, primaryHex = '#ffd400', accentHex = '#ff2e88' }) {
+export default function PipelineFinanceiro({ stats, despesasMes = 0, reembolsoPendente = 0, isLoading, primaryHex = '#ffd400', accentHex = '#ff2e88' }) {
   const { formatCurrency } = useFinancialVisibility();
   const pago = stats?.faturamento_pago ?? 0;
   const aReceber = stats?.a_receber ?? 0;
@@ -73,8 +74,16 @@ export default function PipelineFinanceiro({ stats, despesasMes = 0, isLoading, 
       </button>
       <div className="grid grid-cols-3 gap-2">
         <Tile label="RECEBIDO" value={<AnimatedStatValue value={pago} format={formatCurrency} />} onClick={() => hardNavigate('/reports')} />
-        <Tile label="A RECEBER" value={<AnimatedStatValue value={aReceber} format={formatCurrency} />} color={accentHex} onClick={() => hardNavigate('/reports?aba=receber')} />
-        <Tile label="DESPESAS" value={<AnimatedStatValue value={despesasMes} format={formatCurrency} />} onClick={() => hardNavigate('/expenses')} />
+        {/* Conselho 03/12: reembolso de despesa que o cliente deve aparece junto do "A receber",
+            separado do cachê (não é ganho, é dinheiro seu voltando). */}
+        <Tile
+          label="A RECEBER"
+          value={<AnimatedStatValue value={aReceber} format={formatCurrency} />}
+          color={accentHex}
+          note={reembolsoPendente > 0 ? `+ ${formatCurrency(reembolsoPendente)} reembolso` : null}
+          onClick={() => hardNavigate(reembolsoPendente > 0 && aReceber <= 0 ? '/expenses?filtro=a_reembolsar' : '/reports?aba=receber')}
+        />
+        <Tile label="DESPESAS" value={<AnimatedStatValue value={despesasMes} format={formatCurrency} />} note="do seu bolso" onClick={() => hardNavigate('/expenses')} />
       </div>
     </div>
   );
