@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import CredentialSection from '@/components/events/CredentialSection';
 import PaymentConfirmModal from '@/components/reports/PaymentConfirmModal';
 import { getEventCacheAmount, calculateEventReceivableAmount, isEstimatedWork, isCancelledEvent, isDoneEvent } from '@/lib/eventFinance';
 import { buildEventClosing } from '@/lib/eventClosing';
@@ -1275,6 +1276,9 @@ export default function EventDetailModal({
 
             {/* ── RESUMO ── */}
             <TabsContent value="resumo" className="mt-0 pt-4 space-y-4 pb-6 data-[state=inactive]:hidden">
+
+              {/* Credencial do evento (conselho 30/11): foto guardada no trabalho, abre sem internet. */}
+              <CredentialSection event={event} updateEvent={updateEvent} />
 
               {crmCard}
 
