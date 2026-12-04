@@ -164,6 +164,9 @@
 | 123 | **Relatório só de horas** (sem valores) para o cliente | 2026-11-07 | ✅ Pronto na branch (não publicado) |
 | 124 | Avisos de pagamento pendente a partir de 10 dias após o fim | 2026-11-07 | ✅ Regra no ar desde 30/10; conserto dos "avisos desligados sozinhos" na branch |
 | 125 | Calendário: registrar horas no dia tocado e salvar | 2026-11-07 | ✅ Corrigido na branch (não publicado) |
+| 126 | **Credencial do evento V2 de verdade**: foto guardada no trabalho (câmera ou galeria), passe no Início, tela "Mostrar na portaria" offline | 2026-11-30 | ⏳ Plano na ata `docs/conselho/2026-11-30-reuniao-01.md` (Fase 3) — aguarda decisões do Guih |
+| 127 | **Visual All Access em todo o app + mais motion** (tokens `aa-*`, PassCard, vocabulário de motion) | 2026-11-30 | ⏳ Plano na ata (Fases 1 e 4) |
+| 128 | **Mapa "Minha estrada"** (manter e melhorar: ano, cachê por cidade, km da base) | 2026-11-30 | ⏳ Plano na ata (Fase 5) |
 | — | Pagamento parcial | 2026-11-07 | ❌ Guih: pagamento é sempre único — não sugerir |
 | 114 | Equipe: convidar colegas para o mesmo show | 2026-10-22 | ❌ Guih decidiu que o app **não** terá isso (22/10) — não sugerir de novo |
 
