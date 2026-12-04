@@ -15,6 +15,11 @@ function detectLite() {
 
 export const LITE_MOTION = detectLite();
 
+// Classe no <html> para o CSS também saber (pontos "ao vivo" param depois de 2 pulsos).
+if (LITE_MOTION && typeof document !== 'undefined') {
+  try { document.documentElement.classList.add('bp-lite'); } catch { /* sem DOM */ }
+}
+
 /** Use no lugar de `repeat: Infinity` em animações só decorativas. */
 export const LOOP = LITE_MOTION ? 0 : Infinity;
 

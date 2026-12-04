@@ -3380,3 +3380,28 @@ Registro cronológico de tarefas executadas por agentes.
 - **Reprodução**: Home renderizada em teste com os dados reais dele às 17:19 de 30/11 → sem erro (dados ok). Causa provável: arquivo de versão antiga. 21 `lazy(() => import(...))` dentro das telas (ex.: detalhe do trabalho no Início) sem `withChunkReload`, e o `ErrorBoundary` usava marca `bp_chunk_reload` válida pela sessão toda — depois do 1º deploy com o app aberto, os seguintes mostravam a tela de erro em vez de recarregar.
 - **Correção**: `reloadForChunkError` em `src/lib/chunkReload.js` (1 recarga a cada 30 s), usada no `ErrorBoundary` e em todos os `lazy` (Home, Agenda, Clientes, Despesas, Dinheiro, Metas, Mapa, Notificações). Teste novo em `chunkReload.test.js`.
 - **Build**: unit 550 ok (offlineDb conhecido), lint ok, build ok.
+### 2026-11-30 — Conselho open source + reunião 1 (Claude Code — branch `chore/conselho-opensource`)
+- **Pedido**: "SIM PODEMOS . SEM GERAR CUSTOS. PODE PROSSEGUIR" (23:28) — instalar conselheiros open source e fazer a 1ª reunião.
+- **Arquivos**: `.claude/skills/*` (16 skills), `.claude/agents/*` (8 subagentes, só leitura, `model: inherit`), `.claude/CONSELHO.md`, `AGENTS.md`, `docs/conselho/2026-11-30-reuniao-01.md`, docs.
+- **Cuidados**: cada repo clonado à parte e lido antes; scripts que instalam pacotes removidos (motion); testes da UI UX Pro Max removidos; licença CC-BY-SA (Trail of Bits) creditada.
+- **Medições da reunião**: "/" com 356 KB gz de JS, LCP 4,0 s em 4G ruim; 3.583 hex soltos; bucket `backstage` público confirmado.
+- **Build**: lint ok; build ok (app sem mudança). **Deploy**: não.
+### 2026-12-02 — Segurança 1 e 2 + manual do conselho (Claude Code)
+- **Pedido**: "pode começar pela segurança e dar continuidade em tudo" + conselho estudar o app a fundo + mais animação (03:54).
+- **PR #33** `fix/seguranca-arquivos-ia`: `_shared/safeIo.ts`, 4 funções de IA, `google-calendar(-callback)`, `search-company`, `delete-account`, `clearDeviceData.js`, `ProfileSimple.jsx`, `vite.config.js`, migração 054 (aplicada 01/12), testes `edgeSafeIo`, `clearDeviceData`, `googleState`.
+- **PR #34** `fix/arquivos-privados`: `storageFiles.js`, `PrivateImage.jsx`, `uploadFile.js`, `nfeFileSafety.js`, `closingShareLink.js`, telas de recibo/foto/NF-e/feedback, `delete-account`, função `migrar-arquivos-privados`, migração 055 (não aplicada; teste no banco sem resposta à confirmação).
+- **PR #32**: `docs/conselho/conhecimento/*` (5 agentes), skill `backstage-pro-especialista`, subagentes apontam para ela.
+- **Build**: unit 580 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (aguarda OK).
+### 2026-12-03 — Segurança (revisões), visual + motion, 2º estudo do conselho (Claude Code)
+- **Pedido**: "mais animação, motions, interatividade… começar pela segurança e dar continuidade em tudo… conselho estudar o app e ser especialista master" (01:01).
+- **Segurança**: #33 `c9d8f84` (Sair só libera depois de conferir a fila offline); #34 `migrar-arquivos-privados` atualiza snapshots de fechamento válidos antes de apagar a NF-e pública. Threads do Codex respondidas e resolvidas. Publicação ainda aguarda OK.
+- **Visual/motion**: branch `feat/visual-base-motion`, PR #35 — `motionTokens.js`, `ModoPalcoActions`, `FeedbackLayer`, `EmptyState`, `SwipeRow`, `PipelineFinanceiro`, `ui/tabs.jsx`, `EventDetailModal` (abas, ciclo, gaveta), `AllAccessCalendar`, `appToast` (`quiet`), `PaymentConfirmModal`, `liteMotion` (`bp-lite`), barras em scale.
+- **Conselho**: 5 especialistas estudaram a `main`; capítulo 50 no PR #32; versão completa no Projeto `claude/manual-mestre-estudo-2-2026-12-03.md`.
+- **Build**: lint ok, unit 560 ok, build ok, e2e (Chrome) 20/20. **Deploy**: não.
+### 2026-12-04 — Publicar + seguir o plano com decisões do conselho (Claude Code)
+- **Pedido**: "CONTINUE DA MELHOR FORMA POSSIVEL. AUTORIZO PUBLICAR. AS DECISÕES FICAM POR PARTE DO CONSELHO… PODE SEGUIR" (03:37).
+- **Publicado**: merge #32 (`332bc5b`), #35 (`c36b604`), #36 (`7a42319`); Vercel produção ok. #33 já estava publicado (funções do servidor de 03/12).
+- **Bloqueado**: teste da 055 pediu confirmação no Supabase e não foi respondido → #34 e #37 aguardam (não mesclar o #34 antes da 055: o envio de recibos quebraria).
+- **Novos PRs**: #36 (revisões Codex corrigidas: reembolsos de todos os meses; avisos atualizam), #37 credencial do evento (migração 056 não aplicada), #38 Minha estrada + Agenda.
+- **Build**: lint ok, unit 580 ok (offlineDb conhecido), build ok, e2e Chrome (mapa 4/4, Agenda/rotas 10/10, credencial/forms 5/5, navegação/despesas/Dinheiro 16/16).
+- **04/12 (cont.)**: #38 publicado (`2c92087`, Vercel ok). PR #39 CI (GitHub Actions) verde na 1ª rodada. Revisões Codex corrigidas no #37 (seção atualiza na hora; tela cheia como diálogo Radix) e no #38 (totais com shows sem cidade; cidade por estado). #34/#37 seguem esperando 055/056.

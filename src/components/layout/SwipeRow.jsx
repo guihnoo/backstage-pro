@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { haptics } from '@/lib/haptics';
 import { motion, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
 
 const LIMIAR = 90;
@@ -23,6 +24,9 @@ export default function SwipeRow({
   const x = useMotionValue(0);
   const reduce = useReducedMotion();
   const [lado, setLado] = useState(null);
+  // Passou do limiar durante o arraste: vibra uma vez e o rótulo "estala" (motion, 03/12/2026).
+  const [armado, setArmado] = useState(false);
+  const armadoRef = useRef(false);
   const leftOpacity = useTransform(x, [-LIMIAR, -20, 0], [1, 0.4, 0]);
   const rightOpacity = useTransform(x, [0, 20, LIMIAR], [0, 0.4, 1]);
   const pode = Boolean(onSwipeLeft || onSwipeRight);
@@ -34,13 +38,13 @@ export default function SwipeRow({
       {onSwipeLeft && (
         <motion.div aria-hidden="true" style={{ opacity: leftOpacity, background: leftColor }}
           className="absolute inset-0 flex items-center justify-end pr-5 font-extrabold text-[13px] text-white uppercase tracking-wide">
-          {leftLabel}
+          <motion.span animate={{ scale: armado && lado === 'esq' ? 1.15 : 1 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }}>{leftLabel}</motion.span>
         </motion.div>
       )}
       {onSwipeRight && (
         <motion.div aria-hidden="true" style={{ opacity: rightOpacity, background: rightColor }}
           className="absolute inset-0 flex items-center justify-start pl-5 font-extrabold text-[13px] text-[#0a0a0a] uppercase tracking-wide">
-          {rightLabel}
+          <motion.span animate={{ scale: armado && lado === 'dir' ? 1.15 : 1 }} transition={{ type: 'spring', stiffness: 600, damping: 20 }}>{rightLabel}</motion.span>
         </motion.div>
       )}
       <motion.div
@@ -49,21 +53,29 @@ export default function SwipeRow({
         dragDirectionLock
         dragConstraints={{ left: onSwipeLeft ? -160 : 0, right: onSwipeRight ? 160 : 0 }}
         dragElastic={0.15}
-        onDrag={(_, info) => setLado(info.offset.x < 0 ? 'esq' : 'dir')}
+        onDrag={(_, info) => {
+          setLado(info.offset.x < 0 ? 'esq' : 'dir');
+          const passou = (info.offset.x <= -LIMIAR && onSwipeLeft) || (info.offset.x >= LIMIAR && onSwipeRight);
+          if (Boolean(passou) !== armadoRef.current) {
+            armadoRef.current = Boolean(passou);
+            setArmado(Boolean(passou));
+            if (passou) haptics.medium();
+          }
+        }}
         onDragEnd={(_, info) => {
           const dx = info.offset.x;
           if (dx <= -LIMIAR && onSwipeLeft) {
             voltar();
-            if (typeof navigator !== 'undefined') navigator.vibrate?.(15);
-            onSwipeLeft();
+                        onSwipeLeft();
           } else if (dx >= LIMIAR && onSwipeRight) {
             voltar();
-            if (typeof navigator !== 'undefined') navigator.vibrate?.(15);
-            onSwipeRight();
+                        onSwipeRight();
           } else {
             voltar();
           }
           setLado(null);
+          armadoRef.current = false;
+          setArmado(false);
         }}
         data-swiping={lado || undefined}
         className="relative"

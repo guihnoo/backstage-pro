@@ -345,7 +345,7 @@ export default function ProfileSimple() {
   const displayName = profile?.name || user?.email?.split('@')[0] || '';
   const sinceYear = (profile?.created_at || user?.created_at || '').slice(0, 4);
   const place = [form.city, form.state].filter(Boolean).join(', ');
-  const fieldCls = 'w-full h-12 bg-[#0a0a0a] border border-[#333333] rounded-[12px] pl-10 pr-4 text-base font-semibold text-white placeholder:font-normal placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400] transition-colors';
+  const fieldCls = 'w-full h-12 bg-[#0a0a0a] border border-[#333333] rounded-[12px] pl-10 pr-4 text-base font-semibold text-white placeholder:font-normal placeholder:text-[#888888] focus:outline-none focus:border-[#ffd400] transition-colors';
   const labelCls = 'block font-tag text-[10px] tracking-[1px] uppercase text-[#a8a8a8] mb-1.5';
   const rowCls = 'w-full flex items-center justify-between gap-3 h-14 px-4 rounded-[12px] bg-[#0a0a0a] border border-[#222222] transition-colors hover:border-[#444444] min-w-0';
 
@@ -441,7 +441,7 @@ export default function ProfileSimple() {
           <div>
             <label htmlFor="goals-daily_rate" className={labelCls}>Cachê da função principal por diária (R$)</label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
               <input
                 id="goals-daily_rate"
                 type="text"
@@ -463,7 +463,7 @@ export default function ProfileSimple() {
                   <div key={id} className="flex items-center gap-2">
                     <span className="flex-1 min-w-0 truncate text-[13px] font-extrabold text-white">{CATEGORIES[id]?.label || id}</span>
                     <div className="relative w-36 shrink-0">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                       <input
                         type="text"
                         inputMode="decimal"
@@ -559,7 +559,7 @@ export default function ProfileSimple() {
             <div key={key}>
               <label htmlFor={`profile-${key}`} className={labelCls}>{label}</label>
               <div className="relative">
-                <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+                <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                 <input
                   id={`profile-${key}`}
                   type={type}
@@ -574,7 +574,7 @@ export default function ProfileSimple() {
           <div>
             <label htmlFor="profile-email" className={labelCls}>Email (conta)</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#555555]" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
               <input id="profile-email" value={user?.email || ''} disabled className={`${fieldCls} text-[#888888] cursor-not-allowed`} />
             </div>
           </div>
@@ -615,7 +615,7 @@ export default function ProfileSimple() {
           <div>
             <label htmlFor="pix-key" className={labelCls}>Chave PIX</label>
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
               <input
                 id="pix-key"
                 type="text"
@@ -640,7 +640,7 @@ export default function ProfileSimple() {
           <div>
             <label htmlFor="profile-cpf-cnpj" className={labelCls}>CPF ou CNPJ (MEI)</label>
             <div className="relative">
-              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
               <input
                 id="profile-cpf-cnpj"
                 type="text"
@@ -677,7 +677,7 @@ export default function ProfileSimple() {
               <div key={key}>
                 <label htmlFor={`goals-${key}`} className={labelCls}>{label}</label>
                 <div className="relative">
-                  <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666]" />
+                  <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                   <input
                     id={`goals-${key}`}
                     type={key === 'monthly_goal_revenue' ? 'text' : 'number'}
@@ -743,7 +743,7 @@ export default function ProfileSimple() {
               <BookOpen className="w-5 h-5 shrink-0 text-[#ffd400]" />
               <span className="text-sm font-bold text-white">Abrir manual do app</span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
           </Link>
           <button
             type="button"
@@ -757,14 +757,14 @@ export default function ProfileSimple() {
               <Compass className="w-5 h-5 shrink-0 text-[#a8a8a8]" />
               <span className="text-sm font-bold text-white">Rever tour do app</span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
           </button>
           <button type="button" onClick={() => setFeedbackOpen(true)} className={rowCls}>
             <span className="flex items-center gap-3 min-w-0">
               <MessageCircle className="w-5 h-5 shrink-0 text-[#ffd400]" />
               <span className="text-sm font-bold text-white">Enviar feedback</span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
           </button>
           {owner && (
             <Link to="/admin/feedbacks" className={rowCls}>
@@ -778,7 +778,7 @@ export default function ProfileSimple() {
                     {ownerNewFeedbacks} novo{ownerNewFeedbacks !== 1 ? 's' : ''}
                   </span>
                 )}
-                <ChevronRight className="w-4 h-4 text-[#666666]" />
+                <ChevronRight className="w-4 h-4 text-[#888888]" />
               </span>
             </Link>
           )}
@@ -788,7 +788,7 @@ export default function ProfileSimple() {
                 <Building2 className="w-5 h-5 shrink-0 text-[#ffd400]" />
                 <span className="text-sm font-bold text-white">Catálogo de empresas</span>
               </span>
-              <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
             </Link>
           )}
         </section>
@@ -810,14 +810,14 @@ export default function ProfileSimple() {
           </button>
           <Link to="/privacidade" className={rowCls}>
             <span className="text-sm font-bold text-white">Privacidade e termos</span>
-            <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
           </Link>
           <button type="button" onClick={handleExportData} disabled={exporting} aria-label={exporting ? 'Exportando...' : 'Baixar meus dados'} aria-describedby="export-scope" className={`${rowCls} disabled:opacity-50`}>
             <span className="min-w-0 text-left">
               <span className="block text-sm font-bold text-white">{exporting ? 'Exportando...' : 'Baixar meus dados'}</span>
               <span id="export-scope" className="block text-[11px] text-[#888888]">Eventos, diárias, clientes, despesas e configurações. Sem arquivos anexados ou restauração.</span>
             </span>
-            {exporting ? <Loader2 className="w-4 h-4 animate-spin text-[#a8a8a8]" /> : <Download className="w-4 h-4 text-[#666666] shrink-0" />}
+            {exporting ? <Loader2 className="w-4 h-4 animate-spin text-[#a8a8a8]" /> : <Download className="w-4 h-4 text-[#888888] shrink-0" />}
           </button>
           {showLogoutConfirm ? (
             <div className="rounded-[12px] bg-[#0a0a0a] border border-[#ff2e88]/40 p-3 space-y-2.5">
@@ -859,7 +859,7 @@ export default function ProfileSimple() {
               <Trash2 className="w-5 h-5 text-[#ff2e88]" />
               <span className="text-sm font-bold text-[#ff2e88]">Excluir minha conta</span>
             </span>
-            <ChevronRight className="w-4 h-4 text-[#666666] shrink-0" />
+            <ChevronRight className="w-4 h-4 text-[#888888] shrink-0" />
           </button>
         </section>
 
@@ -868,7 +868,7 @@ export default function ProfileSimple() {
         <InstallPwaCard primaryHex="#ffd400" />
 
         <div className="text-center pb-2 space-y-1.5">
-          <p className="text-[#555555] text-xs font-tag">Backstage Pro · versão {runningBuildId()?.slice(0, 8) || 'dev'}</p>
+          <p className="text-[#888888] text-xs font-tag">Backstage Pro · versão {runningBuildId()?.slice(0, 8) || 'dev'}</p>
           <button
             type="button"
             onClick={handleCheckUpdate}

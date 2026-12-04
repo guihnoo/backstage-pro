@@ -1,0 +1,40 @@
+# Testes automáticos de cada PR (conselho 30/11, decisão 6 do Guih em 02/12/2026).
+# Grátis no GitHub. Se quebrar ou o app ficar mais pesado que o orçamento, o PR fica vermelho.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Testes de unidade
+        # offlineDb precisa de navegador de verdade (IndexedDB); roda no e2e.
+        run: npx vitest run --exclude src/lib/offline/offlineDb.test.js
+      - name: Build
+        run: npm run build
+        env:
+          # Build de teste: só precisa ter formato de URL e chave (nada é chamado aqui).
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-build-only
+      - name: Orçamento de peso (abrir o app no celular)
+        run: node scripts/perf-budget.mjs dist

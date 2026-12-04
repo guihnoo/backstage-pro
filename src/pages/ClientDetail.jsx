@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { MEAL_POLICY_LABELS } from '@/lib/mealPolicy';
 import { useLocation } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -340,25 +341,28 @@ export default function ClientDetailPage() {
           <div className="rounded-xl bg-[#161616] border border-[#222222] p-3 sm:p-4">
             <div className="font-tag text-[10px] uppercase tracking-wider text-[#a8a8a8]">CACHÊ COMBINADO</div>
             <div className="font-poster text-[24px] sm:text-[28px] text-white leading-tight mt-0.5">
+              {/* Conselho 03/12: só mostra "por diária" quando é a diária combinada de verdade
+                  (default_daily_cache). Sem ela, é a média por trabalho e o rótulo diz isso. */}
               {isVisible
-                ? client.default_rate
-                  ? formatCurrency(client.default_rate)
+                ? Number(client.default_daily_cache) > 0
+                  ? formatCurrency(Number(client.default_daily_cache))
                   : formatCurrency(stats.avgRevenuePerEvent)
                 : '•••••'}
             </div>
-            <div className="text-[11px] text-[#a8a8a8] mt-0.5">por diária</div>
+            <div className="text-[11px] text-[#a8a8a8] mt-0.5">
+              {Number(client.default_daily_cache) > 0 ? 'por diária' : 'média por trabalho'}
+            </div>
           </div>
 
           <div className="rounded-xl bg-[#161616] border border-[#222222] p-3 sm:p-4">
             <div className="font-tag text-[10px] uppercase tracking-wider text-[#a8a8a8]">ALIMENTAÇÃO</div>
             <div className="font-poster text-[24px] sm:text-[28px] text-white leading-tight mt-0.5">
-              {isVisible
-                ? client.default_meal_allowance
-                  ? formatCurrency(client.default_meal_allowance)
-                  : 'R$ 40'
-                : '•••••'}
+              {/* Antes: "R$ 40" fixo (coluna inexistente). Agora: a regra real de alimentação do cliente. */}
+              {MEAL_POLICY_LABELS[client.meal_policy] || 'Sem regra'}
             </div>
-            <div className="text-[11px] text-[#a8a8a8] mt-0.5">padrão deste cliente</div>
+            <div className="text-[11px] text-[#a8a8a8] mt-0.5">
+              {client.meal_policy ? 'regra deste cliente' : 'defina ao editar o cliente'}
+            </div>
           </div>
         </div>
 

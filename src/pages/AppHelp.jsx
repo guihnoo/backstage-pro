@@ -126,7 +126,7 @@ export default function AppHelp() {
           ))}
         </div>
 
-        <p className="text-center text-xs text-[#666666] pt-2">
+        <p className="text-center text-xs text-[#888888] pt-2">
           Dúvidas ou sugestões?{' '}
           <Link to="/profile" className="underline hover:text-[#a8a8a8]">
             Perfil → Suporte & Feedback

@@ -189,7 +189,7 @@ export default function MessageBubble({ message }) {
             </div>
              {isUser && (
                 <div className="h-8 w-8 rounded-lg bg-[#a8a8a8] flex items-center justify-center flex-shrink-0 mt-0.5 ml-3">
-                    <User className="h-4 w-4 text-[#666666]" />
+                    <User className="h-4 w-4 text-[#888888]" />
                 </div>
             )}
         </div>

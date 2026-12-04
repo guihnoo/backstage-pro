@@ -27,7 +27,7 @@ export default function PendenciasBanner({ events, dailyWork, clients }) {
         className="flex items-center gap-3 rounded-2xl border border-[#ff2e88]/40 bg-[#ff2e88]/10 p-3.5 active:scale-[0.99] transition-transform">
         <span className="relative w-10 h-10 rounded-full bg-[#ff2e88] text-white flex items-center justify-center shrink-0">
           <AlertCircle className="w-5 h-5" />
-          <span className="absolute inset-0 rounded-full bg-[#ff2e88] animate-ping opacity-25" aria-hidden="true" />
+          <span className="absolute inset-0 rounded-full bg-[#ff2e88] bp-live-ping opacity-25" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-tag text-[11px] tracking-[2px] uppercase text-[#ff2e88]">Pendências · {pend.total}</span>

@@ -53,11 +53,14 @@ function burst(canvas) {
 export default function FeedbackLayer() {
   const reduce = useReducedMotion();
   const [check, setCheck] = useState(0);
+  // Luz de palco: dois fachos cruzam a tela uma vez junto com o confete (Recebi, meta, pendências zeradas).
+  const [beam, setBeam] = useState(0);
   const canvasRef = useRef(null);
 
   useEffect(() => {
     let stop = () => {};
     let timer;
+    let beamTimer;
     const onFeedback = (e) => {
       const kind = e.detail?.kind;
       if (kind === 'save') {
@@ -67,25 +70,52 @@ export default function FeedbackLayer() {
       } else if (kind === 'confetti' && !reduce && canvasRef.current) {
         stop();
         stop = burst(canvasRef.current);
+        setBeam(Date.now());
+        clearTimeout(beamTimer);
+        beamTimer = setTimeout(() => setBeam(0), 900);
       }
     };
     window.addEventListener(FEEDBACK_EVENT, onFeedback);
-    return () => { window.removeEventListener(FEEDBACK_EVENT, onFeedback); stop(); clearTimeout(timer); };
+    return () => { window.removeEventListener(FEEDBACK_EVENT, onFeedback); stop(); clearTimeout(timer); clearTimeout(beamTimer); };
   }, [reduce]);
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[210]" aria-hidden="true">
+      <AnimatePresence>
+        {beam ? (
+          <motion.div key={beam} className="absolute inset-0 overflow-hidden" initial={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {[-1, 1].map((side) => (
+              <motion.span
+                key={side}
+                className="absolute top-[-10%] w-[38vw] max-w-[220px] h-[120%]"
+                style={{
+                  [side < 0 ? 'left' : 'right']: '8%',
+                  transformOrigin: '50% 0%',
+                  background: 'linear-gradient(180deg, rgba(255,212,0,0.55) 0%, rgba(255,212,0,0.12) 55%, transparent 100%)',
+                  clipPath: 'polygon(42% 0, 58% 0, 100% 100%, 0 100%)',
+                }}
+                initial={{ opacity: 0, rotate: side * 22 }}
+                animate={{ opacity: [0, 0.85, 0], rotate: side * -14 }}
+                transition={{ duration: 0.75, ease: 'easeInOut' }}
+              />
+            ))}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
       <AnimatePresence>
         {check ? (
           <motion.div
             key={check}
             data-testid="save-check"
-            className="absolute left-1/2 top-[38%] -translate-x-1/2 w-20 h-20 rounded-full bg-[#ffd400] shadow-[0_10px_40px_rgba(255,212,0,0.35)] flex items-center justify-center"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
+            className="absolute left-1/2 top-[38%] w-20 h-20 rounded-full bg-[#ffd400] shadow-[0_10px_40px_rgba(255,212,0,0.35)] flex items-center justify-center"
+            // Centralizar pelo motion (x: -50%): a classe -translate-x-1/2 era apagada pelo transform da animação.
+            style={{ x: '-50%' }}
+            // Carimbo "OK" na credencial: entra grande e torto e assenta (motion, 03/12/2026).
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.35, rotate: -10 }}
+            animate={{ opacity: 1, scale: 1, rotate: reduce ? 0 : -3 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.9 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 18 }}
           >
             <svg viewBox="0 0 48 48" width="44" height="44">
               <motion.path

@@ -78,6 +78,14 @@ button:focus-visible {
 
 @layer base {
   :root {
+    /* Cores All Access — use as classes aa-* do Tailwind ou estas variáveis */
+    --aa-pass: #ffd400;   /* laminado ALL ACCESS (amarelo) */
+    --aa-cue: #ff2e88;    /* atenção / a receber (texto preto em cima) */
+    --aa-stage: #0a0a0a;  /* fundo */
+    --aa-case: #161616;   /* cartão */
+    --aa-line: #2a2a2a;   /* borda */
+    --aa-ink2: #a8a8a8;   /* texto secundário */
+    --aa-ink3: #888888;   /* texto mais apagado permitido */
     --background: 0 0% 100%;
     --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
@@ -113,9 +121,10 @@ button:focus-visible {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
+    /* All Access (conselho, 02/12/2026): os componentes base usam as cores do app. */
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
+    --card: 0 0% 8.6%;
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
@@ -124,14 +133,14 @@ button:focus-visible {
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
+    --muted-foreground: 0 0% 65.9%;
     --accent: 0 0% 14.9%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 0 0% 16.5%;
+    --input: 0 0% 16.5%;
+    --ring: 50 100% 50%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -165,7 +174,7 @@ button:focus-visible {
   body {
     @apply bg-background text-foreground;
     font-family: 'Archivo', system-ui, sans-serif;
-    background-color: #050609;
+    background-color: #0a0a0a;
     overflow: hidden;
   }
 
@@ -174,7 +183,7 @@ button:focus-visible {
   }
 
   .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'Space Mono', ui-monospace, monospace;
   }
 }
 
@@ -227,11 +236,54 @@ body:has([role="alertdialog"][data-state="open"]) [data-app-scroll] {
   touch-action: none;
 }
 
+/* Toque com resposta: botões afundam um pouco ao apertar (usa "scale", que soma com o transform
+   das animações e não estraga botões centralizados com translate). */
+/* :where() = especificidade zero: classes transition-* e active:* do Tailwind continuam valendo. */
+:where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+  transition-property: scale, color, background-color, border-color, opacity;
+  transition-duration: 120ms;
+}
+:where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])):active {
+  scale: 0.97;
+}
+
+/* Foco visível em todo o app (acessibilidade, conselho 02/12/2026): amarelo no escuro, preto no amarelo. */
+:focus-visible {
+  outline: 2px solid #ffd400;
+  outline-offset: 2px;
+}
+[class*="bg-[#ffd400]"]:focus-visible,
+[class*="bg-aa-pass"]:focus-visible {
+  outline-color: #0a0a0a;
+}
+
+/* Pontos "ao vivo" (turno rolando, hoje, pendências): pulsam no computador; no celular
+   (html.bp-lite, ver liteMotion.js) pulsam 2 vezes e param — sem loop gastando bateria. */
+@keyframes bp-pulse { 50% { opacity: .35; } }
+@keyframes bp-ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+.bp-live-dot { animation: bp-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+.bp-live-ping { animation: bp-ping 1.2s cubic-bezier(0, 0, .2, 1) infinite; }
+.bp-lite .bp-live-dot,
+.bp-lite .bp-live-ping { animation-iteration-count: 2; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse,
   .animate-spin,
-  .animate-bounce {
+  .animate-bounce,
+  .animate-ping,
+  .animate-shimmer,
+  .bp-live-dot,
+  .bp-live-ping {
     animation: none !important;
+  }
+  /* Abrir/fechar de janelas (tailwindcss-animate): sem deslizar, só aparece. */
+  .animate-in,
+  .animate-out {
+    animation-duration: 1ms !important;
+  }
+  button:active,
+  [role="button"]:active {
+    scale: none !important;
   }
 
   *,

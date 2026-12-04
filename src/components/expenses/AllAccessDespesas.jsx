@@ -71,7 +71,15 @@ export default function AllAccessDespesas({
     });
   }, [expenses, currentDate]);
 
-  const [filter, setFilter] = useState('todas');
+  // ?filtro=a_reembolsar (vindo do Início) já abre no filtro certo.
+  const [filter, setFilter] = useState(() => {
+    try {
+      const f = new URLSearchParams(window.location.search).get('filtro');
+      return EXPENSE_FILTERS.some((x) => x.id === f) ? f : 'todas';
+    } catch {
+      return 'todas';
+    }
+  });
 
   const totalMonth = useMemo(() => {
     return monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -79,7 +87,15 @@ export default function AllAccessDespesas({
 
   // Controle do mês: o que o cliente deve, o que foi custo seu e o que o cliente pagou na hora.
   const summary = useMemo(() => expenseSummary(monthExpenses), [monthExpenses]);
-  const visibleExpenses = useMemo(() => filterExpenses(monthExpenses, filter), [monthExpenses, filter]);
+  // Vindo do Início ("+ R$ X reembolso"): mostra os reembolsos pendentes de TODOS os meses,
+  // senão o saldo anunciado poderia abrir uma lista vazia (revisão Codex, PR #36).
+  const [allPending, setAllPending] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('filtro') === 'a_reembolsar'; } catch { return false; }
+  });
+  const visibleExpenses = useMemo(
+    () => (allPending && filter === 'a_reembolsar' ? filterExpenses(expenses, 'a_reembolsar') : filterExpenses(monthExpenses, filter)),
+    [allPending, expenses, monthExpenses, filter],
+  );
 
   // Lote 3: barras dos últimos 6 meses (até o mês escolhido); tocar troca o mês.
   const monthBars = useMemo(() => {
@@ -253,13 +269,13 @@ export default function AllAccessDespesas({
               className="flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0"
             >
               <motion.span
-                className="block w-full rounded-t-md"
-                initial={{ height: 0 }}
-                animate={{ height: `${isVisible ? Math.max(b.total > 0 ? 6 : 2, (b.total / barMax) * 100) : 30}%` }}
-                transition={{ duration: 0.5, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                className="block w-full flex-1 rounded-t-md origin-bottom"
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: (isVisible ? Math.max(b.total > 0 ? 6 : 2, (b.total / barMax) * 100) : 30) / 100 }}
+                transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 style={{ background: b.current ? '#ff2e88' : b.total > 0 ? '#3a3a3a' : '#262626' }}
               />
-              <span className={`font-tag text-[10px] capitalize ${b.current ? 'text-[#ff2e88] font-bold' : 'text-[#777]'}`}>{b.label}</span>
+              <span className={`font-tag text-[10px] capitalize ${b.current ? 'text-[#ff2e88] font-bold' : 'text-[#888888]'}`}>{b.label}</span>
             </button>
           ))}
         </div>
@@ -309,6 +325,12 @@ export default function AllAccessDespesas({
         <div className="font-tag text-[11px] tracking-[2px] text-[#a8a8a8] uppercase">
           POR EVENTO
         </div>
+      {allPending && filter === 'a_reembolsar' && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ffd400]/40 bg-[#ffd400]/10 px-3 py-2 mb-2" data-testid="reembolsos-todos-meses">
+          <p className="text-[12px] font-bold text-[#ffd400]">Reembolsos pendentes de todos os meses</p>
+          <button type="button" onClick={() => setAllPending(false)} className="text-[12px] font-extrabold text-white underline">Só este mês</button>
+        </div>
+      )}
         <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-1" role="group" aria-label="Filtrar despesas">
           {EXPENSE_FILTERS.map((f) => (
             <button

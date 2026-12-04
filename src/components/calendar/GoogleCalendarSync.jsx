@@ -21,7 +21,7 @@ import { formatGoogleOAuthError } from '@/lib/googleOAuthErrors';
 import { needsGooglePush } from '@/lib/googleSyncRules';
 
 const labelCls = 'block font-tag text-[10px] tracking-[1px] uppercase text-[#a8a8a8] mb-1.5';
-const fieldCls = 'w-full h-12 bg-[#0a0a0a] border border-[#333333] rounded-[12px] px-4 text-base font-semibold text-white placeholder:font-normal placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400] transition-colors';
+const fieldCls = 'w-full h-12 bg-[#0a0a0a] border border-[#333333] rounded-[12px] px-4 text-base font-semibold text-white placeholder:font-normal placeholder:text-[#888888] focus:outline-none focus:border-[#ffd400] transition-colors';
 
 // O "principal" do Google tem id = e-mail; o app guarda 'primary'
 const calendarValue = (c) => (c.primary ? 'primary' : c.id);
@@ -258,7 +258,7 @@ export default function GoogleCalendarSync() {
               <p className="text-xs text-[#a8a8a8]">
                 Última sincronização: <span className="text-white font-bold">{lastSyncLabel}</span>
               </p>
-              <p className="font-tag text-[10px] tracking-[1px] uppercase text-[#666666]">O app sincroniza sozinho a cada 15 min</p>
+              <p className="font-tag text-[10px] tracking-[1px] uppercase text-[#888888]">O app sincroniza sozinho a cada 15 min</p>
             </div>
 
             <div className="space-y-2">

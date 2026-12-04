@@ -640,14 +640,14 @@ export default function EventForm({
                   <CalendarDays className="w-3.5 h-3.5 shrink-0" />
                   <span><span className="font-semibold text-white">{clientHistory.totalShows}</span> show{clientHistory.totalShows !== 1 ? 's' : ''}</span>
                 </div>
-                <span className="text-[#555555]">·</span>
+                <span className="text-[#888888]">·</span>
                 <div className="flex items-center gap-1 text-[#a8a8a8]">
                   <TrendingUp className="w-3.5 h-3.5 shrink-0 text-[#ffd400]" />
                   <span>Média <span className="font-semibold text-white">{isVisible ? formatCurrency(clientHistory.avgCache) : '•••••'}</span></span>
                 </div>
                 {clientHistory.score !== null && (
                   <>
-                    <span className="text-[#555555]">·</span>
+                    <span className="text-[#888888]">·</span>
                     <div className="flex items-center gap-1">
                       <Star className={`w-3.5 h-3.5 shrink-0 ${clientHistory.score >= 50 ? 'text-[#ffd400]' : 'text-[#ff2e88]'}`} />
                       <span className={`font-semibold ${clientHistory.score >= 50 ? 'text-[#ffd400]' : 'text-[#ff2e88]'}`}>{clientHistory.score}%</span>
@@ -655,7 +655,7 @@ export default function EventForm({
                   </>
                 )}
                 {clientHistory.lastShowDate && (
-                  <span className="text-[#666666] ml-auto">último {format(parseISO(clientHistory.lastShowDate), 'dd/MM/yy')}</span>
+                  <span className="text-[#888888] ml-auto">último {format(parseISO(clientHistory.lastShowDate), 'dd/MM/yy')}</span>
                 )}
               </div>
             )}
@@ -825,7 +825,7 @@ export default function EventForm({
                   placeholder="0,00"
                   value={formData.daily_cache_value}
                   onChange={(e) => setField('daily_cache_value', e.target.value)}
-                  className="w-full min-w-0 bg-transparent font-poster text-[24px] leading-tight text-white placeholder:text-[#555555] outline-none"
+                  className="w-full min-w-0 bg-transparent font-poster text-[24px] leading-tight text-white placeholder:text-[#888888] outline-none"
                 />
               </div>
               {clientCacheHint ? (
