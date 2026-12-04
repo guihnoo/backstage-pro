@@ -1,4 +1,4 @@
-import { useRef, useState, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { Camera, ImageIcon, BadgeCheck, Trash2, RefreshCw, Loader2 } from 'lucide-react';
 import { useFileUrl } from '@/lib/storageFiles';
 import { saveEventCredential, removeEventCredential } from '@/lib/eventCredential';
@@ -44,12 +44,18 @@ export default function CredentialSection({ event, updateEvent }) {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const thumb = useFileUrl(event?.credential_url);
+  // O trabalho aberto vem de um estado da tela de trás, que não muda sozinho: a seção guarda o
+  // endereço atual da credencial e atualiza na hora ao guardar, trocar ou apagar (revisão Codex, PR #37).
+  const [credUrl, setCredUrl] = useState(event?.credential_url || null);
+  useEffect(() => { setCredUrl(event?.credential_url || null); }, [event?.id, event?.credential_url]);
+  const current = { ...event, credential_url: credUrl };
+  const thumb = useFileUrl(credUrl);
 
   const save = async (file) => {
     setBusy(true);
     try {
-      await saveEventCredential(event, file, updateEvent);
+      const url = await saveEventCredential(current, file, updateEvent);
+      setCredUrl(url);
       appToast.success('Credencial guardada', { description: 'Ela abre mesmo sem internet neste celular.' });
     } catch (err) {
       appToast.error(friendlyError(err));
@@ -61,7 +67,8 @@ export default function CredentialSection({ event, updateEvent }) {
   const remove = async () => {
     setBusy(true);
     try {
-      await removeEventCredential(event, updateEvent);
+      await removeEventCredential(current, updateEvent);
+      setCredUrl(null);
       appToast.success('Credencial apagada');
     } catch (err) {
       appToast.error(friendlyError(err));
@@ -79,7 +86,7 @@ export default function CredentialSection({ event, updateEvent }) {
         {busy && <Loader2 className="w-4 h-4 text-[#ffd400] animate-spin ml-auto" />}
       </div>
 
-      {!event?.credential_url ? (
+      {!credUrl ? (
         <>
           <p className="text-[13px] text-[#c8c8c8] mb-2.5">Guarde a foto do crachá, da pulseira ou do QR de acesso. Ela abre mesmo sem internet.</p>
           <CredentialPickers onPick={save} disabled={busy} />
@@ -123,7 +130,7 @@ export default function CredentialSection({ event, updateEvent }) {
 
       {show && (
         <Suspense fallback={null}>
-          <CredentialFullscreen event={event} onClose={() => setShow(false)} />
+          <CredentialFullscreen event={current} onClose={() => setShow(false)} />
         </Suspense>
       )}
     </section>

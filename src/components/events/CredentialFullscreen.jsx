@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X, WifiOff } from 'lucide-react';
 import { useFileUrl } from '@/lib/storageFiles';
 import { cachedCredentialUrl, cacheCredential } from '@/lib/eventCredential';
@@ -55,15 +55,12 @@ export default function CredentialFullscreen({ event, onClose }) {
     request();
     const onVis = () => { if (document.visibilityState === 'visible') request(); };
     document.addEventListener('visibilitychange', onVis);
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
-    window.addEventListener('keydown', onKey);
     return () => {
       cancelled = true;
       document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('keydown', onKey);
       lock?.release?.().catch?.(() => {});
     };
-  }, [onClose]);
+  }, []);
 
   const src = offlineUrl || online;
   const date = String(event?.start_date || '').slice(0, 10).split('-').reverse().join('/');
@@ -73,15 +70,18 @@ export default function CredentialFullscreen({ event, onClose }) {
     try { localStorage.setItem(TIP_KEY, '1'); } catch { /* modo privado */ }
   };
 
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Credencial de ${event?.title || 'trabalho'}`}
-      className="fixed inset-0 z-[200] bg-white text-[#0a0a0a] flex flex-col"
+  // Diálogo Radix de verdade: aberto de dentro da janela do trabalho, vira a camada de cima
+  // (toque, foco e Esc funcionam). Antes era um portal solto e o toque ficava bloqueado (revisão Codex, PR #37).
+  return (
+    <DialogPrimitive.Root open onOpenChange={(o) => { if (!o) onClose?.(); }}>
+    <DialogPrimitive.Portal>
+    <DialogPrimitive.Content
+      aria-describedby={undefined}
+      className="fixed inset-0 z-[200] bg-white text-[#0a0a0a] flex flex-col outline-none"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
       data-testid="credential-fullscreen"
     >
+      <DialogPrimitive.Title className="sr-only">{`Credencial de ${event?.title || 'trabalho'}`}</DialogPrimitive.Title>
       <header className="flex items-start gap-3 px-4 pt-3 pb-2">
         <div className="min-w-0 flex-1">
           <p className="font-poster text-[26px] leading-[0.95] uppercase break-words">{event?.title || 'Credencial'}</p>
@@ -120,7 +120,8 @@ export default function CredentialFullscreen({ event, onClose }) {
         )}
       </div>
       {src && <p className="text-center text-[12px] font-bold text-[#444] py-2">Toque na foto para ampliar</p>}
-    </div>,
-    document.body,
+    </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
