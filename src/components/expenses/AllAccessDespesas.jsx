@@ -71,7 +71,15 @@ export default function AllAccessDespesas({
     });
   }, [expenses, currentDate]);
 
-  const [filter, setFilter] = useState('todas');
+  // ?filtro=a_reembolsar (vindo do Início) já abre no filtro certo.
+  const [filter, setFilter] = useState(() => {
+    try {
+      const f = new URLSearchParams(window.location.search).get('filtro');
+      return EXPENSE_FILTERS.some((x) => x.id === f) ? f : 'todas';
+    } catch {
+      return 'todas';
+    }
+  });
 
   const totalMonth = useMemo(() => {
     return monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from 'react';
+import { expensePaidBy, expenseSummary } from '@/lib/expenseControl';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { hardNavigate } from '@/lib/hardNavigate';
@@ -191,12 +192,17 @@ export default function Home() {
   );
 
   const currentMonth = today.substring(0, 7); // 'YYYY-MM'
+  // Conselho 03/12: "Sobrou no bolso" desconta o que saiu do SEU bolso no mês ("Eu paguei" e
+  // "Cliente reembolsa", que você adiantou). "Cliente pagou na hora" não saiu do seu bolso.
   const despesasMes = useMemo(
     () => (expenses || [])
       .filter(e => (e.expense_date || e.date || '').startsWith(currentMonth))
+      .filter(e => expensePaidBy(e) !== 'client_paid')
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0),
     [expenses, currentMonth]
   );
+  // Reembolsos que o cliente ainda deve (todas as datas): aparecem junto do "A receber".
+  const reembolsoPendente = useMemo(() => expenseSummary(expenses || []).aReceber, [expenses]);
 
   const isShowToday = cockpitProximo
     ? isDateBetween(
@@ -355,6 +361,7 @@ export default function Home() {
           <PipelineFinanceiro
             stats={cockpitStats}
             despesasMes={despesasMes}
+            reembolsoPendente={reembolsoPendente}
             isLoading={cockpitLoading}
             primaryHex="#ffd400"
             accentHex="#ff2e88"

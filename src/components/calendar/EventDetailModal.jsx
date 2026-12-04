@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNotices';
 import PaymentConfirmModal from '@/components/reports/PaymentConfirmModal';
 import { getEventCacheAmount, calculateEventReceivableAmount, isEstimatedWork, isCancelledEvent, isDoneEvent } from '@/lib/eventFinance';
 import { buildEventClosing } from '@/lib/eventClosing';
@@ -272,6 +273,7 @@ export default function EventDetailModal({
   const { dailyWork, delete: deleteDailyWorkEntry } = useDailyWork();
   const { update: updateEvent } = useEvents();
   const { expenses, refetch: refetchExpenses } = useExpenses();
+  const { notices: avisosCliente } = useClientPaidNotices();
   const { settings: userSettings, upsert: upsertUserSettings } = useUserSettings();
   const [activeTab, setActiveTab] = useState(initialTab || 'resumo');
 
@@ -1250,6 +1252,12 @@ export default function EventDetailModal({
               {event.payment_status === 'paid' && (
                 <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#0a0a0a] text-white font-tag text-[10px] font-bold uppercase">
                   <CheckCircle2 className="w-3.5 h-3.5" />Pago
+                </span>
+              )}
+              {/* "Já paguei" do cliente no link de fechamento (conselho 03/12). Não marca como pago. */}
+              {event.payment_status !== 'paid' && avisosCliente[event.id] && (
+                <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#ff2e88] text-[#0a0a0a] font-tag text-[10px] font-bold uppercase" data-testid="aviso-cliente-pagou">
+                  {clientNoticeLabel(avisosCliente[event.id])}
                 </span>
               )}
             </div>
