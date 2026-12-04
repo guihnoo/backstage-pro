@@ -3398,3 +3398,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **Visual/motion**: branch `feat/visual-base-motion`, PR #35 — `motionTokens.js`, `ModoPalcoActions`, `FeedbackLayer`, `EmptyState`, `SwipeRow`, `PipelineFinanceiro`, `ui/tabs.jsx`, `EventDetailModal` (abas, ciclo, gaveta), `AllAccessCalendar`, `appToast` (`quiet`), `PaymentConfirmModal`, `liteMotion` (`bp-lite`), barras em scale.
 - **Conselho**: 5 especialistas estudaram a `main`; capítulo 50 no PR #32; versão completa no Projeto `claude/manual-mestre-estudo-2-2026-12-03.md`.
 - **Build**: lint ok, unit 560 ok, build ok, e2e (Chrome) 20/20. **Deploy**: não.
+### 2026-12-04 — Publicar + seguir o plano com decisões do conselho (Claude Code)
+- **Pedido**: "CONTINUE DA MELHOR FORMA POSSIVEL. AUTORIZO PUBLICAR. AS DECISÕES FICAM POR PARTE DO CONSELHO… PODE SEGUIR" (03:37).
+- **Publicado**: merge #32 (`332bc5b`), #35 (`c36b604`), #36 (`7a42319`); Vercel produção ok. #33 já estava publicado (funções do servidor de 03/12).
+- **Bloqueado**: teste da 055 pediu confirmação no Supabase e não foi respondido → #34 e #37 aguardam (não mesclar o #34 antes da 055: o envio de recibos quebraria).
+- **Novos PRs**: #36 (revisões Codex corrigidas: reembolsos de todos os meses; avisos atualizam), #37 credencial do evento (migração 056 não aplicada), #38 Minha estrada + Agenda.
+- **Build**: lint ok, unit 580 ok (offlineDb conhecido), build ok, e2e Chrome (mapa 4/4, Agenda/rotas 10/10, credencial/forms 5/5, navegação/despesas/Dinheiro 16/16).
