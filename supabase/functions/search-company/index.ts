@@ -187,9 +187,31 @@ async function handleNameSearch(query: string, city?: string): Promise<Record<st
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
+async function isLoggedIn(req: Request): Promise<boolean> {
+  const auth = req.headers.get('Authorization') ?? '';
+  const base = Deno.env.get('SUPABASE_URL') ?? '';
+  const anon = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+  if (!auth.startsWith('Bearer ') || !base) return false;
+  try {
+    const res = await fetch(`${base}/auth/v1/user`, { headers: { Authorization: auth, apikey: anon } });
+    if (!res.ok) return false;
+    const user = await res.json();
+    return typeof user?.id === 'string' && user.id.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: cors });
+  }
+
+  // Só quem está logado no app (a chave pública sozinha também é um JWT válido no gateway).
+  if (!(await isLoggedIn(req))) {
+    return new Response(JSON.stringify({ error: 'Faça login para buscar empresas.' }), {
+      status: 401, headers: { ...cors, 'Content-Type': 'application/json' },
+    });
   }
 
   try {

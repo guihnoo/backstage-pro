@@ -43,3 +43,6 @@ crawl-report/
 
 # Vault Obsidian interno (relatorios de agentes) - nao publicar
 docs/obsidian-vault/
+
+# skills do conselho (python local)
+__pycache__/

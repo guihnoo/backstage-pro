@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { downloadOwnFile, geminiFetch, PublicError, safeErrorBody } from '../_shared/safeIo.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -54,11 +55,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Download da imagem do Supabase Storage
-    const imgRes = await fetch(image_url);
-    if (!imgRes.ok) throw new Error(`Erro ao buscar imagem: ${imgRes.status}`);
-    const mimeType = imgRes.headers.get('content-type') || 'image/jpeg';
-    const base64 = toBase64(await imgRes.arrayBuffer());
+    // Só a pasta do próprio usuário no Storage, com o login dele e limite de tamanho.
+    const file = await downloadOwnFile(supabase, user.id, image_url, {
+      supabaseUrl: Deno.env.get('SUPABASE_URL') ?? '',
+      buckets: ['backstage'],
+      maxBytes: 8 * 1024 * 1024,
+      label: 'recibo',
+    });
+    const mimeType = file.mimeType.startsWith('image/') ? file.mimeType : 'image/jpeg';
+    const base64 = toBase64(await file.blob.arrayBuffer());
 
     const prompt = `Analise este recibo/nota fiscal e extraia os dados de despesa.
 Retorne SOMENTE JSON válido (sem markdown) com os campos:
@@ -73,8 +78,7 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
 - "items": string (itens comprados ou serviço, separados por vírgula, máx 160 chars, ou "")
 - "payment_method": string (forma de pagamento como aparece no recibo, ex: "PIX", "Cartão de débito", ou "")`;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const geminiRes = await fetch(geminiUrl, {
+    const geminiRes = await geminiFetch('/v1beta/models/gemini-2.5-flash:generateContent', geminiKey, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -94,6 +98,7 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
 
     const geminiJson = await geminiRes.json();
     if (!geminiRes.ok) {
+      if (geminiRes.status === 429) throw new PublicError('A IA está ocupada agora. Tente de novo em 1 minuto.', 429);
       throw new Error(geminiJson.error?.message ?? `Gemini API ${geminiRes.status}`);
     }
 
@@ -128,9 +133,9 @@ Retorne SOMENTE JSON válido (sem markdown) com os campos:
     });
 
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Erro interno';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
+    const { status, body } = safeErrorBody(err, 'Não deu para ler o recibo agora. Preencha à mão ou tente de novo.');
+    return new Response(JSON.stringify(body), {
+      status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

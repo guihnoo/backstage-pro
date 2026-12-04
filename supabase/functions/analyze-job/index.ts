@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { geminiFetch, PublicError, safeErrorBody } from '../_shared/safeIo.ts';
 
 // Lê um trabalho de uma mensagem (ideia #106, "Ler com IA") ou da foto de uma credencial
 // (ideia #108) com o Gemini. A foto chega em base64 e não é guardada em lugar nenhum.
@@ -92,8 +93,7 @@ Se um dado não aparecer, use null. Não invente.`;
     if (mode === 'image') parts.push({ inline_data: { mime_type: body.mime_type, data: body.image_base64 } });
     else parts.push({ text: `MENSAGEM:\n${str(body.text, MAX_TEXT)}` });
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const res = await fetch(url, {
+    const res = await geminiFetch('/v1beta/models/gemini-2.5-flash:generateContent', geminiKey, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -107,6 +107,7 @@ Se um dado não aparecer, use null. Não invente.`;
       }),
     });
     const out = await res.json();
+    if (res.status === 429) throw new PublicError('A IA está ocupada agora. Tente de novo em 1 minuto.', 429);
     if (!res.ok) throw new Error(out?.error?.message ?? `Gemini ${res.status}`);
 
     const text = out?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
@@ -121,6 +122,7 @@ Se um dado não aparecer, use null. Não invente.`;
 
     return json({ success: true, data: clean(raw, functions) });
   } catch (err) {
-    return json({ error: err instanceof Error ? err.message : 'Erro interno' }, 500);
+    const { status, body } = safeErrorBody(err, 'A IA não conseguiu ler agora. Preencha à mão ou tente de novo.');
+    return json(body, status);
   }
 });
