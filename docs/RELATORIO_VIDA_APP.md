@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-04 — Publicações + decisões do conselho (Claude Code — "AUTORIZO PUBLICAR", decisões ficam com o conselho)
+- **No ar**: #33 (segurança 1, já estava), #32 (conselho + manual), #35 (visual All Access + motion), #36 (números certos: Sobrou no bolso só do seu bolso; "+ R$ X reembolso" no A receber; aviso "Já paguei" do cliente no Recebi? e no trabalho; página do cliente sem "R$ 40" fixo).
+- **PR #38** (Minha estrada): ano, recebido/a receber por cidade, km da cidade base, mais longe, lista e mapa com a mesma conta (`roadStats.js`); Agenda com cores/selos que batem com a legenda; aviso da saída respeita valores ocultos.
+- **Esperando confirmação no Supabase**: migração **055** (bucket privado, PR #34) e **056** (credencial, PR #37). O pedido de confirmação de 04/12 03:40 ficou sem resposta.
+- **PR #37** (Credencial do evento): foto guardada no trabalho (câmera ou galeria), "Mostrar credencial" em tela cheia branca, sem internet (Cache Storage), botão no Início, IA só ao tocar "Preencher com IA".
+- Decisões do conselho: reembolso fica fora do faturamento (aparece separado no A receber); "Sobrou no bolso" = recebido − (Eu paguei + Cliente reembolsa).
+
 ### 2026-12-02 — Segurança (PRs #33 e #34) + manual do conselho (Claude Code — **não publicado**)
 - **PR #33 Segurança 1** (`fix/seguranca-arquivos-ia`): chave do Gemini no cabeçalho e erro genérico nas funções de IA; recibo/NF-e só da pasta do próprio usuário; sair da conta limpa dados do celular (offline, cache, PIX/CPF, Roadie, cronômetro) e avisa se há alteração sem internet; state do login com Google reforçado (com validade); `search-company` exige login. Migração `054` **já aplicada** (01/12).
 - **PR #34 Segurança 2** (`fix/arquivos-privados`, depende do #33): bucket privado `privado` (migração `055`, não aplicada) para recibos, NF-e, fotos de trabalho e prints; link temporário (`storageFiles.js`, `PrivateImage`); NF-e no fechamento com link que vence junto; fotos sem GPS; função `migrar-arquivos-privados` (só o dono, `dry_run`).
