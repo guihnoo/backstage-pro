@@ -5,7 +5,7 @@ import {
   normalizeCityName,
   normalizeStateCode,
 } from './parseEventLocation';
-import { lookupCityCoords, stripAccents } from './brazilCityCoords';
+import { lookupCityCoordsInState, stripAccents } from './brazilCityCoords';
 import { calculateEventReceivableAmount, isDoneEvent, isReceivableEvent } from './eventFinance';
 import { getEventReceivedAmount } from './financeMetrics';
 
@@ -51,10 +51,10 @@ export function eventCityRef(ev) {
 export function resolveBaseCoords(profile, events = []) {
   const city = String(profile?.city || '').trim();
   if (!city) return null;
-  const fromTable = lookupCityCoords(city);
+  const uf = normalizeStateCode(profile?.state);
+  const fromTable = lookupCityCoordsInState(city, uf);
   if (fromTable) return fromTable;
   const id = stripAccents(city).toLowerCase();
-  const uf = normalizeStateCode(profile?.state);
   const hit = (events || []).find((ev) => {
     const ref = eventCityRef(ev);
     return ref && ref.name && stripAccents(ref.name).toLowerCase() === id && (!uf || ref.uf === uf)
@@ -71,7 +71,13 @@ export function buildRoadStats(events = [], { workByEvent = {}, year = 'all', ba
 
   const map = new Map();
   let semCidade = 0;
+  // Dinheiro do ano inteiro, com ou sem cidade (revisão Codex, PR #38): só o mapa depende do local.
+  let totalReceived = 0;
+  let totalToReceive = 0;
   for (const ev of inYear) {
+    const w = workByEvent[ev.id] || [];
+    if (ev.payment_status === 'paid') totalReceived += getEventReceivedAmount(ev, w);
+    else if (isReceivableEvent(ev)) totalToReceive += calculateEventReceivableAmount(ev, w);
     const ref = eventCityRef(ev);
     if (!ref) {
       semCidade += 1;
@@ -91,7 +97,7 @@ export function buildRoadStats(events = [], { workByEvent = {}, year = 'all', ba
   const cities = [...map.values()].map((c) => {
     const coords = c.gps.length
       ? [c.gps.reduce((s, p) => s + p[0], 0) / c.gps.length, c.gps.reduce((s, p) => s + p[1], 0) / c.gps.length]
-      : c.onlyState ? null : lookupCityCoords(c.name);
+      : c.onlyState ? null : lookupCityCoordsInState(c.name, c.uf);
     const shows = [...c.shows].sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')));
     return {
       key: c.key, name: c.name, uf: c.uf, onlyState: c.onlyState,
@@ -111,8 +117,8 @@ export function buildRoadStats(events = [], { workByEvent = {}, year = 'all', ba
       shows: inYear.length,
       cities: cities.length,
       states: new Set(cities.map((c) => c.uf).filter(Boolean)).size,
-      received: money(cities.reduce((s, c) => s + c.received, 0)),
-      toReceive: money(cities.reduce((s, c) => s + c.toReceive, 0)),
+      received: money(totalReceived),
+      toReceive: money(totalToReceive),
       semCidade,
     },
     farthest,

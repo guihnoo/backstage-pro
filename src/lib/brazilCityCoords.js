@@ -95,3 +95,36 @@ export function lookupCityCoords(cityName) {
   }
   return null;
 }
+
+// Estado de cada cidade da tabela: nomes repetidos em outros estados (ex.: Palmas/PR × Palmas/TO)
+// não podem virar a cidade errada (revisão Codex, PR #38).
+export const CITY_UF = {
+  'São Paulo': 'SP', 'Rio de Janeiro': 'RJ', 'Salvador': 'BA', 'Fortaleza': 'CE', 'Belo Horizonte': 'MG',
+  'Manaus': 'AM', 'Curitiba': 'PR', 'Recife': 'PE', 'Belém': 'PA', 'Goiânia': 'GO', 'Guarulhos': 'SP',
+  'Campinas': 'SP', 'São Luís': 'MA', 'Maceió': 'AL', 'Natal': 'RN', 'Teresina': 'PI', 'Campo Grande': 'MS',
+  'João Pessoa': 'PB', 'Aracaju': 'SE', 'Cuiabá': 'MT', 'Porto Alegre': 'RS', 'Vitória': 'ES',
+  'Florianópolis': 'SC', 'Macapá': 'AP', 'Porto Velho': 'RO', 'Rio Branco': 'AC', 'Boa Vista': 'RR',
+  'Palmas': 'TO', 'São José dos Campos': 'SP', 'Ribeirão Preto': 'SP', 'Uberlândia': 'MG', 'Sorocaba': 'SP',
+  'Feira de Santana': 'BA', 'Joinville': 'SC', 'Londrina': 'PR', 'Santos': 'SP', 'Niterói': 'RJ',
+  'Pelotas': 'RS', 'Caxias do Sul': 'RS', 'Montes Claros': 'MG', 'Juiz de Fora': 'MG', 'Foz do Iguaçu': 'PR',
+  'Osasco': 'SP', 'Maringá': 'PR', 'Mogi das Cruzes': 'SP', 'Contagem': 'MG', 'Piracicaba': 'SP',
+  'Porto Seguro': 'BA', 'Macaé': 'RJ', 'Ilhéus': 'BA', 'Barueri': 'SP', 'Ananindeua': 'PA',
+  'Aparecida de Goiânia': 'GO', 'São Bernardo do Campo': 'SP', 'Santo André': 'SP', 'São José do Rio Preto': 'SP',
+  'Cascavel': 'PR', 'Uberaba': 'MG', 'Ponta Grossa': 'PR', 'Caruaru': 'PE', 'Petrolina': 'PE',
+  'Juazeiro do Norte': 'CE', 'Mossoró': 'RN', 'Caucaia': 'CE', 'Anápolis': 'GO', 'Rondonópolis': 'MT',
+  'Ji-Paraná': 'RO', 'Santarém': 'PA', 'Imperatriz': 'MA', 'Camaçari': 'BA', 'Lauro de Freitas': 'BA',
+  'Vitória da Conquista': 'BA', 'Blumenau': 'SC', 'Limeira': 'SP', 'Marabá': 'PA', 'São José': 'SC',
+  'Bauru': 'SP', 'Franca': 'SP', 'Presidente Prudente': 'SP',
+};
+
+/** Igual a lookupCityCoords, mas com o estado: só aceita a cidade da tabela se o estado bate. */
+export function lookupCityCoordsInState(cityName, uf) {
+  if (!cityName) return null;
+  const target = stripAccents(cityName).toLowerCase().trim();
+  for (const [name, coords] of Object.entries(CITY_FALLBACK)) {
+    if (stripAccents(name).toLowerCase() !== target) continue;
+    if (uf && CITY_UF[name] && CITY_UF[name] !== String(uf).toUpperCase()) return null;
+    return coords;
+  }
+  return null;
+}

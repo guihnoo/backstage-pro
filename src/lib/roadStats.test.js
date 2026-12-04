@@ -24,6 +24,9 @@ describe('Minha estrada', () => {
     expect(r.totals.cities).toBe(2);
     expect(r.totals.shows).toBe(4);
     expect(r.totals.semCidade).toBe(1);
+    // O show sem cidade (d, 500 a receber) entra no dinheiro do total.
+    expect(r.totals.toReceive).toBe(1000);
+    expect(r.totals.received).toBe(2000);
     expect(r.years).toEqual(['2026', '2025']);
   });
 
@@ -50,5 +53,11 @@ describe('Minha estrada', () => {
     expect(haversineKm(null, [0, 0])).toBeNull();
     expect(eventCityRef({ location_state: 'BA' })).toMatchObject({ uf: 'BA', onlyState: true });
     expect(resolveBaseCoords({ city: '' })).toBeNull();
+    // Palmas/PR não pode virar Palmas/TO; com um show seu em Palmas/PR com GPS, usa esse ponto.
+    expect(resolveBaseCoords({ city: 'Palmas', state: 'PR' })).toBeNull();
+    expect(resolveBaseCoords({ city: 'Palmas', state: 'PR' }, [
+      { location_city: 'Palmas', location_state: 'PR', location_lat: -26.48, location_lng: -51.99 },
+    ])).toEqual([-26.48, -51.99]);
+    expect(resolveBaseCoords({ city: 'Palmas', state: 'TO' })).toBeTruthy();
   });
 });
