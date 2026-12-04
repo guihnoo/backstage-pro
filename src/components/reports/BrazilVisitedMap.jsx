@@ -418,7 +418,7 @@ function BrazilVisitedMapInner({ events = [], clients = [], showTitle = true }) 
           <span style={{ color: primary }}>{stateCount}/{totalStates} estados · {pct}%</span>
           {cityCount > 0 && (
             <>
-              <span className="text-[#666666]">·</span>
+              <span className="text-[#888888]">·</span>
               <span style={{ color: accent }}>{cityCount} {cityCount === 1 ? 'cidade' : 'cidades'}</span>
             </>
           )}

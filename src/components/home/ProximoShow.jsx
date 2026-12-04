@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { MOTION, shouldPlayLanyardToday } from '@/lib/motionTokens';
 import { MapPin, ChevronRight, Navigation, CheckCircle2, Loader2, Plus } from 'lucide-react';
 import appToast from '@/lib/appToast';
 import { useCountdown } from '@/lib/useBackstageData';
@@ -57,6 +58,10 @@ function CountdownBox({ value, label }) {
 }
 
 export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, loadError, onViewEvent, onCreateEvent, onRefresh }) {
+  // Decide uma vez, quando a credencial aparece de verdade (não durante o carregamento).
+  const lanyardRef = useRef(null);
+  if (lanyardRef.current === null && event?.id && !isLoading) lanyardRef.current = shouldPlayLanyardToday();
+  const lanyardPull = lanyardRef.current === true;
   const eventDateStr = getEventDateStr(event);
   const { countdown } = useCountdown(eventDateStr);
   const { formatCurrency, isVisible } = useFinancialVisibility();
@@ -158,19 +163,32 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
       {/* Credencial amarela */}
       <motion.button
         type="button"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
+        // 1ª vez no dia: a credencial desce "puxada do cordão" e o laminado brilha (decisão 02/12/2026).
+        initial={lanyardPull ? { opacity: 0, y: -28, rotate: -3 } : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0, rotate: 0 }}
+        transition={lanyardPull ? MOTION.lanyardPull : undefined}
+        whileTap={{ scale: 0.985 }}
         onClick={() => (onViewEvent ? onViewEvent(event) : hardNavigate('/calendar'))}
         aria-label={`Abrir ${bigTitle}`}
-        className="relative w-full text-left rounded-2xl overflow-hidden active:scale-[0.99] transition-transform"
-        style={{ background: Y, color: '#0a0a0a' }}
+        className="relative w-full text-left rounded-2xl overflow-hidden"
+        style={{ background: Y, color: '#0a0a0a', transformOrigin: '50% 0%' }}
       >
+        {lanyardPull && (
+          <motion.span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 z-10"
+            style={{ background: 'linear-gradient(100deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%)' }}
+            initial={{ x: '0%' }}
+            animate={{ x: '400%' }}
+            transition={{ delay: 0.45, duration: 0.9, ease: 'easeInOut' }}
+          />
+        )}
         {/* furo do cordão da credencial */}
         <span aria-hidden="true" className="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-2 rounded-full bg-[#0a0a0a]/80" />
         <div className="px-4 pt-7 pb-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-tag text-[11px] font-bold tracking-[0.14em] flex items-center gap-1.5">
-              {live && <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: PINK }} />}
+              {live && <span className="w-2 h-2 rounded-full bp-live-dot" style={{ background: PINK }} />}
               {tag}
             </span>
             <span className="h-6 px-2 rounded-full bg-[#0a0a0a] font-tag text-[10px] font-bold flex items-center" style={{ color: Y }}>

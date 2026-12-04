@@ -312,7 +312,7 @@ export default function PublicClosingPage() {
               <div key={r.d || i} className="flex justify-between gap-3 py-1.5 border-t border-[#2a2a2a] text-[13px]">
                 <span className="min-w-0">
                   <span className="font-tag font-bold">{fmtShort(r.d)}</span>{' '}
-                  <span className="text-[#777777] text-[11px]">
+                  <span className="text-[#888888] text-[11px]">
                     {r.st === 'sem_horas'
                       ? 'diária'
                       : r.in && r.out
@@ -327,7 +327,7 @@ export default function PublicClosingPage() {
             {reembolsos.map((e, i) => (
               <div key={`r${i}`} className="flex justify-between gap-3 py-1.5 border-t border-[#2a2a2a] text-[13px]">
                 <span className="min-w-0 truncate">
-                  Reembolso <span className="text-[#777777] text-[11px]">{fmtShort(e.d)} · {e.t}</span>
+                  Reembolso <span className="text-[#888888] text-[11px]">{fmtShort(e.d)} · {e.t}</span>
                 </span>
                 <span className="font-tag font-bold shrink-0">{fmtBRL(e.v)}</span>
               </div>
@@ -442,7 +442,7 @@ export default function PublicClosingPage() {
             </button>
           </div>
 
-          <div className="mt-auto pt-3 text-center font-tag text-[9px] text-[#777777]">
+          <div className="mt-auto pt-3 text-center font-tag text-[9px] text-[#888888]">
             gerado com BACKSTAGE PRO{expiresLabel ? ` · link válido até ${expiresLabel}` : ''}
           </div>
         </div>

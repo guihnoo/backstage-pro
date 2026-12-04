@@ -93,7 +93,7 @@ export default function FinancialSummary({ stats }) {
               key={card.key}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: i * 0.05 }}
+              transition={{ duration: 0.4, delay: Math.min(i, 6) * 0.05 }}
               className={`rounded-xl p-3 border ${bg}`}
             >
               <div className="flex items-center gap-1.5 mb-1.5">

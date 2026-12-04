@@ -124,7 +124,7 @@ export default function SmartSuggestions({ userData, onSuggestionClick }) {
             key={index}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.08 }}
+            transition={{ delay: Math.min(index, 6) * 0.06 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onSuggestionClick(suggestion.text)}
             className="flex items-center gap-2.5 px-3 py-2.5 rounded-[14px] bg-[#1a1a1a] text-left"

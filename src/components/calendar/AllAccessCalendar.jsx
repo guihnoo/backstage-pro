@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   format,
@@ -82,6 +82,24 @@ export default function AllAccessCalendar({
   }, [events]);
 
   const activeSelected = selectedDate ? (selectedDate instanceof Date ? selectedDate : parseISO(selectedDate)) : new Date();
+
+  // Direção do movimento (motion, 03/12/2026): a Agenda segue o dedo — mês/dia seguinte entra
+  // pela direita, anterior pela esquerda. Chave só no bloco (nunca na rota: ver S158).
+  const monthKey = format(currentDate, 'yyyy-MM');
+  const prevMonthRef = useRef(monthKey);
+  const monthDirRef = useRef(0);
+  if (prevMonthRef.current !== monthKey) {
+    monthDirRef.current = monthKey > prevMonthRef.current ? 1 : -1;
+    prevMonthRef.current = monthKey;
+  }
+  const prevDayRef = useRef(null);
+  const dayDirRef = useRef(1);
+  const selectedIsoNow = format(activeSelected, 'yyyy-MM-dd');
+  if (prevDayRef.current !== selectedIsoNow) {
+    dayDirRef.current = prevDayRef.current && selectedIsoNow < prevDayRef.current ? -1 : 1;
+    prevDayRef.current = selectedIsoNow;
+  }
+  const dayDir = dayDirRef.current;
   const selectedIso = format(activeSelected, 'yyyy-MM-dd');
   const selectedEvents = eventsByDay.get(selectedIso) || [];
 
@@ -102,7 +120,14 @@ export default function AllAccessCalendar({
         </div>
 
         {/* 7-column month grid matching All Access Board C with continuous multi-day bars */}
-        <div role="grid" className="grid grid-cols-7 gap-y-1.5 gap-x-0">
+        <motion.div
+          key={monthKey}
+          role="grid"
+          className="grid grid-cols-7 gap-y-1.5 gap-x-0"
+          initial={monthDirRef.current && !reduceMotion ? { opacity: 0, x: monthDirRef.current * 32 } : false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
           {calendarDays.map((day) => {
             const iso = format(day, 'yyyy-MM-dd');
             const dayNum = day.getDate();
@@ -174,7 +199,7 @@ export default function AllAccessCalendar({
                         ? 'text-[#ffd400] font-bold'
                         : inMonth
                         ? 'text-white'
-                        : 'text-[#666666]'
+                        : 'text-[#888888]'
                     }`}
                   >
                     {dayNum}
@@ -213,7 +238,7 @@ export default function AllAccessCalendar({
               </div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Legend */}
         <div className="flex items-center gap-3 mt-2 px-1 font-tag text-[10px] text-[#a8a8a8]">
@@ -237,12 +262,18 @@ export default function AllAccessCalendar({
       </div>
 
       {/* Selected day section */}
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false} custom={dayDir}>
       <motion.div
         key={selectedIso}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+        custom={dayDir}
+        variants={{
+          enter: (d) => (reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 * d }),
+          center: { opacity: 1, x: 0 },
+          exit: (d) => (reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 * d }),
+        }}
+        initial="enter"
+        animate="center"
+        exit="exit"
         transition={{ duration: 0.22, ease: 'easeOut' }}
         className="flex flex-col gap-2 pt-2"
       >

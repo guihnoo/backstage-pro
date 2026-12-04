@@ -13,7 +13,7 @@ export default function LiveClockBar({ primaryHex = '#EAB308', isLive = false })
     >
       {isLive && (
         <span
-          className="w-1.5 h-1.5 rounded-full animate-pulse flex-shrink-0"
+          className="w-1.5 h-1.5 rounded-full bp-live-dot flex-shrink-0"
           style={{ background: primaryHex }}
         />
       )}

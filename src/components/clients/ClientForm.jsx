@@ -410,7 +410,7 @@ export default function ClientForm({ client, onSuccess, onCancel }) {
                   onSelect={handleCompanySelect}
                   disabled={loading}
                 />
-                <p className="text-[10px] text-[#666666] font-tag leading-relaxed">
+                <p className="text-[10px] text-[#888888] font-tag leading-relaxed">
                   Busca no banco do Backstage Pro e na Receita Federal.
                   Encontrou? Clique para preencher tudo automaticamente.
                   Ou preencha manualmente abaixo.
@@ -463,7 +463,7 @@ export default function ClientForm({ client, onSuccess, onCancel }) {
                 <div className="space-y-2">
                   <Label htmlFor="razao_social">
                     Razão Social
-                    <span className="ml-1.5 text-[10px] text-[#666666] font-normal normal-case">Nome jurídico na NF</span>
+                    <span className="ml-1.5 text-[10px] text-[#888888] font-normal normal-case">Nome jurídico na NF</span>
                   </Label>
                   <Input
                     id="razao_social"
@@ -695,7 +695,7 @@ export default function ClientForm({ client, onSuccess, onCancel }) {
                     {formData.logo_url ? (
                       <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#262626] flex-shrink-0 bg-[#161616]">
                         <img src={formData.logo_url} alt="Logo" className="w-full h-full object-contain p-1" />
-                        <button
+                        <button aria-label="Remover logo"
                           type="button"
                           onClick={() => handleChange('logo_url', '')}
                           className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-[#0a0a0a] flex items-center justify-center hover:bg-[#ff2e88]/80 transition-colors"
@@ -707,7 +707,7 @@ export default function ClientForm({ client, onSuccess, onCancel }) {
                       <div
                         className="w-16 h-16 rounded-xl border-2 border-dashed border-[#262626] flex items-center justify-center flex-shrink-0 bg-[#161616]"
                       >
-                        <ImagePlus className="w-6 h-6 text-[#666666]" />
+                        <ImagePlus className="w-6 h-6 text-[#888888]" />
                       </div>
                     )}
                     <div className="flex-1 space-y-2">

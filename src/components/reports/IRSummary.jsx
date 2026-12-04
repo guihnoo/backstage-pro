@@ -156,7 +156,7 @@ export default function IRSummary({ events = [], expenses = [], work = [] }) {
         ].map(({ label, value, color, isCount, Icon }) => (
           <div key={label} className="bg-[#0a0a0a] border border-[#222222] rounded-[10px] p-2.5">
             <div className="flex items-center gap-1.5 mb-1">
-              <Icon className="w-3.5 h-3.5 text-[#666666]" />
+              <Icon className="w-3.5 h-3.5 text-[#888888]" />
               <p className="font-tag text-[10px] uppercase text-[#a8a8a8]">{label}</p>
             </div>
             <p className={`font-poster text-[20px] leading-none truncate ${color}`}>
@@ -216,13 +216,13 @@ export default function IRSummary({ events = [], expenses = [], work = [] }) {
                 className={`grid grid-cols-4 gap-0 px-4 py-2 text-xs border-b border-[#2a2a2a] last:border-0 ${!hasData ? 'opacity-30' : ''}`}
               >
                 <span className="text-[#a8a8a8]">{m.label}</span>
-                <span className={`text-right font-medium ${m.rev > 0 ? 'text-[#ffd400]' : 'text-[#666666]'}`}>
+                <span className={`text-right font-medium ${m.rev > 0 ? 'text-[#ffd400]' : 'text-[#888888]'}`}>
                   {m.rev > 0 ? (isVisible ? formatCurrency(m.rev) : '••••') : '—'}
                 </span>
-                <span className={`text-right font-medium ${m.exp > 0 ? 'text-[#ff2e88]' : 'text-[#666666]'}`}>
+                <span className={`text-right font-medium ${m.exp > 0 ? 'text-[#ff2e88]' : 'text-[#888888]'}`}>
                   {m.exp > 0 ? (isVisible ? formatCurrency(m.exp) : '••••') : '—'}
                 </span>
-                <span className={`text-right font-bold ${m.profit > 0 ? 'text-[#ffd400]' : m.profit < 0 ? 'text-[#ff2e88]' : 'text-[#666666]'}`}>
+                <span className={`text-right font-bold ${m.profit > 0 ? 'text-[#ffd400]' : m.profit < 0 ? 'text-[#ff2e88]' : 'text-[#888888]'}`}>
                   {hasData ? (isVisible ? formatCurrency(m.profit) : '••••') : '—'}
                 </span>
               </div>

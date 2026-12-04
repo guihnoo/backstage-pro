@@ -93,7 +93,7 @@ export default function EquipmentChecklist({ items, onChange, kit = [], onSaveKi
                       onClick={() => save(tab === 'volta' ? toggleReturned(list, i.id) : togglePacked(list, i.id))}
                       className="flex-1 min-w-0 flex items-center gap-2.5 py-1.5 text-left"
                     >
-                      <Icon className={`w-4 h-4 shrink-0 ${checked ? 'text-[#ffd400]' : 'text-[#666666]'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${checked ? 'text-[#ffd400]' : 'text-[#888888]'}`} />
                       <span className={`text-sm truncate ${checked ? 'text-[#888888] line-through' : 'text-white'}`}>{i.text}</span>
                     </button>
                     {tab === 'ida' && (
@@ -101,7 +101,7 @@ export default function EquipmentChecklist({ items, onChange, kit = [], onSaveKi
                         type="button"
                         aria-label={`Tirar ${i.text} da lista`}
                         onClick={() => save(removeItem(list, i.id))}
-                        className="p-1.5 text-[#666666] hover:text-[#ff2e88]"
+                        className="p-1.5 text-[#888888] hover:text-[#ff2e88]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -128,7 +128,7 @@ export default function EquipmentChecklist({ items, onChange, kit = [], onSaveKi
                   onChange={(e) => setText(e.target.value)}
                   placeholder="Novo item (ex.: Cabo XLR 10m)"
                   aria-label="Novo item de equipamento"
-                  className="flex-1 min-w-0 h-9 rounded-lg bg-[#161616] border border-[#333333] px-3 text-sm text-white placeholder:text-[#666666]"
+                  className="flex-1 min-w-0 h-9 rounded-lg bg-[#161616] border border-[#333333] px-3 text-sm text-white placeholder:text-[#888888]"
                 />
                 <button type="submit" disabled={!text.trim()} aria-label="Adicionar equipamento" className="h-9 w-9 rounded-lg border border-[#333333] text-white flex items-center justify-center disabled:opacity-40">
                   <Plus className="w-4 h-4" />

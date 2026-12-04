@@ -3392,3 +3392,9 @@ Registro cronológico de tarefas executadas por agentes.
 - **PR #34** `fix/arquivos-privados`: `storageFiles.js`, `PrivateImage.jsx`, `uploadFile.js`, `nfeFileSafety.js`, `closingShareLink.js`, telas de recibo/foto/NF-e/feedback, `delete-account`, função `migrar-arquivos-privados`, migração 055 (não aplicada; teste no banco sem resposta à confirmação).
 - **PR #32**: `docs/conselho/conhecimento/*` (5 agentes), skill `backstage-pro-especialista`, subagentes apontam para ela.
 - **Build**: unit 580 ok (offlineDb conhecido), lint ok, build ok. **Deploy**: não (aguarda OK).
+### 2026-12-03 — Segurança (revisões), visual + motion, 2º estudo do conselho (Claude Code)
+- **Pedido**: "mais animação, motions, interatividade… começar pela segurança e dar continuidade em tudo… conselho estudar o app e ser especialista master" (01:01).
+- **Segurança**: #33 `c9d8f84` (Sair só libera depois de conferir a fila offline); #34 `migrar-arquivos-privados` atualiza snapshots de fechamento válidos antes de apagar a NF-e pública. Threads do Codex respondidas e resolvidas. Publicação ainda aguarda OK.
+- **Visual/motion**: branch `feat/visual-base-motion`, PR #35 — `motionTokens.js`, `ModoPalcoActions`, `FeedbackLayer`, `EmptyState`, `SwipeRow`, `PipelineFinanceiro`, `ui/tabs.jsx`, `EventDetailModal` (abas, ciclo, gaveta), `AllAccessCalendar`, `appToast` (`quiet`), `PaymentConfirmModal`, `liteMotion` (`bp-lite`), barras em scale.
+- **Conselho**: 5 especialistas estudaram a `main`; capítulo 50 no PR #32; versão completa no Projeto `claude/manual-mestre-estudo-2-2026-12-03.md`.
+- **Build**: lint ok, unit 560 ok, build ok, e2e (Chrome) 20/20. **Deploy**: não.

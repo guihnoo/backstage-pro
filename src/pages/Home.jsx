@@ -264,7 +264,7 @@ export default function Home() {
               className="inline-flex items-center gap-1.5 mt-3 h-7 px-3 rounded-full font-tag text-[11px] font-bold w-fit"
               style={{ background: '#ff2e88', color: '#0a0a0a' }}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0a0a0a] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0a0a0a] bp-live-dot" />
               {isLiveShift ? 'TURNO AO VIVO' : 'SHOW HOJE'}
             </span>
           ) : (

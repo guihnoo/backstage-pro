@@ -81,9 +81,10 @@ function BackstageToastCard({ type, title, description }) {
 }
 
 function show(type, title, options = {}) {
-  const { description, duration = type === 'error' ? 5000 : 3500, id } = options;
+  const { description, duration = type === 'error' ? 5000 : 3500, id, quiet = false } = options;
 
-  if (type === 'success') {
+  // quiet: a tela já comemora (luz de palco + confete), então o toast não vibra nem mostra o ✓.
+  if (type === 'success' && !quiet) {
     haptics.success();
     // Gravou algo: ✓ animado no centro da tela (08/11).
     if (isSaveMessage(title)) saveFeedback();

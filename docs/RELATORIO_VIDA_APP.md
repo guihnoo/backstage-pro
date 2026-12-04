@@ -203,6 +203,11 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - Conselheiros de código aberto em `.claude/skills` e `.claude/agents` (Anthropic frontend-design, UI UX Pro Max, Motion, Addy Osmani web-quality e agent-skills, Supabase oficial, Trail of Bits, VoltAgent), com commit fixado e licença em `.claude/CONSELHO.md`. Subagentes só leem.
 - Reunião 1: ata em `docs/conselho/2026-11-30-reuniao-01.md` — visual All Access (tokens `aa-*`, PassCard), vocabulário de motion, Credencial do evento V1 (bucket privado `credenciais`, offline, tela Portaria), Mapa "Minha estrada", orçamento de desempenho, 7 achados de segurança (bucket `backstage` público, chave Gemini na URL, SSRF nas edge functions, logout não limpa cache offline).
 - Nenhuma mudança de código do app. Aguarda decisões do Guih (8 itens na ata).
+### 2026-12-03 — Visual All Access + motion (Claude Code — branch `feat/visual-base-motion`, PR #35, **não publicado**)
+- Base: fontes no app (`@fontsource`), cores `aa-*`, contraste (#666→#888), foco amarelo, `MotionConfig reducedMotion` na raiz.
+- Motion (`src/lib/motionTokens.js`): crachá do cordão 1×/dia, CHEGUEI com luz de palco, ✓ carimbo centralizado, gaveta do trabalho por baixo seguindo o dedo, pílula deslizante nas abas (`TabsTrigger indicator`), números contando no Início, luz de palco + confete no Recebi (toast `quiet`), ciclo do trabalho animado, crachá do estado vazio balançando, deslizar estala no limiar, Agenda segue a direção do dedo, pontos ao vivo param no celular (`html.bp-lite`).
+- Segurança: apontamentos do Codex corrigidos no #33 (Sair espera conferir alterações offline) e no #34 (links de fechamento já enviados recebem link assinado da NF-e antes de apagar o antigo).
+- Conselho: 2º estudo do app → `docs/conselho/conhecimento/50-segundo-estudo-2026-12-03.md` (PR #32); estudo completo no Projeto (privado).
 
 ### 2026-11-30 — Google Agenda: avisos para trazer shows (Claude Code — branch `fix/google-trazer-shows`)
 - Usuário de teste não via eventos do Google no app: "Trazer shows do Google" estava desligado e sem agenda escolhida (o envio para o Google funcionava). Agora a opção "Agenda principal" aparece mesmo se a lista do Google falhar, e "Sincronizar agora" avisa quando trazer está desligado ou falta escolher a agenda.

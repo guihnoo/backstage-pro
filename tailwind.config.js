@@ -22,6 +22,13 @@ module.exports = {
   				yellow: '#ffd400',
   				pink: '#ff2e88',
   				muted: '#a8a8a8',
+  				// nomes do conselho (02/12/2026)
+  				pass: '#ffd400',
+  				cue: '#ff2e88',
+  				stage: '#0a0a0a',
+  				case: '#161616',
+  				ink2: '#a8a8a8',
+  				ink3: '#888888',
   			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
