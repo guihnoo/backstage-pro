@@ -4,6 +4,7 @@ import { MOTION } from '@/lib/motionTokens';
 import { haptics } from '@/lib/haptics';
 import { LogIn, LogOut, Clock, Loader2 } from 'lucide-react';
 import appToast from '@/lib/appToast';
+import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 
 import { useDailyWork } from '@/lib/offline/useOfflineDailyWork';
 import { todayLocalISO } from '@/components/utils/dateUtils';
@@ -52,6 +53,7 @@ import { getCategoryConfig } from '@/lib/categoryConfig';
 import { AUTH_HERO_CATEGORY } from '@/lib/categoryGear';
 
 export default function ModoPalcoActions({ event, accentColor = getCategoryConfig(AUTH_HERO_CATEGORY).primaryHex, onRefresh }) {
+  const { isVisible } = useFinancialVisibility();
   // Mesmo caminho do "Registrar horas": grava work_date + date, não duplica o dia
   // e, sem sinal no local do show, guarda na fila e sobe quando a conexão volta.
   const { dailyWork, loading, create, update } = useDailyWork();
@@ -130,7 +132,8 @@ export default function ModoPalcoActions({ event, accentColor = getCategoryConfi
 
       haptics.success();
       setFlash('saida');
-      appToast.success(`Saída às ${exitTime} · ${worked.total}h · R$ ${cache.toLocaleString('pt-BR')}`);
+      // Com os valores ocultos, o aviso não mostra o cachê (conselho 03/12).
+      appToast.success(`Saída às ${exitTime} · ${worked.total}h${isVisible ? ` · R$ ${cache.toLocaleString('pt-BR')}` : ''}`);
       onRefresh?.();
     } catch (err) {
       console.error(err);

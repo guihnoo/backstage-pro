@@ -13,7 +13,7 @@ import {
   parseISO,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getEventCacheAmount } from '@/lib/eventFinance';
+import { getEventCacheAmount, isReceivableEvent } from '@/lib/eventFinance';
 import { getEventStatus } from '@/components/utils/dateUtils';
 
 const WEEKDAYS = [
@@ -154,15 +154,20 @@ export default function AllAccessCalendar({
               const isRowStart = col === 0;
               const isRowEnd = col === 6;
 
+              // Cores que batem com a legenda (conselho 03/12): rosa só para "a receber" de verdade
+              // (já terminou e não foi pago); trabalho ainda por confirmar fica amarelo-claro.
               if (topEvent.payment_status === 'paid') {
                 barColor = '#5a5a5a';
                 barTextColor = '#ffffff';
+              } else if (isReceivableEvent(topEvent)) {
+                barColor = '#ff2e88';
+                barTextColor = '#0a0a0a';
               } else if (topEvent.status === 'confirmed') {
                 barColor = '#ffd400';
                 barTextColor = '#0a0a0a';
               } else {
-                barColor = '#ff2e88';
-                barTextColor = '#ffffff';
+                barColor = '#fff0a0';
+                barTextColor = '#0a0a0a';
               }
 
               // Multi-day continuous bar geometry
@@ -247,6 +252,10 @@ export default function AllAccessCalendar({
             confirmado
           </span>
           <span className="flex items-center gap-1.5">
+            <span className="w-3 h-1.5 rounded-sm bg-[#fff0a0]" />
+            a confirmar
+          </span>
+          <span className="flex items-center gap-1.5">
             <span className="w-3 h-1.5 rounded-sm bg-[#ff2e88]" />
             a receber
           </span>
@@ -290,17 +299,21 @@ export default function AllAccessCalendar({
               const evStatus = getEventStatus(ev);
               const isPaid = ev.payment_status === 'paid';
 
+              // Selo que diz a verdade (conselho 03/12): realizado e não pago = A RECEBER.
               let statusColor = '#ffd400';
               let statusLabel = 'CONFIRMADO';
               if (isPaid) {
-                statusColor = '#5a5a5a';
+                statusColor = '#8a8a8a';
                 statusLabel = 'PAGO';
-              } else if (evStatus === 'pending') {
+              } else if (evStatus === 'cancelled' || ev.status === 'cancelled') {
+                statusColor = '#5a5a5a';
+                statusLabel = 'CANCELADO';
+              } else if (isReceivableEvent(ev)) {
                 statusColor = '#ff2e88';
-                statusLabel = 'PENDENTE';
-              } else if (evStatus === 'confirmed') {
-                statusColor = '#ffd400';
-                statusLabel = 'CONFIRMADO';
+                statusLabel = 'A RECEBER';
+              } else if (evStatus === 'pending' || ev.status === 'pending') {
+                statusColor = '#fff0a0';
+                statusLabel = 'A CONFIRMAR';
               }
 
               return (
@@ -337,7 +350,7 @@ export default function AllAccessCalendar({
                         {ev.location ? ` · ${ev.location}` : ''}
                       </span>
                       <span className="font-poster text-[20px] text-white">
-                        {isVisible && amount > 0 ? formatCurrency(amount) : '•••••'}
+                        {!isVisible ? '•••••' : amount > 0 ? formatCurrency(amount) : <span className="font-tag text-[12px] text-[#888888]">sem cachê</span>}
                       </span>
                     </div>
 

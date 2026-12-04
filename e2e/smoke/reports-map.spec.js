@@ -2,7 +2,7 @@ import { test, expect } from '../helpers/test.js';
 import { seedAuth } from '../helpers/fakeAuth.js';
 import { installReportsMocks, fakeReportEventsCancelledOnly } from '../helpers/fakeReports.js';
 
-test('mapa interativo aparece em Minha turnê com eventos localizados', async ({ page }) => {
+test('mapa interativo aparece em Minha estrada com eventos localizados', async ({ page }) => {
   await installReportsMocks(page);
   await seedAuth(page);
 
@@ -11,7 +11,7 @@ test('mapa interativo aparece em Minha turnê com eventos localizados', async ({
 
   const map = page.getByTestId('brazil-visited-map');
   await expect(map).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('heading', { name: /minha turn[eê]/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /minha estrada/i })).toBeVisible();
   await expect(map.getByText(/suas cidades/i)).toBeVisible();
   await expect(map.getByRole('button', { name: /São Paulo/i })).toBeVisible();
   await expect(map.getByRole('button', { name: /Rio de Janeiro/i })).toBeVisible();
