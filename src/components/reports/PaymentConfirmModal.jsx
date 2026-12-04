@@ -84,7 +84,7 @@ export default function PaymentConfirmModal({ event, client, dailyWork = [], isO
         ...(canStoreMethod ? { payment_method: paymentMethod } : {}),
       });
 
-      appToast.success('Pagamento confirmado com sucesso!');
+      appToast.success('Pagamento recebido!', { quiet: true });
       confetti();
       onSuccess?.();
       onClose?.();

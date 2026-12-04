@@ -128,7 +128,7 @@ function BadgeCelebration({ badge, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Fechar"
-          className="absolute top-3 right-3 p-2 text-[#666666] hover:text-[#a8a8a8] transition-colors"
+          className="absolute top-3 right-3 p-2 text-[#888888] hover:text-[#a8a8a8] transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -193,7 +193,7 @@ function BadgeCard({ icon: Icon, title, description, unlocked, progress, onClick
     >
       <div
         className={`w-11 h-11 rounded-[10px] flex items-center justify-center mb-2.5 ${
-          unlocked ? 'bg-[#ffd400] text-[#0a0a0a]' : 'bg-[#0a0a0a] text-[#555555]'
+          unlocked ? 'bg-[#ffd400] text-[#0a0a0a]' : 'bg-[#0a0a0a] text-[#888888]'
         }`}
       >
         <Icon className="w-5 h-5" />
@@ -210,15 +210,15 @@ function BadgeCard({ icon: Icon, title, description, unlocked, progress, onClick
           </div>
           <div className="h-1.5 rounded-full bg-[#0a0a0a] overflow-hidden">
             <motion.div
-              className="h-full rounded-full bg-[#ffd400]"
-              initial={{ width: 0 }}
-              animate={{ width: `${pct}%` }}
+              className="h-full w-full rounded-full bg-[#ffd400] origin-left"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: Math.min(pct, 100) / 100 }}
               transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
             />
           </div>
         </div>
       ) : (
-        <p className="font-tag text-[10px] text-[#666666] mt-2">BLOQUEADA</p>
+        <p className="font-tag text-[10px] text-[#888888] mt-2">BLOQUEADA</p>
       )}
     </motion.div>
   );
@@ -546,10 +546,10 @@ export default function Goals() {
             <>
               <div className="bg-[#0a0a0a]/15 rounded-full h-2.5 overflow-hidden mt-3">
                 <motion.div
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(levelProgress, 100)}%` }}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: Math.min(levelProgress, 100) / 100 }}
                   transition={{ duration: 1, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-[#0a0a0a]"
+                  className="h-full w-full rounded-full bg-[#0a0a0a] origin-left"
                 />
               </div>
               <p className="font-tag text-[10px] font-bold mt-1.5">PRÓXIMO: {levelInfo.nextTitle?.toUpperCase()}</p>
@@ -727,9 +727,9 @@ export default function Goals() {
                       {stats.clientes_ativos} cliente{stats.clientes_ativos !== 1 ? 's' : ''}
                     </p>
                   </StatValuePulse>
-                  <p className="text-[10px] text-[#666666] mt-0.5">quem te contratou neste mês</p>
+                  <p className="text-[10px] text-[#888888] mt-0.5">quem te contratou neste mês</p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#666666] flex-shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[#888888] flex-shrink-0" />
               </motion.button>
 
               {/* Mensagem de incentivo */}
@@ -847,11 +847,11 @@ export default function Goals() {
                 {upcomingEvents.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-6 text-center">
                     <div className="w-12 h-12 rounded-full bg-[#161616] flex items-center justify-center">
-                      <Calendar className="w-5 h-5 text-[#666666]" />
+                      <Calendar className="w-5 h-5 text-[#888888]" />
                     </div>
                     <div>
                       <p className="text-sm text-[#888888]">Nenhum show agendado</p>
-                      <p className="text-xs text-[#666666] mt-0.5">Adicione eventos à sua agenda para acompanhar aqui</p>
+                      <p className="text-xs text-[#888888] mt-0.5">Adicione eventos à sua agenda para acompanhar aqui</p>
                     </div>
                     <button
                       type="button"
@@ -949,12 +949,12 @@ export default function Goals() {
 
                   return (
                     <div className="mt-4 pt-4 border-t border-[#222222]/50">
-                      <p className="text-[10px] font-tag text-[#666666] uppercase tracking-wider mb-2">
+                      <p className="text-[10px] font-tag text-[#888888] uppercase tracking-wider mb-2">
                         {new Date(year, month, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
                       </p>
                       <div className="grid grid-cols-7 text-center mb-1">
                         {['D','S','T','Q','Q','S','S'].map((d, i) => (
-                          <span key={i} className="text-[9px] font-bold text-[#555555]">{d}</span>
+                          <span key={i} className="text-[9px] font-bold text-[#888888]">{d}</span>
                         ))}
                       </div>
                       <div className="grid grid-cols-7 gap-y-0.5">
@@ -968,7 +968,7 @@ export default function Goals() {
                             <div key={dateStr} className="flex flex-col items-center py-0.5 gap-0.5">
                               <span
                                 className={`text-[10px] w-5 h-5 flex items-center justify-center rounded-full leading-none font-medium
-                                  ${isToday ? 'font-bold text-[#222222]' : isPast ? 'text-[#555555]' : 'text-[#a8a8a8]'}
+                                  ${isToday ? 'font-bold text-[#222222]' : isPast ? 'text-[#888888]' : 'text-[#a8a8a8]'}
                                 `}
                                 style={isToday ? { background: config.primaryHex } : undefined}
                               >
@@ -1007,7 +1007,7 @@ export default function Goals() {
                       <p className="text-[11px] text-[#a8a8a8] leading-tight">
                         {eventsNeededForGoal.count === 1 ? 'show' : 'shows'} para a meta de faturamento
                       </p>
-                      <p className="text-[10px] text-[#666666] mt-0.5">
+                      <p className="text-[10px] text-[#888888] mt-0.5">
                         pelo seu cachê médio de {isVisible ? formatCurrency(eventsNeededForGoal.avg) : '•••'}
                       </p>
                     </div>
@@ -1045,10 +1045,10 @@ export default function Goals() {
                           className="flex-1 h-full flex items-end min-w-0"
                         >
                           <motion.span
-                            className="block w-full rounded-t-md"
-                            initial={{ height: 0 }}
-                            animate={{ height: `${isVisible ? Math.max(m.revenue > 0 ? 3 : 1.5, (m.revenue / last12Max) * 100) : 30}%` }}
-                            transition={{ duration: 0.6, delay: i * 0.03, ease: [0.16, 1, 0.3, 1] }}
+                            className="block w-full h-full rounded-t-md origin-bottom"
+                            initial={{ scaleY: 0 }}
+                            animate={{ scaleY: (isVisible ? Math.max(m.revenue > 0 ? 3 : 1.5, (m.revenue / last12Max) * 100) : 30) / 100 }}
+                            transition={{ duration: 0.6, delay: Math.min(i, 6) * 0.03, ease: [0.16, 1, 0.3, 1] }}
                             style={{
                               background: m.isCurrent ? '#ffd400' : m.hit ? '#ffd400cc' : m.revenue > 0 ? '#4a4a4a' : '#262626',
                               outline: mesFocoKey === m.monthStr ? '2px solid #fff' : 'none',
@@ -1061,7 +1061,7 @@ export default function Goals() {
                   </div>
                   <div className="flex gap-1 mt-1.5">
                     {last12.map(m => (
-                      <span key={m.monthStr} className={`flex-1 text-center text-[9px] font-tag capitalize ${m.isCurrent ? 'text-[#ffd400] font-bold' : 'text-[#666666]'}`}>{m.label.slice(0, 3)}</span>
+                      <span key={m.monthStr} className={`flex-1 text-center text-[9px] font-tag capitalize ${m.isCurrent ? 'text-[#ffd400] font-bold' : 'text-[#888888]'}`}>{m.label.slice(0, 3)}</span>
                     ))}
                   </div>
 
@@ -1115,7 +1115,7 @@ export default function Goals() {
                   >
                     <div
                       className={`w-11 h-11 rounded-[10px] flex items-center justify-center font-poster text-[18px] flex-shrink-0 ${
-                        isCurrent ? 'bg-[#0a0a0a] text-[#ffd400]' : reached ? 'bg-[#ffd400] text-[#0a0a0a]' : 'bg-[#0a0a0a] text-[#555555]'
+                        isCurrent ? 'bg-[#0a0a0a] text-[#ffd400]' : reached ? 'bg-[#ffd400] text-[#0a0a0a]' : 'bg-[#0a0a0a] text-[#888888]'
                       }`}
                     >
                       {reached ? i + 1 : '🔒'}
@@ -1151,7 +1151,7 @@ export default function Goals() {
                   <BadgeCard key={i} {...badge} onClick={() => setSelectedBadge(badge)} />
                 ))}
               </div>
-              <p className="text-center text-xs text-[#666666] mt-5">
+              <p className="text-center text-xs text-[#888888] mt-5">
                 {badges.filter(b => b.unlocked).length} / {badges.length} conquistas desbloqueadas
               </p>
             </motion.div>
@@ -1222,7 +1222,7 @@ export default function Goals() {
                     <Ellipsis as="p" className="text-sm text-[#a8a8a8]">{selectedBadge.description}</Ellipsis>
                   </div>
                 </div>
-                <button type="button" onClick={() => setSelectedBadge(null)} className="text-[#666666] hover:text-[#a8a8a8] transition-colors shrink-0">
+                <button type="button" aria-label="Fechar" onClick={() => setSelectedBadge(null)} className="text-[#888888] hover:text-[#a8a8a8] transition-colors shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1250,10 +1250,10 @@ export default function Goals() {
                       transition={{ duration: 0.8, ease: 'easeOut' }}
                     />
                   </div>
-                  <p className="text-xs text-[#666666] pt-1">Faltam {selectedBadge.progress.max - selectedBadge.progress.value} para desbloquear.</p>
+                  <p className="text-xs text-[#888888] pt-1">Faltam {selectedBadge.progress.max - selectedBadge.progress.value} para desbloquear.</p>
                 </div>
               ) : (
-                <p className="text-sm text-[#666666] italic">🔒 Complete o desafio para desbloquear esta conquista.</p>
+                <p className="text-sm text-[#888888] italic">🔒 Complete o desafio para desbloquear esta conquista.</p>
               )}
               </div>
             </motion.div>

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, lazy, Suspense } from 'react';
+import { expensePaidBy, expenseSummary } from '@/lib/expenseControl';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { hardNavigate } from '@/lib/hardNavigate';
@@ -191,12 +192,17 @@ export default function Home() {
   );
 
   const currentMonth = today.substring(0, 7); // 'YYYY-MM'
+  // Conselho 03/12: "Sobrou no bolso" desconta o que saiu do SEU bolso no mês ("Eu paguei" e
+  // "Cliente reembolsa", que você adiantou). "Cliente pagou na hora" não saiu do seu bolso.
   const despesasMes = useMemo(
     () => (expenses || [])
       .filter(e => (e.expense_date || e.date || '').startsWith(currentMonth))
+      .filter(e => expensePaidBy(e) !== 'client_paid')
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0),
     [expenses, currentMonth]
   );
+  // Reembolsos que o cliente ainda deve (todas as datas): aparecem junto do "A receber".
+  const reembolsoPendente = useMemo(() => expenseSummary(expenses || []).aReceber, [expenses]);
 
   const isShowToday = cockpitProximo
     ? isDateBetween(
@@ -264,7 +270,7 @@ export default function Home() {
               className="inline-flex items-center gap-1.5 mt-3 h-7 px-3 rounded-full font-tag text-[11px] font-bold w-fit"
               style={{ background: '#ff2e88', color: '#0a0a0a' }}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0a0a0a] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0a0a0a] bp-live-dot" />
               {isLiveShift ? 'TURNO AO VIVO' : 'SHOW HOJE'}
             </span>
           ) : (
@@ -355,6 +361,7 @@ export default function Home() {
           <PipelineFinanceiro
             stats={cockpitStats}
             despesasMes={despesasMes}
+            reembolsoPendente={reembolsoPendente}
             isLoading={cockpitLoading}
             primaryHex="#ffd400"
             accentHex="#ff2e88"

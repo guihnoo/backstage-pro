@@ -59,7 +59,7 @@ export default function AlertasBastidao({ alerts, isLoading, primaryHex = AUTH_H
           key={alert.id}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: idx * 0.05 }}
+          transition={{ delay: Math.min(idx, 6) * 0.05 }}
           className="flex items-center gap-2 p-4 rounded-xl border border-red-500/30 bg-red-600/10 hover:bg-red-600/20 hover:border-red-500/50 transition-colors"
         >
           <button

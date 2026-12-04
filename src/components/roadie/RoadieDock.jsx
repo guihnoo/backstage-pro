@@ -145,7 +145,7 @@ export default function RoadieDock() {
                           <p className="font-bold text-[15px] leading-snug">{c.title}</p>
                           <p className="text-[13px] text-[#c8c8c8] mt-0.5">{c.body}</p>
                         </div>
-                        <button type="button" onClick={() => dispensar(c.id)} aria-label="Dispensar hoje" className="w-9 h-9 -mr-1 -mt-1 rounded-full text-[#777] flex items-center justify-center shrink-0">
+                        <button type="button" onClick={() => dispensar(c.id)} aria-label="Dispensar hoje" className="w-9 h-9 -mr-1 -mt-1 rounded-full text-[#888888] flex items-center justify-center shrink-0">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
@@ -171,7 +171,7 @@ export default function RoadieDock() {
                     onChange={(e) => setPergunta(e.target.value)}
                     placeholder="Pergunte: quem me deve? quanto ganhei em outubro?"
                     aria-label="Perguntar ao Roadie"
-                    className="flex-1 min-w-0 h-12 rounded-full bg-[#161616] border border-[#2a2a2a] px-4 text-[14px] text-white placeholder:text-[#777]"
+                    className="flex-1 min-w-0 h-12 rounded-full bg-[#161616] border border-[#2a2a2a] px-4 text-[14px] text-white placeholder:text-[#888888]"
                   />
                   <button type="submit" aria-label="Enviar pergunta ao Roadie" className="w-12 h-12 rounded-full bg-[#ffd400] text-[#0a0a0a] flex items-center justify-center shrink-0">
                     <Send className="w-5 h-5" />

@@ -237,7 +237,7 @@ export default function DailyWorkModal({ isOpen, onClose, date, event, existingW
               {timerForThisEvent && (
                 <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[#ffd400]/10 border border-[#ffd400]/30">
                   <div className="flex items-center gap-2 text-[#ffd400] text-sm">
-                    <Timer className="w-4 h-4 flex-shrink-0 animate-pulse" />
+                    <Timer className="w-4 h-4 flex-shrink-0 bp-live-dot" />
                     <span>Timer ativo: <span className="font-tag font-bold">{formatElapsed(timerElapsed)}</span></span>
                   </div>
                   <Button
@@ -279,7 +279,7 @@ export default function DailyWorkModal({ isOpen, onClose, date, event, existingW
                   {/* Atalhos rápidos de duração */}
                   {formData.entry_time && (
                     <div className="flex items-center gap-1">
-                      <Zap className="w-3 h-3 text-[#666666]" />
+                      <Zap className="w-3 h-3 text-[#888888]" />
                       {[8, 10, 12].map(h => (
                         <button
                           key={h}
@@ -366,7 +366,7 @@ export default function DailyWorkModal({ isOpen, onClose, date, event, existingW
                 </div>
               )}
               {event?.payment_model && (
-                <p className="text-[11px] text-[#666666] -mt-1">
+                <p className="text-[11px] text-[#888888] -mt-1">
                   Modelo: {event.payment_model === 'MEIO_CACHE_E_DOBRA' ? 'Meio Cache e Dobra' : 'Cachê + Horas Extras'}
                 </p>
               )}

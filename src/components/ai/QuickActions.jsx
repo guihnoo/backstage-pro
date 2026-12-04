@@ -96,7 +96,7 @@ export default function QuickActions({ onSelectAction, limit = null }) {
             key={action.id}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.2, delay: index * 0.03 }}
+            transition={{ duration: 0.2, delay: Math.min(index, 6) * 0.03 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >

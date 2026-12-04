@@ -153,7 +153,7 @@ export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCre
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={'Cole aqui a mensagem da produtora.\nEx.: Show dia 25/10, chegada 16h, das 21h às 23h, Allianz Parque - São Paulo/SP, cachê R$ 900'}
-        className="w-full rounded-xl bg-[#161616] border border-[#333333] p-3 text-sm text-white placeholder:text-[#666666] resize-none"
+        className="w-full rounded-xl bg-[#161616] border border-[#333333] p-3 text-sm text-white placeholder:text-[#888888] resize-none"
       />
       <div className="flex flex-wrap gap-2">
         {canPaste && (

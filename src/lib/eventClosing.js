@@ -10,6 +10,7 @@
  * já inclui as extras e o PDF somava de novo com a diária do perfil) e ignorava dias sem registro.
  */
 import { dedupeWorkByDay, isEstimatedWork, calculateEventReceivableAmount, getEventCacheAmount } from './eventFinance';
+import { expensePaidBy } from './expenseControl';
 import { dailyBaseValue, paymentModelOf, MODELO_HORAS_EXTRAS, isValidRegime } from './workDay';
 import { resolveMealPolicy, mealOfDay } from './mealPolicy';
 
@@ -82,7 +83,7 @@ export function buildEventClosing(event, dailyWork = [], expenses = []) {
   });
 
   // Só cobra do cliente o reembolso que ainda não foi pago.
-  const reembolsaveis = (expenses || []).filter((e) => e?.is_reimbursable && !e?.reimbursed);
+  const reembolsaveis = (expenses || []).filter((e) => expensePaidBy(e) === 'client_reimburses' && !e?.reimbursed);
   const totalDiarias = money(rows.reduce((s, r) => s + r.diaria, 0));
   const totalHorasExtras = money(rows.reduce((s, r) => s + r.horasExtras, 0));
   const totalAlimentacao = money(rows.reduce((s, r) => s + r.alimentacao, 0));

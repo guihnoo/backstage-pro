@@ -6,6 +6,7 @@ import { useEvents } from '@/lib/useEvents';
 import { useClients } from '@/lib/useClients';
 import { useDailyWork } from '@/lib/useDailyWork';
 import { useAuth } from '@/lib/authContext';
+import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNotices';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { buildPendencias, buildBaixaUpdate } from '@/lib/pendencias';
@@ -38,6 +39,7 @@ export default function Pendencias() {
   const { clients } = useClients();
   const { dailyWork, update: updateWork, refetch: refetchWork } = useDailyWork();
   const { formatCurrency, isVisible } = useFinancialVisibility();
+  const { notices: avisosCliente } = useClientPaidNotices();
   const money = (v) => (isVisible ? formatCurrency(Number(v) || 0) : '•••••');
   const today = todayLocalISO();
 
@@ -148,7 +150,7 @@ export default function Pendencias() {
         <div className="mt-3" data-testid="pendencias-progresso">
           <div className="flex justify-between text-[12px] text-[#a8a8a8]"><span>{inicio - pend.total} de {inicio} resolvidos</span></div>
           <div className="h-2 rounded-full bg-[#222] overflow-hidden mt-1">
-            <motion.div className="h-full bg-[#ffd400] rounded-full" initial={false} animate={{ width: `${((inicio - pend.total) / inicio) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+            <motion.div className="h-full w-full bg-[#ffd400] rounded-full origin-left" initial={false} animate={{ scaleX: (inicio - pend.total) / inicio }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
           </div>
         </div>
       )}
@@ -222,6 +224,11 @@ export default function Pendencias() {
                   </button>
                   {tab === 'receber' && (
                     <>
+                      {avisosCliente[it.event.id] && (
+                        <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#ffd400] text-[#0a0a0a] px-2.5 py-1 text-[11px] font-extrabold" data-testid="aviso-cliente-pagou">
+                          {clientNoticeLabel(avisosCliente[it.event.id])} · confira a conta
+                        </p>
+                      )}
                       <div className="grid grid-cols-2 gap-2 mt-2">
                         <label className="text-[11px] text-[#a8a8a8]">Valor recebido
                           <input inputMode="decimal" value={isVisible ? valorDe(it) : '•••••'} disabled={!isVisible}

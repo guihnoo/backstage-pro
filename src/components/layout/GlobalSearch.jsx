@@ -116,14 +116,14 @@ export default function GlobalSearch({ isOpen, onClose }) {
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Buscar eventos, clientes, locais…"
                 aria-label="Termo de busca"
-                className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder:font-normal placeholder:text-[#666666] text-base outline-none"
+                className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder:font-normal placeholder:text-[#888888] text-base outline-none"
                 style={{ caretColor: theme.primaryHex }}
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
               />
               {query && (
-                <button
+                <button aria-label="Limpar busca"
                   type="button"
                   onClick={() => setQuery('')}
                   className="p-1 text-[#888888] hover:text-white transition-colors"
@@ -153,14 +153,14 @@ export default function GlobalSearch({ isOpen, onClose }) {
 
               {/* Empty / hint */}
               {!hasQuery && (
-                <div className="text-center py-10 text-[#666666]">
+                <div className="text-center py-10 text-[#888888]">
                   <Search className="w-10 h-10 mx-auto mb-3 opacity-30" />
                   <p className="text-sm">Digite ao menos 2 caracteres</p>
                 </div>
               )}
 
               {hasQuery && !hasResults && (
-                <div className="text-center py-10 text-[#666666]">
+                <div className="text-center py-10 text-[#888888]">
                   <p className="text-sm">Nenhum resultado para <span className="text-[#a8a8a8]">&quot;{query}&quot;</span></p>
                 </div>
               )}
@@ -199,7 +199,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                                 <span className="text-[11px] text-[#888888]">{dateLabel}</span>
                               )}
                               {(ev.location_city || ev.location) && (
-                                <span className="text-[11px] text-[#666666] flex items-center gap-0.5">
+                                <span className="text-[11px] text-[#888888] flex items-center gap-0.5">
                                   <MapPin className="w-2.5 h-2.5" />
                                   {ev.location_city || ev.location}
                                 </span>
@@ -215,7 +215,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                               </span>
                             </div>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-[#666666] flex-shrink-0" />
+                          <ChevronRight className="w-4 h-4 text-[#888888] flex-shrink-0" />
                         </button>
                       );
                     })}
@@ -252,7 +252,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                             <p className="text-[11px] text-[#888888] truncate">{c.contact_person}</p>
                           )}
                         </div>
-                        <ChevronRight className="w-4 h-4 text-[#666666] flex-shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#888888] flex-shrink-0" />
                       </button>
                     ))}
                   </div>

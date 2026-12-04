@@ -25,7 +25,7 @@ export default function QuickStats({ stats, isLoading, primaryHex = AUTH_HERO_PR
             key={config.key}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.1 }}
+            transition={{ delay: Math.min(idx, 6) * 0.06 }}
             whileHover={{ y: -4 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => hardNavigate(config.route)}
