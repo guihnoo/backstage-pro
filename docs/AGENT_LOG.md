@@ -3404,3 +3404,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Bloqueado**: teste da 055 pediu confirmação no Supabase e não foi respondido → #34 e #37 aguardam (não mesclar o #34 antes da 055: o envio de recibos quebraria).
 - **Novos PRs**: #36 (revisões Codex corrigidas: reembolsos de todos os meses; avisos atualizam), #37 credencial do evento (migração 056 não aplicada), #38 Minha estrada + Agenda.
 - **Build**: lint ok, unit 580 ok (offlineDb conhecido), build ok, e2e Chrome (mapa 4/4, Agenda/rotas 10/10, credencial/forms 5/5, navegação/despesas/Dinheiro 16/16).
+- **04/12 (cont.)**: #38 publicado (`2c92087`, Vercel ok). PR #39 CI (GitHub Actions) verde na 1ª rodada. Revisões Codex corrigidas no #37 (seção atualiza na hora; tela cheia como diálogo Radix) e no #38 (totais com shows sem cidade; cidade por estado). #34/#37 seguem esperando 055/056.

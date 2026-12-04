@@ -198,6 +198,8 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - **PR #38** (Minha estrada): ano, recebido/a receber por cidade, km da cidade base, mais longe, lista e mapa com a mesma conta (`roadStats.js`); Agenda com cores/selos que batem com a legenda; aviso da saída respeita valores ocultos.
 - **Esperando confirmação no Supabase**: migração **055** (bucket privado, PR #34) e **056** (credencial, PR #37). O pedido de confirmação de 04/12 03:40 ficou sem resposta.
 - **PR #37** (Credencial do evento): foto guardada no trabalho (câmera ou galeria), "Mostrar credencial" em tela cheia branca, sem internet (Cache Storage), botão no Início, IA só ao tocar "Preencher com IA".
+- **CI (PR #39)**: GitHub Actions grátis em cada PR — lint, unidade, build e orçamento de peso (`scripts/perf-budget.mjs`: JS inicial 218,5 KB gz ≤ 230; CSS 19,4 ≤ 30). Para travar o merge: ligar "Require status checks" na `main` (CI / verificar).
+- **#38 publicado** (Minha estrada + Agenda).
 - Decisões do conselho: reembolso fica fora do faturamento (aparece separado no A receber); "Sobrou no bolso" = recebido − (Eu paguei + Cliente reembolsa).
 
 ### 2026-12-02 — Segurança (PRs #33 e #34) + manual do conselho (Claude Code — **não publicado**)
