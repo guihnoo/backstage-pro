@@ -124,7 +124,7 @@ export async function disableServiceWorkerForE2E(page) {
  * o app mostra "Sem internet" e manda as gravações para a fila offline (05/12/2026).
  */
 export async function installConnectivityMock(page) {
-  await page.route(/\/rest\/v1\/?(\?.*)?$/, (route) => route.fulfill({ status: 401, body: '' }));
+  await page.route((url) => /^\/rest\/v1\/?$/.test(url.pathname), (route) => route.fulfill({ status: 401, body: '' }));
 }
 
 export async function seedAuth(page, profileOverrides) {
