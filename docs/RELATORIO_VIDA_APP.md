@@ -202,7 +202,11 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - **Revisão completa #37**: aprovado; corrigido em `9b253da` — zoom alcança a foto toda; apagar trabalho apaga a foto da credencial (servidor e celular); falha ao gravar apaga a foto recém-enviada; código sem uso removido.
 - **Testes**: vitest 589 (#34) / 595 (#37), eslint 0, build e orçamento ok, CI verde. e2e Chrome: 151 ok; **8 falham igual na `main`** (Agenda horas ontem/amanhã, equipamento, despesa reembolso, CHEGUEI, ponto, quilometragem — rodado às 02:30, suspeita de horário/virada de dia) → backlog.
 - **PR #41** (`f54c4cc`): Codex no #40 achou 2 pontos médios, corrigidos e revisados (independente + Codex sem achados) — migração apaga o público antes de trocar a linha (falha entra de novo na próxima rodada; religar também apaga); link de fechamento não sai sem a NF-e (erro claro). Função `migrar-arquivos-privados` v2 publicada.
-- **Falta (precisa do Guih presente)**: aplicar 056 → merge #37; rodar `migrar-arquivos-privados` (dry_run, depois de verdade, e uma 2ª passada dias depois); advisors.
+- **09:24 — Guih autorizou**: 056 testada (transação desfeita: colunas ok, grava endereço do dono, recusa de outro usuário) e aplicada → **PR #37 no ar** (`99e4b29`, Vercel Production ok).
+- **Arquivos antigos migrados**: dry_run = 13 (7 NF-e + 6 recibos, todos do dono do app); rodada real: 13 movidos, 0 falhas, 0 links de fechamento afetados. Conferido no banco: 13 linhas com link privado, 13 arquivos no `privado`, 0 cópias públicas. No app logado: recibo abre por link assinado (200, image/jpeg); link público antigo e privado sem login não abrem.
+- **Advisors**: sem aviso novo (os mesmos de antes, já analisados na 054).
+- **Ruído nos logs**: `HEAD /rest/v1/` 401 a cada 30 s vem da checagem de conexão do app (`checkSupabaseReachable` trata 401 como "online"); esperado. Opcional: mandar `apikey` para limpar o log.
+- **Ainda vale**: rodar `migrar-arquivos-privados` de novo daqui a alguns dias (pega link antigo regravado por formulário aberto/offline).
 - **Backlog da revisão (opcional)**: GIF não sobe na pasta privada; link de fechamento sem NF-e quando o link assinado falha (avisar o técnico); testar abrir NF-e no iPhone instalado.
 
 ### 2026-12-04 — Publicações + decisões do conselho (Claude Code — "AUTORIZO PUBLICAR", decisões ficam com o conselho)
