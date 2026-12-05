@@ -160,10 +160,11 @@ Deno.serve(async (req) => {
             // Antes de trocar a linha: se falhar, nada muda e o link de fechamento continua abrindo.
             r.links_fechamento = (r.links_fechamento ?? 0) + await refreshClosingSnapshots(svc, oldUrl, path);
           }
-          if (!relink) {
+          {
             // Outras linhas podem apontar para o mesmo arquivo (ex.: duplicado): só apaga se ninguém mais usa.
             // A última linha a ser migrada apaga. Apagar ANTES de trocar a linha: se falhar, a linha continua
-            // com o link público e entra de novo na próxima rodada.
+            // com o link público e entra de novo na próxima rodada. Também ao religar: se o download do
+            // público falhou por instabilidade, a cópia pública não fica esquecida (apagar o que não existe não dá erro).
             const { count: others, error: cntErr } = await svc.from(table).select('id', { count: 'exact', head: true })
               .eq(column, oldUrl).neq('id', row.id);
             if (cntErr) throw cntErr;

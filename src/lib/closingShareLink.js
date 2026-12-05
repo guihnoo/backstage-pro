@@ -126,7 +126,7 @@ export async function createClosingShareLink(params, { client: sb, origin = '', 
   if (data?.nfe?.fileUrl && isPrivateFileUrl(data.nfe.fileUrl)) {
     const signed = await resolveFileUrl(data.nfe.fileUrl, { client: supa, expiresIn: Math.max(1, dias) * 86400 });
     // Sem o link da nota, o cliente receberia o fechamento sem a NF-e e ninguém saberia: melhor parar.
-    if (!signed) throw new Error('Não deu para anexar a NF-e ao link agora. Confira a internet e tente de novo.');
+    if (!signed) throw new Error('Não deu para anexar a NF-e ao link agora. Confira a internet e tente de novo; se continuar, anexe a NF-e de novo.');
     data.nfe.fileUrl = signed;
   }
   const { data: token, error } = await supa.rpc('criar_link_fechamento', {
