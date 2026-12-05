@@ -100,4 +100,15 @@ describe('closingShareLink', () => {
     expect(snapshot.nfe.fileUrl).toContain('token=t');
     expect(snapshot.nfe.fileUrl).not.toContain('/authenticated/');
   });
+
+  it('se o link da NF-e privada falhar, não cria o link de fechamento sem a nota', async () => {
+    const rpc = vi.fn();
+    const createSignedUrl = vi.fn().mockResolvedValue({ data: null, error: { message: 'jwt expired' } });
+    const client = { rpc, storage: { from: vi.fn(() => ({ createSignedUrl })) } };
+    await expect(createClosingShareLink(
+      { event: { id: 'ev-1', start_date: '2026-10-15', nfe_arquivo_url: 'https://x.supabase.co/storage/v1/object/authenticated/privado/U/nfe/n.pdf' } },
+      { client, origin: 'https://a' }
+    )).rejects.toThrow(/NF-e/);
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });

@@ -124,7 +124,10 @@ export async function createClosingShareLink(params, { client: sb, origin = '', 
   const data = buildClosingShareData(params);
   // NF-e no bucket privado: o cliente recebe um link assinado que vence junto com o fechamento.
   if (data?.nfe?.fileUrl && isPrivateFileUrl(data.nfe.fileUrl)) {
-    data.nfe.fileUrl = await resolveFileUrl(data.nfe.fileUrl, { client: supa, expiresIn: Math.max(1, dias) * 86400 });
+    const signed = await resolveFileUrl(data.nfe.fileUrl, { client: supa, expiresIn: Math.max(1, dias) * 86400 });
+    // Sem o link da nota, o cliente receberia o fechamento sem a NF-e e ninguém saberia: melhor parar.
+    if (!signed) throw new Error('Não deu para anexar a NF-e ao link agora. Confira a internet e tente de novo.');
+    data.nfe.fileUrl = signed;
   }
   const { data: token, error } = await supa.rpc('criar_link_fechamento', {
     p_event_id: params?.event?.id,
