@@ -118,7 +118,17 @@ export async function disableServiceWorkerForE2E(page) {
   });
 }
 
+/**
+ * Checagem de conexão do app (HEAD /rest/v1/): o servidor real responde 401 e o app entende "online".
+ * Simular aqui deixa todo teste igual em qualquer rede — sem isso, numa rede sem acesso ao Supabase
+ * o app mostra "Sem internet" e manda as gravações para a fila offline (05/12/2026).
+ */
+export async function installConnectivityMock(page) {
+  await page.route((url) => /^\/rest\/v1\/?$/.test(url.pathname), (route) => route.fulfill({ status: 401, body: '' }));
+}
+
 export async function seedAuth(page, profileOverrides) {
+  await installConnectivityMock(page);
   await installProfileMock(page, fakeProfile(profileOverrides || {}));
   await disableServiceWorkerForE2E(page);
   // goto /login primeiro para que o Supabase inicialize sem sessão;

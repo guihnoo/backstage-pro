@@ -3415,3 +3415,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Pendente**: 056 + merge #37; migração dos arquivos antigos (dry_run primeiro); advisors.
 - **05/12 (cont.)**: PR #41 publicado (`f54c4cc`) com as 2 correções do Codex no #40 + 2 ajustes da revisão independente; `migrar-arquivos-privados` v2 no ar. #37 atualizado com a `main`.
 - **05/12 09:24 (autorizado)**: 056 aplicada; PR #37 mergeado (`99e4b29`), Vercel Production ok; `migrar-arquivos-privados`: 13 arquivos (7 NF-e + 6 recibos, todos do dono) movidos, 0 falhas, conferido no banco e no app; advisors sem novidade.
+### 2026-12-05 (manhã) — e2e todo verde (Claude Code)
+- **Arquivos**: `e2e/helpers/{dbSchema,fakeAuth,fakeDb,dataMocks}.js`, `e2e/regression/equipamento.spec.js`, `e2e/smoke/bottom-nav-navigation.spec.js`, docs.
+- **Causa**: esquema dos testes sem `expenses.paid_by`; checagem de conexão sem simulação (app "offline" nos testes); 2 esperas curtas. App sem defeito.
+- **Build**: e2e 159/159 (1 pulado), eslint 0.
