@@ -3414,3 +3414,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Build**: vitest 589/595 ok, eslint 0, build ok, orçamento ok, CI verde; e2e 151 ok, 8 falhas iguais na `main` (antigas).
 - **Pendente**: 056 + merge #37; migração dos arquivos antigos (dry_run primeiro); advisors.
 - **05/12 (cont.)**: PR #41 publicado (`f54c4cc`) com as 2 correções do Codex no #40 + 2 ajustes da revisão independente; `migrar-arquivos-privados` v2 no ar. #37 atualizado com a `main`.
+- **05/12 09:24 (autorizado)**: 056 aplicada; PR #37 mergeado (`99e4b29`), Vercel Production ok; `migrar-arquivos-privados`: 13 arquivos (7 NF-e + 6 recibos, todos do dono) movidos, 0 falhas, conferido no banco e no app; advisors sem novidade.
