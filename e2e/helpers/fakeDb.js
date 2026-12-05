@@ -143,7 +143,10 @@ export async function installFakeDb(page, seed = richSeed()) {
     const req = route.request();
     const url = new URL(req.url());
     const m = url.pathname.match(/\/rest\/v1\/(rpc\/)?([^/]+)/);
-    if (!m) return route.fallback();
+    // Checagem de conexão do app (HEAD /rest/v1/): o servidor real responde 401 e o app entende
+    // "online". Responder aqui deixa o teste igual em qualquer rede (antes ia para a internet e,
+    // numa rede sem acesso ao Supabase, o app achava que estava offline e não gravava).
+    if (!m) return route.fulfill({ status: 401, body: '' });
     const [, isRpc, table] = m;
     if (table === 'profiles') return route.fallback();
     if (isRpc) return route.fulfill({ status: 200, contentType: 'application/json', body: 'null' });

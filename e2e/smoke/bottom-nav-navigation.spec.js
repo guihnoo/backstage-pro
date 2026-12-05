@@ -61,8 +61,13 @@ test('apos FAB novo evento, nav continua funcionando sem refresh', async ({ page
   await page.getByRole('button', { name: /novo trabalho/i }).click();
   await expect(page).toHaveURL(/\/calendar/, { timeout: 15_000 });
   await expect(page.getByRole('dialog').first()).toBeVisible({ timeout: 15_000 });
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByRole('heading', { name: /novo trabalho/i })).toBeVisible({ timeout: 15_000 });
+  // Esc logo no instante em que a janela termina de abrir pode chegar antes de ela ouvir o teclado
+  // (05/12: com o app "online" nos testes, oscilava 1 em 3). Uma pessoa aperta de novo; o teste também.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 1_500 });
+  }).toPass({ timeout: 10_000 });
 
   await openMaisAndNavigate(page, /^clientes$/i, /\/clients/);
   await expectPageShell(page, (p) =>

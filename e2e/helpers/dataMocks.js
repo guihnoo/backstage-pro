@@ -90,6 +90,12 @@ export async function installDataMocks(page) {
     const url = route.request().url();
     const method = route.request().method();
 
+    // Checagem de conexão (HEAD /rest/v1/): igual ao servidor real, 401 = online (ver fakeAuth).
+    if (/\/rest\/v1\/?$/.test(new URL(url).pathname)) {
+      await route.fulfill({ status: 401, body: '' });
+      return;
+    }
+
     if (url.includes('/profiles')) {
       await route.continue();
       return;

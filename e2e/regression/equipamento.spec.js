@@ -50,6 +50,8 @@ test.describe('equipamento', () => {
     await eq.getByRole('checkbox', { name: 'Mesa de luz' }).click();
     await expect(eq).toContainText('1/1 voltou');
 
+    // A tela muda na hora e a gravação sai logo depois: espera a última gravação chegar.
+    await expect.poll(() => gravados.filter((g) => g?.equipment_items).at(-1)?.equipment_items?.[0]?.returned, { timeout: 10_000 }).toBe(true);
     const ultimo = gravados.filter((g) => g?.equipment_items).at(-1);
     expect(ultimo.equipment_items).toEqual([
       expect.objectContaining({ text: 'Mesa de luz', packed: true, returned: true }),

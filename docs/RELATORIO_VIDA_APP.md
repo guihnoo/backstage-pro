@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-05 (manhã) — Os 8 testes de navegador que falhavam: todos eram dos testes, não do app
+- `e2e/helpers/dbSchema.js`: faltava `expenses.paid_by` (migração 050) → testes de despesa/quilometragem achavam que o banco recusaria. Conferido de novo contra o banco: era a única diferença.
+- Checagem de conexão (`HEAD /rest/v1/`) ia para a internet de verdade; numa rede sem acesso ao Supabase o app ficava "Sem internet" e mandava horas/CHEGUEI para a fila offline. Agora `fakeAuth` (`installConnectivityMock`), `fakeDb` e `dataMocks` respondem 401 como o servidor real.
+- `equipamento.spec.js`: conferia a gravação antes de ela sair (tela muda na hora) → espera a última gravação.
+- `bottom-nav-navigation.spec.js`: Esc no instante em que o Novo trabalho abre podia chegar cedo → espera o título e repete o Esc se precisar. Diagnóstico: a janela fecha e não reabre (6/6).
+- Resultado: e2e **159 passaram** (1 pulado de propósito), 0 falhas.
+
 ### 2026-12-05 — Pasta privada no ar + revisão completa antes de publicar (Claude Code — "PODE APLICAR… TEM Q SER REVISADO POR COMPLETO")
 - **Regra nova**: toda publicação passa por revisão completa e independente antes do merge — `AGENTS.md` § Publicação e `.claude/CONSELHO.md`.
 - **Banco**: migração `055_arquivos_privados` aplicada (testada antes numa transação desfeita). 056 ainda **não** aplicada.
