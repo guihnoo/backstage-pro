@@ -102,17 +102,17 @@ export default function CredentialFullscreen({ event, onClose }) {
         </button>
       )}
 
-      <div className="flex-1 min-h-0 overflow-auto flex items-center justify-center px-2" style={{ touchAction: 'pinch-zoom pan-x pan-y' }}>
+      <div className="flex-1 min-h-0 overflow-auto flex px-2" style={{ touchAction: 'pinch-zoom pan-x pan-y' }}>
         {src ? (
           <img
             src={src}
             alt="Foto da credencial"
             onClick={() => setZoom((z) => !z)}
-            className={zoom ? 'max-w-none w-[200%]' : 'max-w-full max-h-full object-contain'}
+            className={zoom ? 'm-auto max-w-none w-[200%]' : 'm-auto max-w-full max-h-full object-contain'}
             draggable={false}
           />
         ) : (
-          <div className="text-center px-6">
+          <div className="m-auto text-center px-6">
             <WifiOff className="w-8 h-8 mx-auto mb-2" />
             <p className="font-bold">Abrindo a credencial…</p>
             <p className="text-sm text-[#444] mt-1">Sem internet e sem cópia no celular, ela não abre. Abra uma vez com internet antes do show.</p>

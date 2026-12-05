@@ -32,7 +32,13 @@ export async function saveEventCredential(event, file, updateEvent) {
   if (!event?.id) throw new Error('Salve o trabalho antes de guardar a credencial.');
   const { file_url: url } = await uploadUserFile(file, { folder: 'credenciais' });
   const old = event.credential_url;
-  await updateEvent(event.id, { credential_url: url, credential_updated_at: new Date().toISOString() });
+  try {
+    await updateEvent(event.id, { credential_url: url, credential_updated_at: new Date().toISOString() });
+  } catch (err) {
+    // Não deixa a foto nova perdida no servidor se o trabalho não aceitou a gravação.
+    await removeStoredFile(url).catch(() => {});
+    throw err;
+  }
   // A cópia do celular passa a ser a nova; a antiga sai do servidor (não há UPDATE no bucket).
   await cacheCredential(event.id, url).catch(() => {});
   if (old && old !== url) await removeStoredFile(old).catch(() => {});
@@ -44,6 +50,16 @@ export async function removeEventCredential(event, updateEvent) {
   if (!event?.id || !event.credential_url) return;
   await updateEvent(event.id, { credential_url: null, credential_updated_at: new Date().toISOString() });
   await removeStoredFile(event.credential_url).catch(() => {});
+  await forgetCachedCredential(event.id).catch(() => {});
+}
+
+/**
+ * O trabalho foi apagado: a foto da credencial sai do servidor e do celular.
+ * Não mexe no banco (a linha já não existe). Falhas não travam o apagar.
+ */
+export async function discardEventCredential(event) {
+  if (!event?.id) return;
+  if (event.credential_url) await removeStoredFile(event.credential_url).catch(() => {});
   await forgetCachedCredential(event.id).catch(() => {});
 }
 
@@ -101,36 +117,4 @@ export async function forgetCachedCredential(eventId) {
   if (!api) return;
   const cache = await api.open(CREDENTIAL_CACHE);
   await cache.delete(cacheKey(eventId));
-}
-
-/** Ao sair da conta: nenhuma credencial fica no celular. */
-export async function clearCredentialCache() {
-  const api = cacheApi();
-  if (!api) return;
-  try { await api.delete(CREDENTIAL_CACHE); } catch { /* sem Cache Storage */ }
-}
-
-/**
- * Guarda no celular as credenciais dos shows de hoje até depois de amanhã,
- * para abrirem sem internet na entrada. Chamado quando o app abre com internet.
- */
-export async function prefetchUpcomingCredentials(events = [], today) {
-  if (!today || typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
-  const limit = new Date(`${today}T00:00:00`);
-  limit.setDate(limit.getDate() + 2);
-  const lastDay = limit.toISOString().slice(0, 10);
-  let n = 0;
-  for (const ev of events || []) {
-    if (!hasCredential(ev)) continue;
-    const start = String(ev.start_date || '').slice(0, 10);
-    const end = String(ev.end_date || start).slice(0, 10);
-    if (!start || end < today || start > lastDay) continue;
-    const have = await cachedCredentialUrl(ev.id, ev.credential_url);
-    if (have) {
-      URL.revokeObjectURL(have);
-      continue;
-    }
-    if (await cacheCredential(ev.id, ev.credential_url)) n += 1;
-  }
-  return n;
 }

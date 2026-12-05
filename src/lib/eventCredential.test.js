@@ -1,9 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('./supabase', () => ({ supabase: {} }));
+const removeMock = vi.fn(async () => ({ error: null }));
+vi.mock('./supabase', () => ({
+  supabase: {
+    auth: { getUser: async () => ({ data: { user: { id: 'u' } } }) },
+    storage: { from: () => ({ remove: removeMock }) },
+  },
+}));
 vi.mock('./uploadFile', () => ({ uploadUserFile: vi.fn() }));
 
-const { hasCredential, credentialIsForToday, saveEventCredential } = await import('./eventCredential');
+const { hasCredential, credentialIsForToday, saveEventCredential, discardEventCredential } = await import('./eventCredential');
 const { uploadUserFile } = await import('./uploadFile');
 
 describe('credencial do evento', () => {
@@ -33,5 +39,24 @@ describe('credencial do evento', () => {
 
   it('não guarda sem o trabalho salvo', async () => {
     await expect(saveEventCredential({}, new Blob(['x']), vi.fn())).rejects.toThrow(/salve o trabalho/i);
+  });
+
+  it('se o trabalho não aceitar a gravação, apaga a foto que acabou de subir', async () => {
+    removeMock.mockClear();
+    uploadUserFile.mockResolvedValueOnce({ file_url: 'https://h/storage/v1/object/authenticated/privado/u/credenciais/n2.jpg' });
+    const update = vi.fn(async () => { throw new Error('sem rede'); });
+    await expect(saveEventCredential({ id: 'ev1' }, new Blob(['x'], { type: 'image/png' }), update)).rejects.toThrow('sem rede');
+    expect(removeMock).toHaveBeenCalledWith(['u/credenciais/n2.jpg']);
+  });
+
+  it('trabalho apagado: a foto sai do servidor (só da própria pasta)', async () => {
+    removeMock.mockClear();
+    await discardEventCredential({ id: 'ev1', credential_url: 'https://h/storage/v1/object/authenticated/privado/u/credenciais/a.jpg' });
+    expect(removeMock).toHaveBeenCalledWith(['u/credenciais/a.jpg']);
+    removeMock.mockClear();
+    await discardEventCredential({ id: 'ev2', credential_url: 'https://h/storage/v1/object/authenticated/privado/outro/credenciais/a.jpg' });
+    expect(removeMock).not.toHaveBeenCalled();
+    await discardEventCredential({ id: 'ev3' });
+    expect(removeMock).not.toHaveBeenCalled();
   });
 });
