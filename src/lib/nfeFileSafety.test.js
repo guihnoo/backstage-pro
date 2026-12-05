@@ -65,3 +65,28 @@ describe('Preservação do PDF de NF', () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('NF-e no bucket privado', () => {
+  const priv = 'https://example.test/storage/v1/object/authenticated/privado/A/nfe/new.pdf';
+  it('grava o endereço privado e apaga o PDF antigo no bucket certo', async () => {
+    const trace = [];
+    const storage = { upload: vi.fn(async () => ({ data: { path: 'A/nfe/new.pdf' } })) };
+    const removers = { backstage: { remove: vi.fn(async () => { trace.push('remove-backstage'); return { error: null }; }) } };
+    const update = vi.fn(async (patch) => patch);
+    const res = await replaceNFeFile({
+      storage, toUrl: () => priv, removeStorage: (b) => removers[b],
+      update, file: { name: 'n.pdf' }, userId: 'A', eventId: 'e', previousUrl, patch: {},
+    });
+    expect(res.url).toBe(priv);
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ nfe_arquivo_url: priv }));
+    expect(trace).toEqual(['remove-backstage']);
+    expect(removers.backstage.remove).toHaveBeenCalledWith(['A/nfe/old.pdf']);
+  });
+  it('remove PDF privado só do próprio usuário', async () => {
+    const remove = vi.fn(async () => ({ error: null }));
+    await removePreviousNFe(() => ({ remove }), priv, 'B');
+    expect(remove).not.toHaveBeenCalled();
+    await removePreviousNFe(() => ({ remove }), priv, 'A');
+    expect(remove).toHaveBeenCalledWith(['A/nfe/new.pdf']);
+  });
+});

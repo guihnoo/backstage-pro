@@ -9,22 +9,23 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const BUCKET = 'backstage';
+// Arquivos ficam no público "backstage" (logos, fotos de perfil, antigos) e no "privado" (recibos, notas, fotos).
+const BUCKETS = ['backstage', 'privado'];
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function listAllFiles(svc: any, prefix: string): Promise<string[]> {
+async function listAllFiles(svc: any, bucket: string, prefix: string): Promise<string[]> {
   const paths: string[] = [];
-  const { data, error } = await svc.storage.from(BUCKET).list(prefix, { limit: 1000 });
+  const { data, error } = await svc.storage.from(bucket).list(prefix, { limit: 1000 });
   if (error || !data) return paths;
   for (const item of data) {
     const full = `${prefix}/${item.name}`;
     // Pasta não tem id; arquivo tem
     if (item.id) paths.push(full);
-    else paths.push(...await listAllFiles(svc, full));
+    else paths.push(...await listAllFiles(svc, bucket, full));
   }
   return paths;
 }
@@ -46,9 +47,13 @@ Deno.serve(async (req) => {
 
   try {
     // 1. Fotos, recibos e notas enviados pelo usuário
-    const files = await listAllFiles(svc, user.id);
-    for (let i = 0; i < files.length; i += 100) {
-      await svc.storage.from(BUCKET).remove(files.slice(i, i + 100));
+    let removedFiles = 0;
+    for (const bucket of BUCKETS) {
+      const files = await listAllFiles(svc, bucket, user.id);
+      for (let i = 0; i < files.length; i += 100) {
+        await svc.storage.from(bucket).remove(files.slice(i, i + 100));
+      }
+      removedFiles += files.length;
     }
 
     // 2. Acesso ao Google Agenda: revoga no Google (melhor esforço)
@@ -67,7 +72,7 @@ Deno.serve(async (req) => {
     const { error } = await svc.auth.admin.deleteUser(user.id);
     if (error) throw error;
 
-    return json({ success: true, removed_files: files.length });
+    return json({ success: true, removed_files: removedFiles });
   } catch (err) {
     console.error('[delete-account]', err);
     return json({ success: false, error: 'Não deu para excluir a conta agora. Tente de novo em instantes ou fale com o suporte.' }, 500);

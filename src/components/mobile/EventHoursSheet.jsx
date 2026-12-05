@@ -22,6 +22,7 @@ import EventHeading from '@/components/events/EventHeading';
 import { computeWorkDay, addMinutesToClock, isSameEntryExit, REGIME_POR_DIA_ATIVO, defaultDayChoice } from '@/lib/workDay';
 import DayChoicePicker from '@/components/hours/DayChoicePicker';
 import { formatHours } from '@/lib/money';
+import PrivateImage from '@/components/shared/PrivateImage';
 
 export default function EventHoursSheet({ 
   isOpen, 
@@ -600,8 +601,8 @@ export default function EventHoursSheet({
                     )}
                   </div>
                   {formData.photo_url && (
-                    <img 
-                      src={formData.photo_url} 
+                    <PrivateImage
+                      src={formData.photo_url}
                       alt="Preview" 
                       className="w-full h-32 object-cover rounded-lg border border-[#2a2a2a]"
                     />

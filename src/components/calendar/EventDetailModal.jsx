@@ -64,6 +64,7 @@ import { generatePixPayload, generatePixQrDataUrl, buildPixWhatsAppMessage } fro
 import { PIX_TYPES, detectPixKeyType, resolvePixKeyType } from '@/lib/pixKey';
 import { expensePeriodNote } from '@/lib/expensePeriod';
 import { createClosingShareLink } from '@/lib/closingShareLink';
+import { fetchFileBlob } from '@/lib/storageFiles';
 import { startTimer, getTimer, stopTimer } from '@/lib/timerStore';
 import appToast from '@/lib/appToast';
 import { copyText } from '@/lib/copyText';
@@ -627,9 +628,8 @@ export default function EventDetailModal({
           return { ...exp, receipt_data_url: exp.receipt_url };
         }
         try {
-          const resp = await fetch(exp.receipt_url);
-          if (!resp.ok) return exp;
-          const b = await resp.blob();
+          const b = await fetchFileBlob(exp.receipt_url);
+          if (!b) return exp;
           const dataUrl = await new Promise((resolve) => {
             const reader = new FileReader();
             reader.onloadend = () => resolve(String(reader.result || ''));
@@ -717,9 +717,8 @@ export default function EventDetailModal({
 
       if (event?.nfe_arquivo_url) {
         try {
-          const resp = await fetch(event.nfe_arquivo_url);
-          if (resp.ok) {
-            const nfeBlob = await resp.blob();
+          const nfeBlob = await fetchFileBlob(event.nfe_arquivo_url);
+          if (nfeBlob) {
             const nfeName = event.nfe_arquivo_nome || `NFe_${event.nfe_numero || event.nf_number || 'anexo'}.pdf`;
             const nfeFile = new File([nfeBlob], nfeName, { type: nfeBlob.type || 'application/pdf' });
             filesToShare.push(nfeFile);

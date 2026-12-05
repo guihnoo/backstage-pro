@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     // Só a pasta do próprio usuário no Storage, com o login dele e limite de tamanho.
     const file = await downloadOwnFile(supabase, user.id, image_url, {
       supabaseUrl: Deno.env.get('SUPABASE_URL') ?? '',
-      buckets: ['backstage'],
+      buckets: ['backstage', 'privado'],
       maxBytes: 8 * 1024 * 1024,
       label: 'recibo',
     });

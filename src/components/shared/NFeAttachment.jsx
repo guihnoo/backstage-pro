@@ -17,8 +17,8 @@ import { enrichCompanyById, findCompanyByCNPJ, upsertCompanyRecord } from '@/lib
 import { toast } from 'sonner';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { removePreviousNFe, replaceNFeFile, updateNFeWithLegacyFallback } from '@/lib/nfeFileSafety';
+import { openFile, PRIVATE_BUCKET, privateFileUrl } from '@/lib/storageFiles';
 
-const BUCKET = 'backstage';
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 const ACCEPT = 'application/pdf,.pdf';
 
@@ -265,7 +265,7 @@ export default function NFeAttachment({ event, client, appAmount }) {
 
       const resolvedNum = numero.trim() || currentSavedNumero || null;
       const { url: publicUrl, cleanupPending } = await replaceNFeFile({
-        storage: supabase.storage.from(BUCKET), file, userId, eventId: event.id,
+        storage: supabase.storage.from(PRIVATE_BUCKET), toUrl: privateFileUrl, removeStorage: (bucket) => supabase.storage.from(bucket), file, userId, eventId: event.id,
         previousUrl: event.nfe_arquivo_url,
         update: safeUpdateNFe,
         patch: {
@@ -319,7 +319,7 @@ export default function NFeAttachment({ event, client, appAmount }) {
         nf_issued_at: null,
         nfe_analise: null,
       });
-      const cleaned = await removePreviousNFe(supabase.storage.from(BUCKET), event.nfe_arquivo_url, authData.user.id);
+      const cleaned = await removePreviousNFe((bucket) => supabase.storage.from(bucket), event.nfe_arquivo_url, authData.user.id);
       if (!cleaned) toast.warning('Vínculo removido. A limpeza do arquivo ficou pendente.');
       setNumero('');
       setIssuedAt('');
@@ -367,12 +367,12 @@ export default function NFeAttachment({ event, client, appAmount }) {
               )}
               {hasArquivo && !isLoading && (
                 <>
-                  <a href={event.nfe_arquivo_url} target="_blank" rel="noopener noreferrer" title="Baixar PDF da NF-e">
-                    <Button type="button" size="sm" variant="outline"
-                      className="h-7 w-7 p-0 border-[#2a2a2a] text-[#c8c8c8] hover:bg-[#2a2a2a]">
-                      <Download className="w-3.5 h-3.5" />
-                    </Button>
-                  </a>
+                  <Button type="button" size="sm" variant="outline"
+                    title="Baixar PDF da NF-e" aria-label="Baixar PDF da NF-e"
+                    onClick={async () => { if (!(await openFile(event.nfe_arquivo_url))) toast.error('Não deu para abrir o PDF. Confira a internet e tente de novo.'); }}
+                    className="h-7 w-7 p-0 border-[#2a2a2a] text-[#c8c8c8] hover:bg-[#2a2a2a]">
+                    <Download className="w-3.5 h-3.5" />
+                  </Button>
                   <Button type="button" size="sm" variant="outline"
                     onClick={() => runAnalise(event.nfe_arquivo_url)}
                     title="Re-analisar com IA"

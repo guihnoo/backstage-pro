@@ -16,6 +16,7 @@ import { Ellipsis } from '@/components/ui/overflowText';
 import appToast from '@/lib/appToast';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { isPrivateFileUrl, openFile } from '@/lib/storageFiles';
 
 const TYPE_ICONS = {
   bug: Bug,
@@ -117,6 +118,7 @@ function FeedbackCard({ item, onUpdate, primaryHex }) {
           href={item.screenshot_url}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(e) => { if (isPrivateFileUrl(item.screenshot_url)) { e.preventDefault(); openFile(item.screenshot_url); } }}
           className="inline-flex items-center gap-1.5 text-xs bp-hover-primary transition-colors"
           style={{ color: primaryHex }}
         >
