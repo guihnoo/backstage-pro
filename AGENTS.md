@@ -43,7 +43,7 @@ Skills e subagentes de terceiros em `.claude/skills` e `.claude/agents`, com com
 Pedido do Guih: "sempre que fizermos publicações para o app, tem que ser revisado por completo para manter o funcionamento sem quebrar nada". Antes de todo merge na `main` (que vai direto para produção na Vercel):
 1. **Revisão independente** do PR inteiro (quem revisa não escreveu o código), com as skills `code-review-and-quality` e, se mexe em dado/arquivo/login, `differential-review`. Achado Crítico/Obrigatório é corrigido antes; Opcional vira decisão do conselho.
 2. **Verificação**: `npx vitest run --exclude src/lib/offline/offlineDb.test.js`, `npx eslint . --quiet`, `npm run build`, `node scripts/perf-budget.mjs dist` e o CI verde no head do PR.
-3. **e2e** de regressão + smoke (Chrome). Teste que falha também na `main` é anotado como problema antigo, não bloqueia.
+3. **e2e** de regressão + smoke (Chrome) — desde 05/12 roda no CI (job `navegador`) em todo PR. Teste que falha também na `main` é anotado como problema antigo, não bloqueia. Ao criar coluna no banco, atualizar `e2e/helpers/dbSchema.js`.
 4. **Banco antes do app**: migração testada numa transação desfeita, aplicada, e funções do servidor publicadas **antes** do merge que depende delas.
 5. **Conferir o destino do PR** (`base` = `main`). Em 05/12 o #34 foi mesclado num ramo antigo por engano; foi republicado pelo #40.
 6. **Depois do deploy**: status da Vercel em produção, logs do Supabase e advisors.
