@@ -19,6 +19,7 @@ test.describe('sem internet', () => {
     const show = { ...fakeEvent(), start_date: hoje, end_date: hoje, event_date: hoje };
     let semSinal = true;
     const enviados = [];
+    const tentativasSemSinal = []; // o app não deve nem tentar gravar enquanto está sem sinal
 
     // Registradas depois do seed: têm prioridade sobre as simulações gerais.
     await page.route((url) => /^\/rest\/v1\/?$/.test(url.pathname), (route) =>
@@ -31,7 +32,13 @@ test.describe('sem internet', () => {
     );
     await page.route('**/rest/v1/daily_work*', async (route) => {
       const req = route.request();
-      if (semSinal) return route.abort('internetdisconnected');
+      if (semSinal) {
+        // Gravar começa pela consulta "já tem registro hoje?" (select=id + date) e depois POST/PATCH.
+        const u = new URL(req.url());
+        const consultaDoGravar = u.searchParams.get('select') === 'id' && u.searchParams.has('date');
+        if (req.method() !== 'GET' || consultaDoGravar) tentativasSemSinal.push(req.method());
+        return route.abort('internetdisconnected');
+      }
       if (req.method() === 'POST') {
         const body = req.postDataJSON();
         enviados.push(body);
@@ -50,6 +57,7 @@ test.describe('sem internet', () => {
     await cheguei.click();
     await expect(page.getByText(/entrada às \d{2}:\d{2} guardada/i)).toBeVisible({ timeout: 10_000 });
     expect(enviados).toEqual([]);
+    expect(tentativasSemSinal).toEqual([]); // foi direto para a fila, sem tentar a internet
 
     // O sinal volta: o app confere a conexão ao ganhar foco e envia a fila.
     semSinal = false;
