@@ -3405,3 +3405,11 @@ Registro cronológico de tarefas executadas por agentes.
 - **Novos PRs**: #36 (revisões Codex corrigidas: reembolsos de todos os meses; avisos atualizam), #37 credencial do evento (migração 056 não aplicada), #38 Minha estrada + Agenda.
 - **Build**: lint ok, unit 580 ok (offlineDb conhecido), build ok, e2e Chrome (mapa 4/4, Agenda/rotas 10/10, credencial/forms 5/5, navegação/despesas/Dinheiro 16/16).
 - **04/12 (cont.)**: #38 publicado (`2c92087`, Vercel ok). PR #39 CI (GitHub Actions) verde na 1ª rodada. Revisões Codex corrigidas no #37 (seção atualiza na hora; tela cheia como diálogo Radix) e no #38 (totais com shows sem cidade; cidade por estado). #34/#37 seguem esperando 055/056.
+### 2026-12-05 — Revisão completa + pasta privada no ar (Claude Code)
+- **Pedido**: "PODE APLICAR . SEMPRE Q FIZERMOS AS PUBLICAÇÕES PARA O APP. TEM Q SER REVISADO POR COMPLETO…" (02:23).
+- **Supabase**: 055 aplicada; função `migrar-arquivos-privados` publicada (v1).
+- **Revisões independentes**: #34 e #37 aprovados; correções `99962cf` (#34) e `9b253da` (#37).
+- **Arquivos**: `supabase/functions/migrar-arquivos-privados/index.ts`, `src/lib/storageFiles.js`, `src/components/shared/PrivateImage.jsx`, `src/lib/eventCredential.js` (+test), `src/lib/useEvents.js`, `src/components/events/CredentialFullscreen.jsx`, `AGENTS.md`, `.claude/CONSELHO.md`, docs.
+- **Deploy**: PR #40 (= #34) na `main` `ce062ab`, Vercel produção ok. #34 original foi mesclado no ramo errado (sem efeito em produção).
+- **Build**: vitest 589/595 ok, eslint 0, build ok, orçamento ok, CI verde; e2e 151 ok, 8 falhas iguais na `main` (antigas).
+- **Pendente**: 056 + merge #37; migração dos arquivos antigos (dry_run primeiro); advisors.
