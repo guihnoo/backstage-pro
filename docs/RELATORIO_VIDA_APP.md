@@ -201,6 +201,7 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - **Publicado**: #34 foi mesclado por engano no ramo antigo `fix/seguranca-arquivos-ia` (sem efeito em produção); republicado pelo **PR #40** na `main` (`ce062ab`), Vercel produção ok.
 - **Revisão completa #37**: aprovado; corrigido em `9b253da` — zoom alcança a foto toda; apagar trabalho apaga a foto da credencial (servidor e celular); falha ao gravar apaga a foto recém-enviada; código sem uso removido.
 - **Testes**: vitest 589 (#34) / 595 (#37), eslint 0, build e orçamento ok, CI verde. e2e Chrome: 151 ok; **8 falham igual na `main`** (Agenda horas ontem/amanhã, equipamento, despesa reembolso, CHEGUEI, ponto, quilometragem — rodado às 02:30, suspeita de horário/virada de dia) → backlog.
+- **PR #41** (`f54c4cc`): Codex no #40 achou 2 pontos médios, corrigidos e revisados (independente + Codex sem achados) — migração apaga o público antes de trocar a linha (falha entra de novo na próxima rodada; religar também apaga); link de fechamento não sai sem a NF-e (erro claro). Função `migrar-arquivos-privados` v2 publicada.
 - **Falta (precisa do Guih presente)**: aplicar 056 → merge #37; rodar `migrar-arquivos-privados` (dry_run, depois de verdade, e uma 2ª passada dias depois); advisors.
 - **Backlog da revisão (opcional)**: GIF não sobe na pasta privada; link de fechamento sem NF-e quando o link assinado falha (avisar o técnico); testar abrir NF-e no iPhone instalado.
 

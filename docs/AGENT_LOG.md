@@ -3413,3 +3413,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Deploy**: PR #40 (= #34) na `main` `ce062ab`, Vercel produção ok. #34 original foi mesclado no ramo errado (sem efeito em produção).
 - **Build**: vitest 589/595 ok, eslint 0, build ok, orçamento ok, CI verde; e2e 151 ok, 8 falhas iguais na `main` (antigas).
 - **Pendente**: 056 + merge #37; migração dos arquivos antigos (dry_run primeiro); advisors.
+- **05/12 (cont.)**: PR #41 publicado (`f54c4cc`) com as 2 correções do Codex no #40 + 2 ajustes da revisão independente; `migrar-arquivos-privados` v2 no ar. #37 atualizado com a `main`.
