@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { MOTION, shouldPlayLanyardToday } from '@/lib/motionTokens';
 import { MapPin, ChevronRight, Navigation, CheckCircle2, Loader2, Plus } from 'lucide-react';
@@ -17,6 +17,11 @@ import { useEvents } from '@/lib/useEvents';
 import { captureEventLocationFromGps, mapsUrlForCoords } from '@/lib/eventLocation';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { getEventDisplay } from '@/lib/eventDisplay';
+import { BadgeCheck } from 'lucide-react';
+import { hasCredential, credentialIsForToday, cacheCredential, cachedCredentialUrl } from '@/lib/eventCredential';
+import { withChunkReload } from '@/lib/chunkReload';
+
+const CredentialFullscreen = lazy(withChunkReload(() => import('@/components/events/CredentialFullscreen')));
 
 // Visual "All Access": a credencial amarela do próximo show.
 const Y = '#ffd400';
@@ -68,6 +73,17 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
   const { confirmEvent, toggling } = useStatusToggle();
   const { update: updateEvent } = useEvents();
   const [locationSaving, setLocationSaving] = useState(false);
+  const [showCredential, setShowCredential] = useState(false);
+  // Próximo show com credencial: guarda a cópia no celular para abrir sem internet na entrada.
+  useEffect(() => {
+    if (!hasCredential(event) || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    let alive = true;
+    cachedCredentialUrl(event.id, event.credential_url).then((u) => {
+      if (u) URL.revokeObjectURL(u);
+      else if (alive) cacheCredential(event.id, event.credential_url);
+    });
+    return () => { alive = false; };
+  }, [event?.id, event?.credential_url]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleGpsCheckIn = async () => {
     if (!event?.id || locationSaving) return;
@@ -257,6 +273,20 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
 
       {/* Ações */}
       <div className="flex gap-2 flex-wrap">
+        {hasCredential(event) && (
+          <button
+            type="button"
+            onClick={() => setShowCredential(true)}
+            className={`min-h-[48px] px-4 rounded-full font-extrabold text-sm flex items-center gap-2 active:scale-95 transition-transform ${
+              credentialIsForToday(event, todayLocalISO()) ? 'order-first w-full justify-center' : 'border border-[#333333] text-white'
+            }`}
+            style={credentialIsForToday(event, todayLocalISO()) ? { background: '#ffffff', color: '#0a0a0a' } : undefined}
+            data-testid="home-credencial"
+          >
+            <BadgeCheck className="w-5 h-5" style={{ color: credentialIsForToday(event, todayLocalISO()) ? '#0a0a0a' : Y }} />
+            {credentialIsForToday(event, todayLocalISO()) ? 'Mostrar credencial' : 'Credencial'}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => (onViewEvent ? onViewEvent(event) : hardNavigate('/calendar'))}
@@ -305,6 +335,11 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
           </button>
         )}
       </div>
+      {showCredential && (
+        <Suspense fallback={null}>
+          <CredentialFullscreen event={event} onClose={() => setShowCredential(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

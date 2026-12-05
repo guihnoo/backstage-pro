@@ -1,4 +1,5 @@
 // Ideia #108 — foto da credencial (e "Ler com IA" da mensagem) preenche o trabalho.
+// Credencial do evento (03/12/2026): a foto fica anexada e a IA só lê ao tocar "Preencher com IA".
 // A IA (Edge Function analyze-job) é simulada; o teste confere o que o app manda e o que faz com a resposta.
 import { test, expect } from '../helpers/test.js';
 import { seedAuth } from '../helpers/fakeAuth.js';
@@ -31,6 +32,14 @@ async function abrirNovoTrabalho(page, iaResponde) {
   return { dialog, pedidos };
 }
 
+async function anexarCredencial(dialog) {
+  await dialog.getByRole('button', { name: /foto da credencial/i }).click();
+  await expect(dialog.getByTestId('credential-chooser')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /tirar foto/i })).toBeVisible();
+  await dialog.getByTestId('credential-gallery').setInputFiles({ name: 'credencial.png', mimeType: 'image/png', buffer: PNG });
+  await expect(dialog.getByTestId('credential-attached')).toBeVisible({ timeout: 10_000 });
+}
+
 const LEITURA = () => ({
   status: 200,
   body: {
@@ -53,8 +62,12 @@ test.describe('credencial e Ler com IA', () => {
       if (/\/rest\/v1\/events/.test(r.url()) && r.method() === 'POST') criado = r.postDataJSON();
     });
 
-    await dialog.getByTestId('credential-input').setInputFiles({ name: 'credencial.png', mimeType: 'image/png', buffer: PNG });
+    await anexarCredencial(dialog);
+    // Decisão 02/12: a foto não vai para a IA sozinha.
+    expect(pedidos).toHaveLength(0);
+    await dialog.getByRole('button', { name: /preencher com ia/i }).click();
     await expect(dialog.getByTestId('paste-result')).toContainText('Preenchido pela credencial', { timeout: 15_000 });
+    await expect(dialog.getByTestId('credential-attached')).toBeVisible();
 
     expect(pedidos).toHaveLength(1);
     expect(pedidos[0]).toMatchObject({ mode: 'image', mime_type: 'image/jpeg' });
@@ -86,9 +99,11 @@ test.describe('credencial e Ler com IA', () => {
 
   test('IA fora do ar: avisa e não muda nada', async ({ page }) => {
     const { dialog } = await abrirNovoTrabalho(page, () => ({ status: 500, body: { error: 'Gemini 503' } }));
-    await dialog.getByTestId('credential-input').setInputFiles({ name: 'credencial.png', mimeType: 'image/png', buffer: PNG });
+    await anexarCredencial(dialog);
+    await dialog.getByRole('button', { name: /preencher com ia/i }).click();
     await expect(page.getByText(/não deu para ler a credencial agora/i)).toBeVisible({ timeout: 15_000 });
     await expect(dialog.locator('#ef-title')).toHaveValue('');
-    await expect(dialog.getByRole('button', { name: /foto da credencial/i })).toBeVisible();
+    // A foto continua anexada para guardar no trabalho.
+    await expect(dialog.getByTestId('credential-attached')).toBeVisible();
   });
 });

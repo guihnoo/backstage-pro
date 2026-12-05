@@ -2,6 +2,7 @@
 // Num celular emprestado ou compartilhado, a próxima pessoa não pode ver trabalhos,
 // clientes ou valores de quem saiu — nem sem internet.
 import { clearUserOfflineData, getSyncQueueCount } from '@/lib/offline/offlineDb';
+import { CREDENTIAL_CACHE } from './credentialCache';
 import { clearSignedUrlCache } from '@/lib/storageFiles';
 
 // Mesmo nome do cache de API em vite.config.js (runtimeCaching).
@@ -40,6 +41,8 @@ export async function clearDeviceData(userId, { cacheStorage = globalThis.caches
   const tasks = [];
   if (userId) tasks.push(clearUserOfflineData(userId));
   if (cacheStorage?.delete) tasks.push(cacheStorage.delete(API_CACHE_NAME));
+  // Fotos das credenciais guardadas para abrir sem internet (credencial do evento).
+  if (cacheStorage?.delete) tasks.push(cacheStorage.delete(CREDENTIAL_CACHE));
   await Promise.allSettled(tasks);
   if (storage && userId) {
     for (const key of userStorageKeys(userId)) {

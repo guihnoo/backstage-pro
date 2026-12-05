@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
+import { saveEventCredential } from '@/lib/eventCredential';
 import AnimatedStatValue from '@/components/home/AnimatedStatValue';
 import { differenceInDays, parseISO, format, isValid, addWeeks, addMonths, addDays, startOfWeek } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -88,6 +89,8 @@ export default function EventForm({
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [clientQuickCreateOpen, setClientQuickCreateOpen] = useState(false);
   const [formData, setFormData] = useState(defaultState);
+  // Credencial do evento anexada no Novo trabalho: guardada no trabalho logo depois de criar.
+  const [credentialFile, setCredentialFile] = useState(null);
   const [repeatEnabled, setRepeatEnabled] = useState(false);
   const [repeatTimes, setRepeatTimes] = useState(3);
   const [repeatUnit, setRepeatUnit] = useState('weeks');
@@ -496,7 +499,16 @@ export default function EventForm({
         await updateEvent(event.id, payload);
         appToast.success('Evento atualizado', { description: 'Alterações salvas com sucesso.' });
       } else {
-        await createEvent(payload);
+        const created = await createEvent(payload);
+        if (credentialFile && created?.id) {
+          try {
+            await saveEventCredential(created, credentialFile, updateEvent);
+          } catch {
+            appToast.error('O trabalho foi criado, mas a credencial não foi guardada.', {
+              description: 'Abra o trabalho e toque em "Tirar foto" ou "Escolher da galeria".',
+            });
+          }
+        }
         if (repeatEnabled && repeatTimes > 0) {
           const addFn = repeatUnit === 'weeks' ? addWeeks : addMonths;
           const startBase = parseISO(payload.start_date);
@@ -582,6 +594,8 @@ export default function EventForm({
               onUndo={handleUndoPaste}
               onReadWithAI={handleReadWithAI}
               onCredentialPhoto={handleCredentialPhoto}
+              credentialFile={credentialFile}
+              onCredentialPick={setCredentialFile}
             />
           )}
 

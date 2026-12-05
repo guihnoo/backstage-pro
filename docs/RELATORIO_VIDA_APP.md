@@ -193,6 +193,18 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-05 — Pasta privada no ar + revisão completa antes de publicar (Claude Code — "PODE APLICAR… TEM Q SER REVISADO POR COMPLETO")
+- **Regra nova**: toda publicação passa por revisão completa e independente antes do merge — `AGENTS.md` § Publicação e `.claude/CONSELHO.md`.
+- **Banco**: migração `055_arquivos_privados` aplicada (testada antes numa transação desfeita). 056 ainda **não** aplicada.
+- **Funções**: `migrar-arquivos-privados` publicada (versão corrigida). `analyze-receipt`, `analyze-nfe` e `delete-account` já aceitavam a pasta privada desde 03/12.
+- **Revisão completa #34**: aprovado; corrigido em `99962cf` — migração religa link que voltou com arquivo já no privado, anda por cursor (falhas não travam), confere erro ao apagar o público; `PrivateImage` mostra "Abre quando voltar a internet" em vez de piscar (`useFileUrlState`).
+- **Publicado**: #34 foi mesclado por engano no ramo antigo `fix/seguranca-arquivos-ia` (sem efeito em produção); republicado pelo **PR #40** na `main` (`ce062ab`), Vercel produção ok.
+- **Revisão completa #37**: aprovado; corrigido em `9b253da` — zoom alcança a foto toda; apagar trabalho apaga a foto da credencial (servidor e celular); falha ao gravar apaga a foto recém-enviada; código sem uso removido.
+- **Testes**: vitest 589 (#34) / 595 (#37), eslint 0, build e orçamento ok, CI verde. e2e Chrome: 151 ok; **8 falham igual na `main`** (Agenda horas ontem/amanhã, equipamento, despesa reembolso, CHEGUEI, ponto, quilometragem — rodado às 02:30, suspeita de horário/virada de dia) → backlog.
+- **PR #41** (`f54c4cc`): Codex no #40 achou 2 pontos médios, corrigidos e revisados (independente + Codex sem achados) — migração apaga o público antes de trocar a linha (falha entra de novo na próxima rodada; religar também apaga); link de fechamento não sai sem a NF-e (erro claro). Função `migrar-arquivos-privados` v2 publicada.
+- **Falta (precisa do Guih presente)**: aplicar 056 → merge #37; rodar `migrar-arquivos-privados` (dry_run, depois de verdade, e uma 2ª passada dias depois); advisors.
+- **Backlog da revisão (opcional)**: GIF não sobe na pasta privada; link de fechamento sem NF-e quando o link assinado falha (avisar o técnico); testar abrir NF-e no iPhone instalado.
+
 ### 2026-12-04 — Publicações + decisões do conselho (Claude Code — "AUTORIZO PUBLICAR", decisões ficam com o conselho)
 - **No ar**: #33 (segurança 1, já estava), #32 (conselho + manual), #35 (visual All Access + motion), #36 (números certos: Sobrou no bolso só do seu bolso; "+ R$ X reembolso" no A receber; aviso "Já paguei" do cliente no Recebi? e no trabalho; página do cliente sem "R$ 40" fixo).
 - **PR #38** (Minha estrada): ano, recebido/a receber por cidade, km da cidade base, mais longe, lista e mapa com a mesma conta (`roadStats.js`); Agenda com cores/selos que batem com a legenda; aviso da saída respeita valores ocultos.

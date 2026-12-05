@@ -5,6 +5,7 @@ import { useAuth } from './authContext';
 import { syncEventToGoogleCalendar } from '@/lib/googleCalendarPush';
 import { useRealtimeRefetch } from './useRealtimeRefetch';
 import { dedupeRequest } from './requestDedupe';
+import { discardEventCredential } from './eventCredential';
 
 function normalizeCoord(value) {
   if (value === '' || value === undefined || value === null) return null;
@@ -151,6 +152,8 @@ export function useEvents() {
     if (err) throw err;
 
     setEvents((prev) => prev.filter((event) => event.id !== id));
+    // A foto da credencial (pode ter nome e documento) não fica para trás.
+    if (existing) discardEventCredential(existing);
   }, [events]);
 
   return { events, loading, error, refetch, create, update, delete: remove };

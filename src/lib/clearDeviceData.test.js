@@ -22,6 +22,7 @@ describe('clearDeviceData', () => {
     await clearDeviceData('u1', { cacheStorage, storage });
     expect(clearUserOfflineData).toHaveBeenCalledWith('u1');
     expect(cacheStorage.delete).toHaveBeenCalledWith(API_CACHE_NAME);
+    expect(cacheStorage.delete).toHaveBeenCalledWith('bp-credenciais-v1');
     expect(storage.has('backstage:profile:u1')).toBe(false);
     expect(storage.has('backstage:profile:u2')).toBe(true);
   });

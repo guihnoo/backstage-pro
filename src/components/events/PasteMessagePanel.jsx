@@ -1,11 +1,22 @@
-import { useRef, useState } from 'react';
-import { ClipboardPaste, MessageCircle, Undo2, Loader2, Sparkles, Camera } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ClipboardPaste, MessageCircle, Undo2, Loader2, Sparkles, Camera, X, BadgeCheck } from 'lucide-react';
+import { CredentialPickers } from '@/components/events/CredentialSection';
 
 // "Colar mensagem do WhatsApp" no Novo trabalho (ideia #106).
 // onApply(texto) devolve { found, clientName } do leitor; onUndo volta o formulário como estava.
 // onReadWithAI (opcional, ideia #108) lê a mesma mensagem com a IA;
 // onCredentialPhoto (opcional, ideia #108) lê a foto de uma credencial com a IA.
-export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCredentialPhoto }) {
+// credentialFile/onCredentialPick (credencial do evento, 03/12/2026): a foto fica anexada e é guardada
+// no trabalho ao salvar. A IA só lê quando o usuário toca "Preencher com IA" (decisão de 02/12).
+export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCredentialPhoto, credentialFile, onCredentialPick }) {
+  const [choosing, setChoosing] = useState(false);
+  const [preview, setPreview] = useState('');
+  useEffect(() => {
+    if (!credentialFile) { setPreview(''); return undefined; }
+    const u = URL.createObjectURL(credentialFile);
+    setPreview(u);
+    return () => URL.revokeObjectURL(u);
+  }, [credentialFile]);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
@@ -61,6 +72,43 @@ export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCre
     }
   };
 
+  const readAttachedWithAI = async () => {
+    if (!credentialFile || !onCredentialPhoto) return;
+    setPhotoLoading(true);
+    try {
+      const r = await onCredentialPhoto(credentialFile);
+      if (r?.found?.length) setResult(r);
+    } finally {
+      setPhotoLoading(false);
+    }
+  };
+
+  const attached = onCredentialPick && credentialFile ? (
+    <div className="rounded-2xl border border-[#ffd400]/40 bg-[#0a0a0a] p-3 flex gap-3 items-center" data-testid="credential-attached">
+      {preview ? <img src={preview} alt="" className="w-14 h-16 rounded-lg object-cover bg-white shrink-0" /> : null}
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-extrabold text-white flex items-center gap-1.5"><BadgeCheck className="w-4 h-4 text-[#ffd400]" /> Credencial anexada</p>
+        <p className="text-[11px] text-[#a8a8a8]">Fica guardada no trabalho ao salvar.</p>
+        {onCredentialPhoto && (
+          <button type="button" onClick={readAttachedWithAI} className="mt-1.5 h-9 px-3 rounded-full border border-[#ffd400]/50 text-[#ffd400] text-xs font-extrabold flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4" /> Preencher com IA
+          </button>
+        )}
+      </div>
+      <button type="button" onClick={() => onCredentialPick(null)} aria-label="Tirar a credencial anexada" className="w-9 h-9 rounded-full border border-[#333333] text-white flex items-center justify-center shrink-0">
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  ) : null;
+
+  const chooser = onCredentialPick && choosing && !credentialFile ? (
+    <div className="rounded-2xl border border-[#333333] bg-[#0a0a0a] p-3 space-y-2" data-testid="credential-chooser">
+      <p className="text-[12px] text-[#c8c8c8]">Foto do crachá, da pulseira ou do QR de acesso. Ela fica guardada no trabalho e abre sem internet.</p>
+      <CredentialPickers onPick={(f) => { setChoosing(false); onCredentialPick(f); }} />
+      <button type="button" onClick={() => setChoosing(false)} className="h-9 px-3 rounded-full text-[#a8a8a8] text-xs font-extrabold">Cancelar</button>
+    </div>
+  ) : null;
+
   const photoInput = onCredentialPhoto ? (
     <input
       ref={photoRef}
@@ -82,8 +130,12 @@ export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCre
     );
   }
 
+  if (chooser) return chooser;
+
   if (result && !open) {
     return (
+      <div className="space-y-2">
+      {attached}
       <div className="rounded-2xl border border-[#ffd400]/40 bg-[#ffd400]/10 p-3" role="status" data-testid="paste-result">
         <p className="text-[13px] font-extrabold text-[#ffd400]">Preenchido{result.source === 'credencial' ? ' pela credencial' : ' pela mensagem'}: {result.found.join(', ')}</p>
         {result.clientName && result.found.includes('cliente (novo)') && (
@@ -107,12 +159,15 @@ export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCre
           </button>
         </div>
       </div>
+      </div>
     );
   }
 
   if (!open) {
     return (
-      <div className={onCredentialPhoto ? 'grid grid-cols-2 gap-2' : ''}>
+      <div className="space-y-2">
+      {attached}
+      <div className={onCredentialPhoto && !attached ? 'grid grid-cols-2 gap-2' : ''}>
         <button
           type="button"
           aria-label="Colar mensagem do WhatsApp"
@@ -125,20 +180,21 @@ export default function PasteMessagePanel({ onApply, onUndo, onReadWithAI, onCre
             <span className="block text-[11px] text-[#888888]">{onCredentialPhoto ? 'Preenche sozinho' : 'O app preenche data, horário, local, cliente e cachê'}</span>
           </span>
         </button>
-        {onCredentialPhoto && (
+        {onCredentialPhoto && !attached && (
           <button
             type="button"
-            onClick={() => photoRef.current?.click()}
+            onClick={() => (onCredentialPick ? setChoosing(true) : photoRef.current?.click())}
             className="w-full rounded-2xl border border-dashed border-[#444444] bg-[#0a0a0a] px-3.5 py-3 text-left flex items-center gap-3 active:scale-[0.99]"
           >
             <Camera className="w-5 h-5 text-[#ffd400] shrink-0" />
             <span className="min-w-0">
               <span className="block text-[14px] font-extrabold text-white">Foto da credencial</span>
-              <span className="block text-[11px] text-[#888888]">A IA lê e preenche</span>
+              <span className="block text-[11px] text-[#888888]">{onCredentialPick ? 'Guarda no trabalho' : 'A IA lê e preenche'}</span>
             </span>
           </button>
         )}
         {photoInput}
+      </div>
       </div>
     );
   }
