@@ -167,7 +167,7 @@ export default function FeedbackModal({ open, onClose, primaryHex: primaryHexPro
 
               <div>
                 <p className="text-xs text-[#888888] uppercase tracking-wide mb-2">
-                  Avaliação <span className="text-[#666666] normal-case">(opcional)</span>
+                  Avaliação <span className="text-[#888888] normal-case">(opcional)</span>
                 </p>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
@@ -201,10 +201,10 @@ export default function FeedbackModal({ open, onClose, primaryHex: primaryHexPro
                   onChange={(e) => setMessage(e.target.value)}
                   rows={4}
                   placeholder="Descreva o que aconteceu ou o que você gostaria de ver no app…"
-                  className="w-full bg-[#1f1f1f] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#666666] focus:outline-none resize-none bp-focus-input"
+                  className="w-full bg-[#1f1f1f] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#888888] focus:outline-none resize-none bp-focus-input"
                   maxLength={4000}
                 />
-                <p className="text-[10px] text-[#666666] mt-1 text-right">{message.length}/4000</p>
+                <p className="text-[10px] text-[#888888] mt-1 text-right">{message.length}/4000</p>
               </div>
 
               <div>
@@ -218,7 +218,7 @@ export default function FeedbackModal({ open, onClose, primaryHex: primaryHexPro
                 {screenshotPreview ? (
                   <div className="relative rounded-xl overflow-hidden border border-[#2a2a2a]">
                     <img src={screenshotPreview} alt="Anexo" className="w-full max-h-40 object-cover" />
-                    <button
+                    <button aria-label="Remover print"
                       type="button"
                       onClick={() => {
                         setScreenshotPreview((prev) => { if (prev) URL.revokeObjectURL(prev); return null; });
@@ -242,7 +242,7 @@ export default function FeedbackModal({ open, onClose, primaryHex: primaryHexPro
                 )}
               </div>
 
-              <p className="text-[10px] text-[#666666] font-tag">
+              <p className="text-[10px] text-[#888888] font-tag">
                 Página: {location.pathname} · enviado com sua conta
               </p>
             </div>

@@ -1,5 +1,6 @@
 import './App.css';
 import { RouterProvider } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { router } from '@/routes';
 import { Toaster as SonnerToaster } from 'sonner';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -28,7 +29,8 @@ function App() {
   }
 
   return (
-    <>
+    // "Menos movimento" do celular vale em todas as telas, inclusive login e link de fechamento.
+    <MotionConfig reducedMotion="user">
       <RouterProvider router={router} useTransitions={false} />
       <PwaLiveUpdater />
       <SonnerToaster
@@ -43,7 +45,7 @@ function App() {
           },
         }}
       />
-    </>
+    </MotionConfig>
   );
 }
 

@@ -115,9 +115,9 @@ export default function EventTemplatesManager({ primaryHex }) {
                   </div>
                 ) : templates.length === 0 ? (
                   <div className="text-center py-6 space-y-2">
-                    <BookmarkPlus className="w-8 h-8 text-[#555555] mx-auto" />
+                    <BookmarkPlus className="w-8 h-8 text-[#888888] mx-auto" />
                     <p className="text-sm text-[#888888]">Nenhum template salvo</p>
-                    <p className="text-xs text-[#666666] max-w-xs mx-auto">
+                    <p className="text-xs text-[#888888] max-w-xs mx-auto">
                       Ao criar um evento na Agenda, clique em{' '}
                       <span className="text-[#a8a8a8] font-medium">&quot;Salvar como template&quot;</span>{' '}
                       para reutilizá-lo rapidamente no futuro.
@@ -181,7 +181,7 @@ export default function EventTemplatesManager({ primaryHex }) {
 
                 {/* Hint */}
                 {templates.length > 0 && (
-                  <p className="text-[10px] text-[#666666] text-center pt-1 flex items-center justify-center gap-1">
+                  <p className="text-[10px] text-[#888888] text-center pt-1 flex items-center justify-center gap-1">
                     <AlertCircle className="w-3 h-3" />
                     Para criar novos templates, use &quot;Salvar como template&quot; na Agenda
                   </p>

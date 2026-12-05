@@ -89,7 +89,7 @@ export default function AvailabilityShareModal({ open, onClose, events = [], cli
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {/* Month picker */}
           <div className="flex items-center justify-between">
-            <button
+            <button aria-label="Mês anterior"
               type="button"
               onClick={() => setViewDate(d => subMonths(d, 1))}
               className="p-1.5 rounded-lg text-[#a8a8a8] hover:text-white hover:bg-[#1f1f1f] transition-colors"
@@ -97,7 +97,7 @@ export default function AvailabilityShareModal({ open, onClose, events = [], cli
               <ChevronLeft className="w-4 h-4" />
             </button>
             <p className="text-sm font-semibold text-white">{monthLabel}</p>
-            <button
+            <button aria-label="Próximo mês"
               type="button"
               onClick={() => setViewDate(d => addMonths(d, 1))}
               className="p-1.5 rounded-lg text-[#a8a8a8] hover:text-white hover:bg-[#1f1f1f] transition-colors"

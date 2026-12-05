@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNotices';
 import PaymentConfirmModal from '@/components/reports/PaymentConfirmModal';
 import { getEventCacheAmount, calculateEventReceivableAmount, isEstimatedWork, isCancelledEvent, isDoneEvent } from '@/lib/eventFinance';
 import { buildEventClosing } from '@/lib/eventClosing';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,6 +64,7 @@ import { generatePixPayload, generatePixQrDataUrl, buildPixWhatsAppMessage } fro
 import { PIX_TYPES, detectPixKeyType, resolvePixKeyType } from '@/lib/pixKey';
 import { expensePeriodNote } from '@/lib/expensePeriod';
 import { createClosingShareLink } from '@/lib/closingShareLink';
+import { fetchFileBlob } from '@/lib/storageFiles';
 import { startTimer, getTimer, stopTimer } from '@/lib/timerStore';
 import appToast from '@/lib/appToast';
 import { copyText } from '@/lib/copyText';
@@ -120,11 +122,16 @@ function LifecycleBar({ event, hasWork, onStep }) {
               data-testid={`ciclo-${step.key}`}
               className="flex flex-col items-center gap-0.5 flex-shrink-0 min-w-[44px] min-h-[44px] justify-center rounded-lg active:scale-95 transition-transform"
             >
-              <div
-                className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all ${step.key === nextKey ? 'animate-pulse' : ''}`}
+              {/* Ciclo: a bolinha feita "estala"; a próxima dá um cutucão ao abrir (sem loop) — motion 03/12/2026. */}
+              <motion.div
+                key={step.done ? 'feito' : 'aberto'}
+                initial={step.done ? { scale: 0.6 } : step.key === nextKey ? { scale: 1 } : false}
+                animate={step.done ? { scale: [0.6, 1.15, 1] } : step.key === nextKey ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+                transition={{ duration: 0.45, delay: step.key === nextKey ? 0.5 : 0, ease: 'easeOut' }}
+                className="w-6 h-6 rounded-full flex items-center justify-center border-2 transition-colors"
                 style={{
                   backgroundColor: step.done ? step.color : 'transparent',
-                  borderColor: step.done ? step.color : '#555555',
+                  borderColor: step.done ? step.color : step.key === nextKey ? '#ffd400' : '#555555',
                 }}
               >
                 {step.done && (
@@ -132,16 +139,21 @@ function LifecycleBar({ event, hasWork, onStep }) {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 )}
-              </div>
+              </motion.div>
               <span className={`text-[10px] font-medium leading-none ${step.done ? 'text-[#e0e0e0]' : step.key === nextKey ? 'text-[#ffd400]' : 'text-[#888888]'}`}>
                 {step.label}
               </span>
             </button>
             {i < steps.length - 1 && (
-              <div
-                className="flex-1 h-0.5 mb-4 transition-colors"
-                style={{ backgroundColor: steps[i + 1].done ? step.color : '#333333' }}
-              />
+              <div className="flex-1 h-0.5 mb-4 bg-[#333333] overflow-hidden">
+                <motion.div
+                  className="h-full w-full origin-left"
+                  style={{ backgroundColor: step.color }}
+                  initial={false}
+                  animate={{ scaleX: steps[i + 1].done ? 1 : 0 }}
+                  transition={{ duration: 0.3, ease: 'easeOut' }}
+                />
+              </div>
             )}
           </span>
         ))}
@@ -262,8 +274,40 @@ export default function EventDetailModal({
   const { dailyWork, delete: deleteDailyWorkEntry } = useDailyWork();
   const { update: updateEvent } = useEvents();
   const { expenses, refetch: refetchExpenses } = useExpenses();
+  const { notices: avisosCliente } = useClientPaidNotices();
   const { settings: userSettings, upsert: upsertUserSettings } = useUserSettings();
   const [activeTab, setActiveTab] = useState(initialTab || 'resumo');
+
+  // Gaveta (conselho, 02/12/2026): no celular entra por baixo, acompanha o dedo no puxador
+  // e sai deslizando para baixo antes de fechar (o pai desmonta o componente direto).
+  const sheetRef = useRef(null);
+  const closingRef = useRef(false);
+  const reduceMotion = useReducedMotion();
+  const closeAnimated = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    const el = sheetRef.current;
+    if (!el || reduceMotion) { onClose?.(); return; }
+    const isSheet = window.matchMedia?.('(max-width: 639px)')?.matches;
+    // Mexe só na variável do Tailwind (--tw-translate-y): a centralização (-50% em x) continua valendo.
+    el.style.transition = 'transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease-in';
+    if (isSheet) el.style.setProperty('--tw-translate-y', '100%');
+    else el.style.opacity = '0';
+    window.setTimeout(() => onClose?.(), 180);
+  }, [onClose, reduceMotion]);
+  const dragSheet = useCallback((_, info) => {
+    const el = sheetRef.current;
+    if (!el) return;
+    el.style.transition = 'none';
+    el.style.setProperty('--tw-translate-y', `${Math.max(0, info.offset.y)}px`);
+  }, []);
+  const endDragSheet = useCallback((_, info) => {
+    if (info.offset.y > 90 || info.velocity.y > 600) { closeAnimated(); return; }
+    const el = sheetRef.current;
+    if (!el) return;
+    el.style.transition = 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+    el.style.setProperty('--tw-translate-y', '0px');
+  }, [closeAnimated]);
   const [activeTimer, setActiveTimer] = useState(() => getTimer());
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [sharingPDF, setSharingPDF] = useState(false);
@@ -584,9 +628,8 @@ export default function EventDetailModal({
           return { ...exp, receipt_data_url: exp.receipt_url };
         }
         try {
-          const resp = await fetch(exp.receipt_url);
-          if (!resp.ok) return exp;
-          const b = await resp.blob();
+          const b = await fetchFileBlob(exp.receipt_url);
+          if (!b) return exp;
           const dataUrl = await new Promise((resolve) => {
             const reader = new FileReader();
             reader.onloadend = () => resolve(String(reader.result || ''));
@@ -674,9 +717,8 @@ export default function EventDetailModal({
 
       if (event?.nfe_arquivo_url) {
         try {
-          const resp = await fetch(event.nfe_arquivo_url);
-          if (resp.ok) {
-            const nfeBlob = await resp.blob();
+          const nfeBlob = await fetchFileBlob(event.nfe_arquivo_url);
+          if (nfeBlob) {
             const nfeName = event.nfe_arquivo_nome || `NFe_${event.nfe_numero || event.nf_number || 'anexo'}.pdf`;
             const nfeFile = new File([nfeBlob], nfeName, { type: nfeBlob.type || 'application/pdf' });
             filesToShare.push(nfeFile);
@@ -1174,14 +1216,16 @@ export default function EventDetailModal({
 
   return (
     <>
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-top-[100%] max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:bg-[#0a0a0a]/15 [&>button:last-child]:hover:bg-[#0a0a0a]/25 [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
+    <Dialog open={true} onOpenChange={(open) => { if (!open) closeAnimated(); }}>
+      <DialogContent ref={sheetRef} className="sm:max-w-3xl h-[95dvh] max-sm:h-[92dvh] max-sm:max-h-[92dvh] max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:data-[state=open]:slide-in-from-bottom-[100%] max-sm:data-[state=open]:duration-300 max-sm:data-[state=open]:zoom-in-100 bg-[#0a0a0a] border-[#222222] text-white flex flex-col p-0 overflow-hidden bp-focus-scope [&>button:last-child]:bg-[#0a0a0a]/15 [&>button:last-child]:hover:bg-[#0a0a0a]/25 [&>button:last-child]:text-[#0a0a0a] [&>button:last-child]:opacity-100">
         <motion.div
           drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0, bottom: 0.6 }}
-          onDragEnd={(_, info) => { if (info.offset.y > 90 || info.velocity.y > 600) onClose?.(); }}
-          className="sm:hidden absolute top-0 left-0 right-0 h-6 z-20 flex justify-center items-start pt-2 cursor-grab touch-none"
+          dragElastic={0}
+          dragMomentum={false}
+          onDrag={dragSheet}
+          onDragEnd={endDragSheet}
+          className="sm:hidden absolute top-0 left-0 right-12 h-8 z-20 flex justify-center items-start pt-2 cursor-grab touch-none"
           aria-hidden="true"
           data-testid="gaveta-puxador"
         >
@@ -1207,6 +1251,12 @@ export default function EventDetailModal({
               {event.payment_status === 'paid' && (
                 <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#0a0a0a] text-white font-tag text-[10px] font-bold uppercase">
                   <CheckCircle2 className="w-3.5 h-3.5" />Pago
+                </span>
+              )}
+              {/* "Já paguei" do cliente no link de fechamento (conselho 03/12). Não marca como pago. */}
+              {event.payment_status !== 'paid' && avisosCliente[event.id] && (
+                <span className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-[#ff2e88] text-[#0a0a0a] font-tag text-[10px] font-bold uppercase" data-testid="aviso-cliente-pagou">
+                  {clientNoticeLabel(avisosCliente[event.id])}
                 </span>
               )}
             </div>
@@ -1253,19 +1303,28 @@ export default function EventDetailModal({
             <TabsList className="w-full bg-transparent h-10 p-0 gap-1.5">
               <TabsTrigger
                 value="resumo"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'resumo'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Resumo
               </TabsTrigger>
               <TabsTrigger
                 value="trabalho"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'trabalho'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Horas{eventWork.length > 0 ? ` (${eventWork.length})` : ''}
               </TabsTrigger>
               <TabsTrigger
                 value="fiscal"
-                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white data-[state=active]:bg-[#ffd400] data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
+                indicator="bp-event-tab"
+                active={activeTab === 'fiscal'}
+                indicatorClassName="bg-[#ffd400]"
+                className="flex-1 text-[13px] font-extrabold h-10 rounded-full border border-[#333333] text-white transition-colors data-[state=active]:bg-transparent data-[state=active]:border-[#ffd400] data-[state=active]:text-[#0a0a0a] data-[state=active]:shadow-none"
               >
                 Dinheiro{(event.nfe_arquivo_url || event.nfe_numero) ? ' ●' : ''}
               </TabsTrigger>
@@ -1549,7 +1608,7 @@ export default function EventDetailModal({
                               : work ? 'bg-[#ffd400]/10 border-[#ffd400]/40 text-[#ffd400]'
                               : isToday ? 'border-2 text-white hover:opacity-80'
                               : isPast ? 'bg-[#ff2e88]/10 border-[#ff2e88]/30 text-[#ff2e88] hover:bg-[#ff2e88]/20'
-                              : 'bg-[#1a1a1a] border-[#262626] text-[#666666] cursor-not-allowed'
+                              : 'bg-[#1a1a1a] border-[#262626] text-[#888888] cursor-not-allowed'
                             }`}
                             style={isToday && !work ? { borderColor: primaryHex, background: `${primaryHex}20`, color: primaryHex } : undefined}
                           >
@@ -1707,7 +1766,7 @@ export default function EventDetailModal({
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <span className="text-[10px] text-[#888888]">{EXPENSE_CATEGORY_LABELS[exp.category] || exp.category}</span>
                               {exp.date && (
-                                <span className="text-[10px] text-[#666666]">
+                                <span className="text-[10px] text-[#888888]">
                                   · {format(new Date(exp.date + 'T12:00:00'), 'dd/MM', { locale: ptBR })}
                                 </span>
                               )}
@@ -1830,7 +1889,7 @@ export default function EventDetailModal({
                           if (detected) setQuickPixType(detected);
                         }}
                         placeholder="Sua chave PIX..."
-                        className="h-11 flex-1 min-w-[150px] rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400]"
+                        className="h-11 flex-1 min-w-[150px] rounded-[12px] bg-[#161616] border border-[#333333] px-3 text-base text-white placeholder:text-[#888888] focus:outline-none focus:border-[#ffd400]"
                       />
                       <Button
                         type="button"

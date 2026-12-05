@@ -16,6 +16,7 @@ import { Ellipsis } from '@/components/ui/overflowText';
 import appToast from '@/lib/appToast';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { isPrivateFileUrl, openFile } from '@/lib/storageFiles';
 
 const TYPE_ICONS = {
   bug: Bug,
@@ -86,7 +87,7 @@ function FeedbackCard({ item, onUpdate, primaryHex }) {
             <Ellipsis as="p" className="text-sm font-semibold text-white">
               {item.user_email || 'Usuário'}
             </Ellipsis>
-            <p className="text-[10px] text-[#666666] font-tag mt-0.5">
+            <p className="text-[10px] text-[#888888] font-tag mt-0.5">
               {item.created_at
                 ? format(parseISO(item.created_at), "d MMM yyyy · HH:mm", { locale: ptBR })
                 : '—'}
@@ -117,6 +118,7 @@ function FeedbackCard({ item, onUpdate, primaryHex }) {
           href={item.screenshot_url}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(e) => { if (isPrivateFileUrl(item.screenshot_url)) { e.preventDefault(); openFile(item.screenshot_url); } }}
           className="inline-flex items-center gap-1.5 text-xs bp-hover-primary transition-colors"
           style={{ color: primaryHex }}
         >
@@ -136,7 +138,7 @@ function FeedbackCard({ item, onUpdate, primaryHex }) {
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           placeholder="Ex.: corrigir na próxima release…"
-          className="w-full bg-[#1f1f1f] border border-[#2a2a2a] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#666666] resize-none"
+          className="w-full bg-[#1f1f1f] border border-[#2a2a2a] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#888888] resize-none"
         />
         <button
           type="button"
@@ -242,10 +244,10 @@ export default function AdminFeedbacks() {
 
         {loading && items.length === 0 ? (
           <div className="py-16 flex justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-[#666666]" />
+            <Loader2 className="w-8 h-8 animate-spin text-[#888888]" />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="py-16 text-center text-[#666666] text-sm">
+          <div className="py-16 text-center text-[#888888] text-sm">
             <Inbox className="w-10 h-10 mx-auto mb-3 opacity-30" />
             Nenhum feedback neste filtro
           </div>

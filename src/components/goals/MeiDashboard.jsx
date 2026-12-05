@@ -203,14 +203,14 @@ export default function MeiDashboard({ annualRevenue = 0, loading = false, dasTy
         {/* Progress bar */}
         <div className="mt-4 h-2 rounded-full bg-[#1f1f1f] overflow-hidden">
           <motion.div
-            className="h-full rounded-full"
+            className="h-full w-full rounded-full origin-left"
             style={{ background: `linear-gradient(90deg, ${threshold.color}cc, ${threshold.color})` }}
-            initial={{ width: 0 }}
-            animate={{ width: `${pct}%` }}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: Math.min(pct, 100) / 100 }}
             transition={{ duration: 1, ease: 'easeOut' }}
           />
         </div>
-        <div className="flex justify-between text-[10px] text-[#666666] mt-1 font-tag">
+        <div className="flex justify-between text-[10px] text-[#888888] mt-1 font-tag">
           <span>R$ 0</span>
           <span>70% ({formatBRL(MEI_LIMIT * 0.7)})</span>
           <span>{formatBRL(MEI_LIMIT)}</span>
@@ -261,7 +261,7 @@ export default function MeiDashboard({ annualRevenue = 0, loading = false, dasTy
         Ver todos os pagamentos recebidos
       </button>
 
-      <p className="text-[10px] text-[#666666] text-center font-tag leading-relaxed">
+      <p className="text-[10px] text-[#888888] text-center font-tag leading-relaxed">
         Valores do MEI de {MEI_VALUES_YEAR} (limite de R$ 81.000/ano). Consulte um contador para decisões fiscais.
       </p>
     </motion.div>

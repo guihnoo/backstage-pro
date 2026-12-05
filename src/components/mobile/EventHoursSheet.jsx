@@ -22,6 +22,7 @@ import EventHeading from '@/components/events/EventHeading';
 import { computeWorkDay, addMinutesToClock, isSameEntryExit, REGIME_POR_DIA_ATIVO, defaultDayChoice } from '@/lib/workDay';
 import DayChoicePicker from '@/components/hours/DayChoicePicker';
 import { formatHours } from '@/lib/money';
+import PrivateImage from '@/components/shared/PrivateImage';
 
 export default function EventHoursSheet({ 
   isOpen, 
@@ -401,7 +402,7 @@ export default function EventHoursSheet({
                     <Label>Entrada / Saída *</Label>
                     {formData.entry_time && (
                       <div className="flex items-center gap-1">
-                        <Zap className="w-3 h-3 text-[#666666]" />
+                        <Zap className="w-3 h-3 text-[#888888]" />
                         {[8, 10, 12].map(h => (
                           <button
                             key={h}
@@ -535,7 +536,7 @@ export default function EventHoursSheet({
                   </div>
                 )}
                 {event?.payment_model && (
-                  <p className="text-[11px] text-[#666666] -mt-1">
+                  <p className="text-[11px] text-[#888888] -mt-1">
                     Modelo: {event.payment_model === 'MEIO_CACHE_E_DOBRA' ? 'Meio Cache e Dobra' : 'Cachê + Horas Extras'}
                   </p>
                 )}
@@ -600,8 +601,8 @@ export default function EventHoursSheet({
                     )}
                   </div>
                   {formData.photo_url && (
-                    <img 
-                      src={formData.photo_url} 
+                    <PrivateImage
+                      src={formData.photo_url}
                       alt="Preview" 
                       className="w-full h-32 object-cover rounded-lg border border-[#2a2a2a]"
                     />

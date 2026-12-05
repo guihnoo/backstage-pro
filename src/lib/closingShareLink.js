@@ -1,3 +1,4 @@
+import { isPrivateFileUrl, resolveFileUrl } from './storageFiles';
 import { buildEventClosing } from '@/lib/eventClosing';
 import { getCategoryLabel } from '@/lib/categoryConfig';
 import { todayLocalISO } from '@/components/utils/dateUtils';
@@ -121,6 +122,10 @@ export function buildClosingShareData({
 export async function createClosingShareLink(params, { client: sb, origin = '', dias = 30 } = {}) {
   const supa = sb || (await import('@/lib/supabase')).supabase;
   const data = buildClosingShareData(params);
+  // NF-e no bucket privado: o cliente recebe um link assinado que vence junto com o fechamento.
+  if (data?.nfe?.fileUrl && isPrivateFileUrl(data.nfe.fileUrl)) {
+    data.nfe.fileUrl = await resolveFileUrl(data.nfe.fileUrl, { client: supa, expiresIn: Math.max(1, dias) * 86400 });
+  }
   const { data: token, error } = await supa.rpc('criar_link_fechamento', {
     p_event_id: params?.event?.id,
     p_snapshot: data,

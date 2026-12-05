@@ -60,7 +60,7 @@ export default function KitEditor({ kit, onSave }) {
           onChange={(e) => setText(e.target.value)}
           placeholder="Adicionar ao kit"
           aria-label="Novo item do kit"
-          className="flex-1 min-w-0 h-10 rounded-xl bg-[#0a0a0a] border border-[#2a2a2a] px-3 text-sm text-white placeholder:text-[#666666]"
+          className="flex-1 min-w-0 h-10 rounded-xl bg-[#0a0a0a] border border-[#2a2a2a] px-3 text-sm text-white placeholder:text-[#888888]"
         />
         <button type="submit" disabled={!text.trim()} aria-label="Adicionar ao kit" className="h-10 w-10 rounded-xl bg-[#ffd400] text-[#0a0a0a] flex items-center justify-center disabled:opacity-40">
           <Plus className="w-4 h-4" />

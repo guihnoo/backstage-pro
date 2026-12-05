@@ -101,7 +101,7 @@ function ConversationItem({ conv, isActive, onSelect, onDelete, primaryHex }) {
         <p className="text-xs text-[#888888] truncate mt-0.5">{preview}</p>
       </div>
       <div className="flex items-center gap-1 flex-shrink-0">
-        <span className="text-xs text-[#666666]">{date}</span>
+        <span className="text-xs text-[#888888]">{date}</span>
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onDelete(conv.id); }}
@@ -464,7 +464,7 @@ function AIMentorSession({ userId }) {
               placeholder="Pergunte qualquer coisa…"
               disabled={loading}
               rows={1}
-              className="flex-1 bg-[#161616] border border-[#333333] rounded-[24px] px-4 py-3 text-white text-base placeholder:text-[#666666] focus:outline-none focus:border-[#ffd400] resize-none min-h-[48px] max-h-[120px] overflow-y-auto transition-colors"
+              className="flex-1 bg-[#161616] border border-[#333333] rounded-[24px] px-4 py-3 text-white text-base placeholder:text-[#888888] focus:outline-none focus:border-[#ffd400] resize-none min-h-[48px] max-h-[120px] overflow-y-auto transition-colors"
             />
             {voz.supported && (
               <Button
@@ -490,7 +490,7 @@ function AIMentorSession({ userId }) {
             </Button>
           </div>
           {/* Atalho de teclado só faz sentido no computador */}
-          <p className="text-[9px] text-[#555555] font-tag text-center mt-1.5">
+          <p className="text-[9px] text-[#888888] font-tag text-center mt-1.5">
             <span className="hidden sm:inline">Enter para enviar · Shift+Enter para nova linha · </span>
             {voz.error || (voz.listening ? 'Ouvindo… pode falar' : 'O Roadie conhece seus trabalhos, clientes, despesas e dinheiro')}
           </p>

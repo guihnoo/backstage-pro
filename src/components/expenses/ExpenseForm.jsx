@@ -20,6 +20,7 @@ import { analyzeReceipt } from '@/lib/analyzeReceiptApi';
 import { useUserSettings } from '@/lib/useUserSettings';
 import { categoryQuestionFrom } from '@/lib/receiptCategory';
 import { KM_CATEGORY, DEFAULT_KM_RATE, calcMileage, mileageNote, mileageFromExpense, parseKmRate } from '@/lib/mileage';
+import PrivateImage from '@/components/shared/PrivateImage';
 
 function fileToCompressedDataUrl(file, maxWidth = 900, quality = 0.72) {
   return new Promise((resolve, reject) => {
@@ -470,7 +471,7 @@ export default function ExpenseForm({
                 {formData.receipt_url ? (
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-[#ffd400]/30 bg-[#ffd400]/10 p-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <img
+                      <PrivateImage
                         src={formData.receipt_url}
                         alt="Comprovante"
                         className="w-11 h-11 rounded-md object-cover border border-[#2a2a2a] shrink-0"
@@ -480,7 +481,7 @@ export default function ExpenseForm({
                         <p className="text-[11px] text-[#a8a8a8] truncate">Incluído automaticamente no Fechamento</p>
                       </div>
                     </div>
-                    <Button
+                    <Button aria-label="Remover comprovante"
                       type="button"
                       variant="ghost"
                       size="sm"

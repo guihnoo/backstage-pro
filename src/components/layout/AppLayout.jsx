@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import RouteSkeleton from '@/components/layout/RouteSkeleton';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { MOTION } from '@/lib/motionTokens';
 import { Home, Calendar, CircleDollarSign, MoreHorizontal, Plus, Users, Receipt, Target, Sparkles, MapPin, UserCircle, X, ListChecks } from 'lucide-react';
 import { useProfile } from '@/lib/profileOfflineContext';
 import { getCategoryConfig } from '@/lib/categoryConfig';
@@ -60,10 +61,20 @@ function NavTab({ to, match, label, icon: Icon, tour, active }) {
       className="flex-1 flex justify-center min-h-[60px] min-w-0 bg-transparent border-0 p-0 cursor-pointer no-underline relative"
     >
       {active && (
-        <span aria-hidden="true" className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-6 rounded-b-full" style={{ background: AA_YELLOW }} />
+        // Indicador amarelo desliza de uma aba para a outra (motion: "troca de aba").
+        <span aria-hidden="true" className="absolute top-0 inset-x-0 flex justify-center pointer-events-none">
+          <motion.span layoutId="bp-nav-indicator" transition={MOTION.tabSwitch} className="block h-[3px] w-6 rounded-b-full" style={{ background: AA_YELLOW }} />
+        </span>
       )}
       <span className="flex flex-col items-center justify-center gap-1 py-2 w-full min-w-0 active:scale-90 transition-transform">
-        <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={2} style={{ color: active ? AA_YELLOW : AA_MUTED }} />
+        <motion.span
+          className="flex"
+          initial={false}
+          animate={active ? { scale: [1, 1.18, 1], y: [0, -2, 0] } : { scale: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: 'easeOut' }}
+        >
+          <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={2} style={{ color: active ? AA_YELLOW : AA_MUTED }} />
+        </motion.span>
         <span
           className="text-[10px] font-extrabold uppercase tracking-[0.08em] leading-none truncate max-w-full"
           style={{ color: active ? AA_YELLOW : AA_MUTED }}

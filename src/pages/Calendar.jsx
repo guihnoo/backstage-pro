@@ -1004,7 +1004,7 @@ export default function CalendarPage() {
         {/* Busca + "..." (vistas e ferramentas) no visual All Access: uma linha so, para a grade subir */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666666] pointer-events-none" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888] pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
@@ -1151,7 +1151,7 @@ export default function CalendarPage() {
               if (!weekContainsToday || todayActive.length === 0) return null;
               return (
                 <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border bp-today-surface">
-                  <div className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ background: config.primaryHex }} />
+                  <div className="w-2 h-2 rounded-full bp-live-dot flex-shrink-0" style={{ background: config.primaryHex }} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold bp-text-primary">
                       Hoje — {todayActive.length} show{todayActive.length > 1 ? 's' : ''}
@@ -1167,14 +1167,14 @@ export default function CalendarPage() {
             {/* Navegação semanal */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <button
+                <button aria-label="Semana anterior"
                   type="button"
                   onClick={() => setWeekStart(w => subWeeks(w, 1))}
                   className="p-1.5 rounded-lg bg-[#1f1f1f]/60 border border-[#2a2a2a]/60 text-[#a8a8a8] hover:text-[#e0e0e0] hover:border-[#2a2a2a] transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <button
+                <button aria-label="Próxima semana"
                   type="button"
                   onClick={() => setWeekStart(addWeeks(weekStart, 1))}
                   className="p-1.5 rounded-lg bg-[#1f1f1f]/60 border border-[#2a2a2a]/60 text-[#a8a8a8] hover:text-[#e0e0e0] hover:border-[#2a2a2a] transition-colors"
@@ -1373,7 +1373,7 @@ export default function CalendarPage() {
                             {format(parseISO(ev.start_date), 'dd/MM', { locale: ptBR })}
                           </p>
                           {durationDays > 1 && (
-                            <p className="text-[9px] text-[#666666] mt-0.5">{durationDays}d</p>
+                            <p className="text-[9px] text-[#888888] mt-0.5">{durationDays}d</p>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">

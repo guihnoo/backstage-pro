@@ -147,7 +147,7 @@ export default function ProximosEventos({ events, isLoading, onRefresh, onViewEv
                 </span>
                 {item.label === 'Hoje' && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    className="w-1.5 h-1.5 rounded-full bp-live-dot"
                     style={{ backgroundColor: config.primaryHex }}
                   />
                 )}

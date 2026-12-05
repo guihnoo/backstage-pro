@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   format,
@@ -13,7 +13,7 @@ import {
   parseISO,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { getEventCacheAmount } from '@/lib/eventFinance';
+import { getEventCacheAmount, isReceivableEvent } from '@/lib/eventFinance';
 import { getEventStatus } from '@/components/utils/dateUtils';
 
 const WEEKDAYS = [
@@ -82,6 +82,24 @@ export default function AllAccessCalendar({
   }, [events]);
 
   const activeSelected = selectedDate ? (selectedDate instanceof Date ? selectedDate : parseISO(selectedDate)) : new Date();
+
+  // Direção do movimento (motion, 03/12/2026): a Agenda segue o dedo — mês/dia seguinte entra
+  // pela direita, anterior pela esquerda. Chave só no bloco (nunca na rota: ver S158).
+  const monthKey = format(currentDate, 'yyyy-MM');
+  const prevMonthRef = useRef(monthKey);
+  const monthDirRef = useRef(0);
+  if (prevMonthRef.current !== monthKey) {
+    monthDirRef.current = monthKey > prevMonthRef.current ? 1 : -1;
+    prevMonthRef.current = monthKey;
+  }
+  const prevDayRef = useRef(null);
+  const dayDirRef = useRef(1);
+  const selectedIsoNow = format(activeSelected, 'yyyy-MM-dd');
+  if (prevDayRef.current !== selectedIsoNow) {
+    dayDirRef.current = prevDayRef.current && selectedIsoNow < prevDayRef.current ? -1 : 1;
+    prevDayRef.current = selectedIsoNow;
+  }
+  const dayDir = dayDirRef.current;
   const selectedIso = format(activeSelected, 'yyyy-MM-dd');
   const selectedEvents = eventsByDay.get(selectedIso) || [];
 
@@ -102,7 +120,14 @@ export default function AllAccessCalendar({
         </div>
 
         {/* 7-column month grid matching All Access Board C with continuous multi-day bars */}
-        <div role="grid" className="grid grid-cols-7 gap-y-1.5 gap-x-0">
+        <motion.div
+          key={monthKey}
+          role="grid"
+          className="grid grid-cols-7 gap-y-1.5 gap-x-0"
+          initial={monthDirRef.current && !reduceMotion ? { opacity: 0, x: monthDirRef.current * 32 } : false}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+        >
           {calendarDays.map((day) => {
             const iso = format(day, 'yyyy-MM-dd');
             const dayNum = day.getDate();
@@ -129,15 +154,20 @@ export default function AllAccessCalendar({
               const isRowStart = col === 0;
               const isRowEnd = col === 6;
 
+              // Cores que batem com a legenda (conselho 03/12): rosa só para "a receber" de verdade
+              // (já terminou e não foi pago); trabalho ainda por confirmar fica amarelo-claro.
               if (topEvent.payment_status === 'paid') {
                 barColor = '#5a5a5a';
                 barTextColor = '#ffffff';
+              } else if (isReceivableEvent(topEvent)) {
+                barColor = '#ff2e88';
+                barTextColor = '#0a0a0a';
               } else if (topEvent.status === 'confirmed') {
                 barColor = '#ffd400';
                 barTextColor = '#0a0a0a';
               } else {
-                barColor = '#ff2e88';
-                barTextColor = '#ffffff';
+                barColor = '#fff0a0';
+                barTextColor = '#0a0a0a';
               }
 
               // Multi-day continuous bar geometry
@@ -174,7 +204,7 @@ export default function AllAccessCalendar({
                         ? 'text-[#ffd400] font-bold'
                         : inMonth
                         ? 'text-white'
-                        : 'text-[#666666]'
+                        : 'text-[#888888]'
                     }`}
                   >
                     {dayNum}
@@ -213,13 +243,17 @@ export default function AllAccessCalendar({
               </div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Legend */}
         <div className="flex items-center gap-3 mt-2 px-1 font-tag text-[10px] text-[#a8a8a8]">
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-1.5 rounded-sm bg-[#ffd400]" />
             confirmado
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-1.5 rounded-sm bg-[#fff0a0]" />
+            a confirmar
           </span>
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-1.5 rounded-sm bg-[#ff2e88]" />
@@ -237,12 +271,18 @@ export default function AllAccessCalendar({
       </div>
 
       {/* Selected day section */}
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false} custom={dayDir}>
       <motion.div
         key={selectedIso}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
+        custom={dayDir}
+        variants={{
+          enter: (d) => (reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 * d }),
+          center: { opacity: 1, x: 0 },
+          exit: (d) => (reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 * d }),
+        }}
+        initial="enter"
+        animate="center"
+        exit="exit"
         transition={{ duration: 0.22, ease: 'easeOut' }}
         className="flex flex-col gap-2 pt-2"
       >
@@ -259,17 +299,21 @@ export default function AllAccessCalendar({
               const evStatus = getEventStatus(ev);
               const isPaid = ev.payment_status === 'paid';
 
+              // Selo que diz a verdade (conselho 03/12): realizado e não pago = A RECEBER.
               let statusColor = '#ffd400';
               let statusLabel = 'CONFIRMADO';
               if (isPaid) {
-                statusColor = '#5a5a5a';
+                statusColor = '#8a8a8a';
                 statusLabel = 'PAGO';
-              } else if (evStatus === 'pending') {
+              } else if (evStatus === 'cancelled' || ev.status === 'cancelled') {
+                statusColor = '#5a5a5a';
+                statusLabel = 'CANCELADO';
+              } else if (isReceivableEvent(ev)) {
                 statusColor = '#ff2e88';
-                statusLabel = 'PENDENTE';
-              } else if (evStatus === 'confirmed') {
-                statusColor = '#ffd400';
-                statusLabel = 'CONFIRMADO';
+                statusLabel = 'A RECEBER';
+              } else if (evStatus === 'pending' || ev.status === 'pending') {
+                statusColor = '#fff0a0';
+                statusLabel = 'A CONFIRMAR';
               }
 
               return (
@@ -306,7 +350,7 @@ export default function AllAccessCalendar({
                         {ev.location ? ` · ${ev.location}` : ''}
                       </span>
                       <span className="font-poster text-[20px] text-white">
-                        {isVisible && amount > 0 ? formatCurrency(amount) : '•••••'}
+                        {!isVisible ? '•••••' : amount > 0 ? formatCurrency(amount) : <span className="font-tag text-[12px] text-[#888888]">sem cachê</span>}
                       </span>
                     </div>
 

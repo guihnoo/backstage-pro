@@ -275,7 +275,7 @@ export default function ClientCombobox({
                           {location && (
                             <p className="text-[10px] text-[#888888] truncate">{location}</p>
                           )}
-                          <p className="text-[10px] text-[#666666]">Usar cadastro compartilhado · ajuste seus dados depois</p>
+                          <p className="text-[10px] text-[#888888]">Usar cadastro compartilhado · ajuste seus dados depois</p>
                         </div>
                         <Plus className="w-3.5 h-3.5 text-[#888888] flex-shrink-0 mt-1" />
                       </CommandItem>

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { haptics } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 
@@ -22,10 +23,14 @@ export default function EmptyState({
     >
       {Icon && (
         <motion.div
-          initial={{ y: -18, rotate: -6, opacity: 0 }}
+          // Crachá pendurado: cai balançando (2–3 vezes) e balança de novo ao tocar (motion, 03/12/2026).
+          initial={{ y: -18, rotate: -14, opacity: 0 }}
           animate={{ y: 0, rotate: 0, opacity: 1 }}
-          transition={{ delay: 0.05, type: 'spring', stiffness: 160, damping: 12 }}
-          className="mb-6 relative flex flex-col items-center"
+          transition={{ delay: 0.05, type: 'spring', stiffness: 120, damping: 5 }}
+          whileTap={{ rotate: 10 }}
+          onTapStart={() => haptics.light()}
+          style={{ transformOrigin: '50% 0%' }}
+          className="mb-6 relative flex flex-col items-center cursor-pointer"
           aria-hidden="true"
         >
           {/* Credencial do app (fita rosa + crachá com faixa ALL ACCESS), como na logo (08/11). */}

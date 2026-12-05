@@ -222,7 +222,7 @@ export function ClientInteractionLog({ clientId }) {
                               <span className="text-[10px] text-slate-600">
                                 {format(parseISO(item.created_at), "dd/MM/yy", { locale: ptBR })}
                               </span>
-                              <button
+                              <button aria-label="Apagar registro"
                                 type="button"
                                 onClick={() => handleDelete(item.id)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-600 hover:text-red-400 p-0.5"

@@ -86,4 +86,18 @@ describe('closingShareLink', () => {
     expect(await fetchClosingShare('curto', { client: { rpc: rpc2 } })).toBeNull();
     expect(rpc2).not.toHaveBeenCalled();
   });
+
+  it('NF-e privada vai para o cliente como link assinado que vence junto com o fechamento', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 'b'.repeat(64), error: null });
+    const createSignedUrl = vi.fn().mockResolvedValue({ data: { signedUrl: 'https://x.supabase.co/storage/v1/object/sign/privado/U/nfe/n.pdf?token=t' }, error: null });
+    const client = { rpc, storage: { from: vi.fn(() => ({ createSignedUrl })) } };
+    await createClosingShareLink(
+      { event: { id: 'ev-1', start_date: '2026-10-15', nfe_arquivo_url: 'https://x.supabase.co/storage/v1/object/authenticated/privado/U/nfe/n.pdf' } },
+      { client, origin: 'https://a', dias: 15 }
+    );
+    expect(createSignedUrl).toHaveBeenCalledWith('U/nfe/n.pdf', 15 * 86400);
+    const snapshot = rpc.mock.calls[0][1].p_snapshot;
+    expect(snapshot.nfe.fileUrl).toContain('token=t');
+    expect(snapshot.nfe.fileUrl).not.toContain('/authenticated/');
+  });
 });

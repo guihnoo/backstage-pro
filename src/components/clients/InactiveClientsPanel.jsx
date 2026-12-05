@@ -96,7 +96,7 @@ export default function InactiveClientsPanel({ clientsWithStats = [] }) {
                     key={client.id}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.04 }}
+                    transition={{ delay: Math.min(i, 6) * 0.04 }}
                     className="flex items-center gap-3 p-3 rounded-lg bg-[#1f1f1f]/60 border border-[#2a2a2a]/50"
                   >
                     {/* Info */}
