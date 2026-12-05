@@ -3419,3 +3419,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Arquivos**: `e2e/helpers/{dbSchema,fakeAuth,fakeDb,dataMocks}.js`, `e2e/regression/equipamento.spec.js`, `e2e/smoke/bottom-nav-navigation.spec.js`, docs.
 - **Causa**: esquema dos testes sem `expenses.paid_by`; checagem de conexão sem simulação (app "offline" nos testes); 2 esperas curtas. App sem defeito.
 - **Build**: e2e 159/159 (1 pulado), eslint 0.
+- **05/12 (manhã, cont.)**: PR #43 publicado (e2e 159/159). Novo PR: job `navegador` no CI + `e2e/regression/offline-fila.spec.js` (modo sem internet).

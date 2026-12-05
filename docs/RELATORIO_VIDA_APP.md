@@ -193,6 +193,11 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-05 (manhã) — Testes de navegador no CI + teste do modo sem internet
+- `.github/workflows/ci.yml`: novo job **`navegador`** (Playwright Chromium, regressão + smoke, banco e login simulados; relatório guardado se falhar). Grátis (repo público).
+- `e2e/regression/offline-fila.spec.js`: sem sinal → aviso "Sem internet", CHEGUEI guardado na fila ("guardada — sobe quando o sinal voltar"), nada enviado; sinal volta → a fila envia com as colunas certas e o aviso some.
+- `AGENTS.md` § Publicação: e2e agora roda no CI; lembrete de atualizar `dbSchema.js` ao criar coluna.
+
 ### 2026-12-05 (manhã) — Os 8 testes de navegador que falhavam: todos eram dos testes, não do app
 - `e2e/helpers/dbSchema.js`: faltava `expenses.paid_by` (migração 050) → testes de despesa/quilometragem achavam que o banco recusaria. Conferido de novo contra o banco: era a única diferença.
 - Checagem de conexão (`HEAD /rest/v1/`) ia para a internet de verdade; numa rede sem acesso ao Supabase o app ficava "Sem internet" e mandava horas/CHEGUEI para a fila offline. Agora `fakeAuth` (`installConnectivityMock`), `fakeDb` e `dataMocks` respondem 401 como o servidor real.

@@ -38,3 +38,33 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ci-build-only
       - name: Orçamento de peso (abrir o app no celular)
         run: node scripts/perf-budget.mjs dist
+
+  # Testes que abrem o app num navegador de verdade, com banco e login simulados
+  # (nada chama o Supabase de verdade). Entrou em 05/12: os 8 testes que falhavam havia
+  # semanas só apareceram porque ninguém rodava isto em todo PR.
+  navegador:
+    # ubuntu-latest virou 26.04 e o Playwright 1.60 ainda não instala o Chromium nele (05/12/2026).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Instalar o Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Testes de navegador (regressão + smoke)
+        run: npx playwright test e2e/regression e2e/smoke
+        env:
+          # Endereço público do projeto (os testes leem a sessão falsa por ele); a chave é falsa.
+          VITE_SUPABASE_URL: https://cwtallnetgodoacuoaow.supabase.co
+          VITE_SUPABASE_ANON_KEY: e2e-fake-key
+      - name: Guardar o relatório se falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: playwright-report/
+          retention-days: 7
