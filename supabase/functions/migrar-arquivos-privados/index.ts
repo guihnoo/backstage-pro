@@ -6,8 +6,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 // Para cada linha com link público de recibo, NF-e, foto de trabalho ou print de feedback:
 //   1) baixa do "backstage";  2) envia para o "privado" no MESMO caminho;
 //   3) NF-e: troca o link nos fechamentos ainda válidos por link assinado que vence junto;
-//   4) troca o link na linha pelo endereço "authenticated";  5) só então apaga o antigo.
-// Se qualquer passo falha, a linha fica como estava (o link antigo continua abrindo).
+//   4) apaga o antigo (se nenhuma outra linha usa);  5) troca o link na linha pelo endereço "authenticated".
+// Se qualquer passo até o 4 falha, a linha fica com o link antigo e a próxima rodada tenta de novo
+// (inclusive apagar o público: falha ao apagar não some do relatório — revisão Codex no PR #40).
+// Se só o passo 5 falha, o arquivo já está no privado e a próxima rodada religa o endereço.
 //
 // Se o link antigo voltou para a linha (formulário aberto ou edição offline salva depois da migração)
 // e o arquivo já está no "privado", só religa o endereço (revisão completa 05/12).
@@ -158,21 +160,28 @@ Deno.serve(async (req) => {
             // Antes de trocar a linha: se falhar, nada muda e o link de fechamento continua abrindo.
             r.links_fechamento = (r.links_fechamento ?? 0) + await refreshClosingSnapshots(svc, oldUrl, path);
           }
+          {
+            // Outras linhas podem apontar para o mesmo arquivo (ex.: duplicado): só apaga se ninguém mais usa.
+            // A última linha a ser migrada apaga. Apagar ANTES de trocar a linha: se falhar, a linha continua
+            // com o link público e entra de novo na próxima rodada. Também ao religar: se o download do
+            // público falhou por instabilidade, a cópia pública não fica esquecida (apagar o que não existe não dá erro).
+            const { count: others, error: cntErr } = await svc.from(table).select('id', { count: 'exact', head: true })
+              .eq(column, oldUrl).neq('id', row.id);
+            if (cntErr) throw cntErr;
+            if (!others) {
+              const { error: rmErr } = await svc.storage.from(FROM).remove([path]);
+              if (rmErr) {
+                r.publico_nao_apagado += 1;
+                throw rmErr;
+              }
+            }
+          }
           const newUrl = privateUrl(base, path);
           const { error: updErr } = await svc.from(table).update({ [column]: newUrl }).eq('id', row.id).eq(column, oldUrl);
           if (updErr) throw updErr;
           if (relink) {
             r.religados += 1;
             continue;
-          }
-          // Outras linhas podem apontar para o mesmo arquivo (ex.: duplicado): só apaga se ninguém mais usa.
-          const { count: stillUsed } = await svc.from(table).select('id', { count: 'exact', head: true }).eq(column, oldUrl);
-          if (!stillUsed) {
-            const { error: rmErr } = await svc.storage.from(FROM).remove([path]);
-            if (rmErr) {
-              console.error('[apagar público]', table, row.id, rmErr);
-              r.publico_nao_apagado += 1;
-            }
           }
           r.movidos += 1;
         } catch (err) {
