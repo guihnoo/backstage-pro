@@ -9,8 +9,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 //   4) troca o link na linha pelo endereço "authenticated";  5) só então apaga o antigo.
 // Se qualquer passo falha, a linha fica como estava (o link antigo continua abrindo).
 //
-// Corpo: { dry_run?: boolean (padrão true), limit?: number (padrão 50, máx. 200) }
-// Rodar primeiro com dry_run, conferir os números, depois em lotes até "restantes: 0".
+// Se o link antigo voltou para a linha (formulário aberto ou edição offline salva depois da migração)
+// e o arquivo já está no "privado", só religa o endereço (revisão completa 05/12).
+//
+// Corpo: { dry_run?: boolean (padrão true), limit?: number (padrão 50, máx. 200),
+//          cursores?: { "<tabela>.<coluna>": "<último id>" } }
+// Rodar primeiro com dry_run, conferir os números, depois em lotes passando os "cursores" devolvidos,
+// até "restantes: 0" (ou só sobrarem "falhas", que ficam listadas para conferir).
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -92,51 +97,94 @@ Deno.serve(async (req) => {
   const limit = Math.min(Math.max(Number(body?.limit) || 50, 1), 200);
 
   const svc = createClient(base, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
-  const report: Record<string, { pendentes: number; movidos: number; falhas: number; links_fechamento?: number }> = {};
+  type Linha = {
+    pendentes: number; movidos: number; religados: number; ignorados: number; falhas: number;
+    publico_nao_apagado: number; links_fechamento?: number; ids_com_falha: string[];
+  };
+  const report: Record<string, Linha> = {};
+  const cursoresIn: Record<string, string> = (body?.cursores && typeof body.cursores === 'object') ? body.cursores : {};
+  const cursores: Record<string, string | null> = {};
   let budget = limit;
 
   for (const { table, column, folder } of TARGETS) {
+    const key = `${table}.${column}`;
     const pattern = `%/storage/v1/object/public/${FROM}/%/${folder}/%`;
     const { count } = await svc.from(table).select('id', { count: 'exact', head: true }).like(column, pattern);
-    const r = { pendentes: count ?? 0, movidos: 0, falhas: 0 };
-    report[`${table}.${column}`] = r;
-    if (dryRun || budget <= 0 || !count) continue;
+    const r: Linha = {
+      pendentes: count ?? 0, movidos: 0, religados: 0, ignorados: 0, falhas: 0, publico_nao_apagado: 0, ids_com_falha: [],
+    };
+    report[key] = r;
+    let cursor: string | null = typeof cursoresIn[key] === 'string' ? cursoresIn[key] : null;
+    cursores[key] = cursor;
+    if (dryRun || !count) continue;
 
-    const { data: rows, error } = await svc.from(table).select(`id, ${column}`).like(column, pattern).limit(budget);
-    if (error || !rows) {
-      console.error('[listar]', table, error);
-      continue;
-    }
-    for (const row of rows as Record<string, string>[]) {
-      budget -= 1;
-      const oldUrl = row[column];
-      const path = legacyPath(oldUrl, base);
-      if (!path) continue; // logo, foto de perfil ou link estranho: fica onde está
-      try {
-        const { data: blob, error: dlErr } = await svc.storage.from(FROM).download(path);
-        if (dlErr || !blob) throw dlErr ?? new Error('download vazio');
-        const { error: upErr } = await svc.storage.from(TO).upload(path, blob, {
-          contentType: blob.type || undefined, upsert: true,
-        });
-        if (upErr) throw upErr;
-        if (folder === 'nfe') {
-          // Antes de trocar a linha: se falhar, nada muda e o link de fechamento continua abrindo.
-          r.links_fechamento = (r.links_fechamento ?? 0) + await refreshClosingSnapshots(svc, oldUrl, path);
+    // Em ordem de id, com cursor: linhas que falham sempre não gastam o lote das próximas rodadas.
+    while (budget > 0) {
+      let q = svc.from(table).select(`id, ${column}`).like(column, pattern).order('id', { ascending: true }).limit(budget);
+      if (cursor) q = q.gt('id', cursor);
+      const { data: rows, error } = await q;
+      if (error || !rows) {
+        console.error('[listar]', table, error);
+        break;
+      }
+      if (!rows.length) {
+        cursor = null; // chegou ao fim desta tabela
+        break;
+      }
+      for (const row of rows as Record<string, string>[]) {
+        budget -= 1;
+        cursor = row.id;
+        const oldUrl = row[column];
+        const path = legacyPath(oldUrl, base);
+        if (!path) {
+          r.ignorados += 1; // logo, foto de perfil ou link de outro lugar: fica onde está
+          continue;
         }
-        const newUrl = privateUrl(base, path);
-        const { error: updErr } = await svc.from(table).update({ [column]: newUrl }).eq('id', row.id).eq(column, oldUrl);
-        if (updErr) throw updErr;
-        // Outras linhas podem apontar para o mesmo arquivo (ex.: duplicado): só apaga se ninguém mais usa.
-        const { count: stillUsed } = await svc.from(table).select('id', { count: 'exact', head: true }).eq(column, oldUrl);
-        if (!stillUsed) await svc.storage.from(FROM).remove([path]);
-        r.movidos += 1;
-      } catch (err) {
-        console.error('[mover]', table, row.id, err);
-        r.falhas += 1;
+        try {
+          const { data: blob, error: dlErr } = await svc.storage.from(FROM).download(path);
+          let relink = false;
+          if (dlErr || !blob) {
+            // O público já foi apagado numa rodada anterior? Se o arquivo está no privado, só religa.
+            const { data: priv } = await svc.storage.from(TO).download(path);
+            if (!priv) throw dlErr ?? new Error('arquivo não está em nenhum dos dois buckets');
+            relink = true;
+          } else {
+            const { error: upErr } = await svc.storage.from(TO).upload(path, blob, {
+              contentType: blob.type || undefined, upsert: true,
+            });
+            if (upErr) throw upErr;
+          }
+          if (folder === 'nfe') {
+            // Antes de trocar a linha: se falhar, nada muda e o link de fechamento continua abrindo.
+            r.links_fechamento = (r.links_fechamento ?? 0) + await refreshClosingSnapshots(svc, oldUrl, path);
+          }
+          const newUrl = privateUrl(base, path);
+          const { error: updErr } = await svc.from(table).update({ [column]: newUrl }).eq('id', row.id).eq(column, oldUrl);
+          if (updErr) throw updErr;
+          if (relink) {
+            r.religados += 1;
+            continue;
+          }
+          // Outras linhas podem apontar para o mesmo arquivo (ex.: duplicado): só apaga se ninguém mais usa.
+          const { count: stillUsed } = await svc.from(table).select('id', { count: 'exact', head: true }).eq(column, oldUrl);
+          if (!stillUsed) {
+            const { error: rmErr } = await svc.storage.from(FROM).remove([path]);
+            if (rmErr) {
+              console.error('[apagar público]', table, row.id, rmErr);
+              r.publico_nao_apagado += 1;
+            }
+          }
+          r.movidos += 1;
+        } catch (err) {
+          console.error('[mover]', table, row.id, err);
+          r.falhas += 1;
+          if (r.ids_com_falha.length < 20) r.ids_com_falha.push(row.id);
+        }
       }
     }
+    cursores[key] = cursor;
   }
 
-  const restantes = Object.values(report).reduce((s, r) => s + r.pendentes - r.movidos, 0);
-  return json({ success: true, dry_run: dryRun, relatorio: report, restantes });
+  const restantes = Object.values(report).reduce((s, r) => s + r.pendentes - r.movidos - r.religados, 0);
+  return json({ success: true, dry_run: dryRun, relatorio: report, restantes, cursores });
 });
