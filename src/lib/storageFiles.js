@@ -91,29 +91,40 @@ export function clearSignedUrlCache() {
   signedCache.clear();
 }
 
-/** Hook para <img src> / <a href>: devolve o link pronto ou '' enquanto resolve. */
-export function useFileUrl(url) {
+/**
+ * Hook com estado: { url, status } — status 'idle' (sem arquivo), 'loading', 'ready' ou 'failed'
+ * (sem internet ou sem permissão; a tela mostra um aviso em vez de ficar carregando para sempre).
+ */
+export function useFileUrlState(url) {
   const direct = url && !isPrivateFileUrl(url) ? url : '';
-  const [resolved, setResolved] = useState(direct);
+  const [state, setState] = useState(() => ({
+    url: direct,
+    status: !url ? 'idle' : direct ? 'ready' : 'loading',
+  }));
   useEffect(() => {
     let alive = true;
     if (!url) {
-      setResolved('');
+      setState({ url: '', status: 'idle' });
       return undefined;
     }
     if (!isPrivateFileUrl(url)) {
-      setResolved(url);
+      setState({ url, status: 'ready' });
       return undefined;
     }
-    setResolved('');
+    setState({ url: '', status: 'loading' });
     resolveFileUrl(url).then((u) => {
-      if (alive) setResolved(u);
+      if (alive) setState({ url: u, status: u ? 'ready' : 'failed' });
     });
     return () => {
       alive = false;
     };
   }, [url]);
-  return resolved;
+  return state;
+}
+
+/** Hook para <img src> / <a href>: devolve o link pronto ou '' enquanto resolve (ou se falhou). */
+export function useFileUrl(url) {
+  return useFileUrlState(url).url;
 }
 
 /**
