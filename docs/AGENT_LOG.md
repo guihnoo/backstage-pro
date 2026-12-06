@@ -3425,3 +3425,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Arquivos**: `e2e/helpers/test.js` (rede de segurança + realtime), `continue→fallback` em helpers/specs, `dataMocks`/`fakeGoogleCalendar` datas locais, 3 specs no `test` comum, `AGENTS.md`, docs.
 - **Build**: e2e 160/160 às 23h50; eslint 0.
 - **06/12 (madrugada)**: PR #45 publicado (testes sem servidor real + fuso SP no CI). Novo PR: "hoje" em São Paulo na Agenda, recibos e retornos de cliente + teste de Manaus.
+### 2026-12-06 — Avisos de horas em um lugar só (Claude Code)
+- **Pedido**: "CONTINUE" (09:28) → item 2 do plano.
+- **Arquivos**: `src/components/calendar/AlertsPanel.jsx`, `src/pages/Home.jsx`, `src/lib/homeSummary.js`(+test), `src/lib/userManualContent.js`, removido `src/components/home/HomeMonthSummary.jsx`, `e2e/regression/avisos-horas-um-lugar.spec.js`, docs.
+- **Build**: vitest 591, eslint 0, build/orçamento ok, e2e 162.

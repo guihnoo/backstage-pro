@@ -193,6 +193,14 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-06 — "Faltam horas" em um lugar só (decisão do conselho)
+- Problema (estudo 03/12): o mesmo aviso aparecia em até 7 lugares, cada um com sua janela (3/7/14/45 dias) e seu "dispensar"; em dia de show o mesmo trabalho aparecia 3–4 vezes no Início.
+- Regra única: `buildPendencias().semHoras` (dias até ontem, trabalhos dos últimos 45 dias) — já usada pela tela Pendências, pela faixa do Início e pelas notificações.
+- **Início**: saiu a faixa amarela "Horas não lançadas" (`HomeMonthSummary`, janela de 3 dias) — fica só a faixa rosa de Pendências. Removidos `HomeMonthSummary.jsx` e `findRecentMissingHours` (sem outro uso).
+- **Agenda** (`AlertsPanel`): as duas regras próprias (7 e 14 dias, até 4 cartões) viraram **um cartão** pela mesma regra, com "Ver pendências" → `/pendencias?grupo=semHoras`.
+- Mantidos: ponto rosa na grade (marca do dia, não é lista de aviso) e push das 8 h (servidor; conferir a janela dele num próximo passo).
+- e2e novo `avisos-horas-um-lugar.spec.js` (falha no código antigo). vitest 591, e2e 162.
+
 ### 2026-12-06 (madrugada) — "Hoje" é o mesmo dia em todo o app (fuso de São Paulo)
 - Achado na revisão do PR #45: a Agenda (`AllAccessCalendar`, `Calendar.jsx` semana), o leitor de recibos e os retornos de cliente usavam o relógio do celular; o Início usa `APP_TIME_ZONE` (São Paulo). Em Manaus/Acre perto da meia-noite, Agenda e Início mostravam dias diferentes.
 - Agora todos usam `todayLocalISO()`; `dateUtils` (datas inválidas) também. Dia de hoje na grade ganhou `aria-current="date"` (leitor de tela).

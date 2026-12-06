@@ -25,8 +25,6 @@ import { useEvents } from '@/lib/useEvents';
 import { useClients } from '@/lib/useClients';
 import { useExpenses } from '@/lib/useExpenses';
 import { useDailyWork } from '@/lib/useDailyWork';
-import { findRecentMissingHours } from '@/lib/homeSummary';
-import HomeMonthSummary from '@/components/home/HomeMonthSummary';
 import LoadErrorBanner from '@/components/layout/LoadErrorBanner';
 import PendenciasBanner from '@/components/home/PendenciasBanner';
 import EscalaDoDia from '@/components/home/EscalaDoDia';
@@ -186,10 +184,6 @@ export default function Home() {
     [cockpitUpcoming, cockpitProximo?.id, outrosHoje]
   );
 
-  const missingHours = useMemo(
-    () => findRecentMissingHours(events || [], hookDailyWork || [], today),
-    [events, hookDailyWork, today],
-  );
 
   const currentMonth = today.substring(0, 7); // 'YYYY-MM'
   // Conselho 03/12: "Sobrou no bolso" desconta o que saiu do SEU bolso no mês ("Eu paguei" e
@@ -282,17 +276,7 @@ export default function Home() {
       </header>
 
       <div className="px-4 py-6 max-w-2xl xl:max-w-6xl mx-auto w-full min-w-0 pb-28">
-        {/* Alerta enxuto apenas quando houver dias recentes sem horas lançadas */}
-        {!cockpitLoading && (
-          <HomeMonthSummary
-            missing={missingHours}
-            onOpenEvent={(ev) => {
-              const full = enrichedEvents.find((x) => x.id === ev.id) || ev;
-              setDetailInitialTab('trabalho');
-              setDetailEvent(full);
-            }}
-          />
-        )}
+        {/* Horas que faltam aparecem só na faixa de Pendências (06/12/2026: um lugar só). */}
 
         {!cockpitLoading && <EscalaDoDia events={events} dailyWork={hookDailyWork} clients={clients} />}
 

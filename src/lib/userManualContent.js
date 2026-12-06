@@ -53,7 +53,7 @@ export const USER_MANUAL_SECTIONS = [
       },
       {
         heading: 'Alertas inteligentes',
-        body: 'CRM: horas pendentes (14 dias), pagamentos vencidos, follow-ups de interações de cliente e dias sem registro em eventos multi-dia.',
+        body: 'Horas que faltam (um aviso só, que leva às Pendências), pagamentos vencidos e retornos de clientes para fazer.',
       },
       {
         heading: 'Atualizar',
