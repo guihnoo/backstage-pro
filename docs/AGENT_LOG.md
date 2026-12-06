@@ -3424,3 +3424,4 @@ Registro cronológico de tarefas executadas por agentes.
 - **Pedido**: "OK, CONTINUE, ME DIGA OQ ESTAMOS FAZENDO…" (23:25) → status enviado; item 1 do plano.
 - **Arquivos**: `e2e/helpers/test.js` (rede de segurança + realtime), `continue→fallback` em helpers/specs, `dataMocks`/`fakeGoogleCalendar` datas locais, 3 specs no `test` comum, `AGENTS.md`, docs.
 - **Build**: e2e 160/160 às 23h50; eslint 0.
+- **06/12 (madrugada)**: PR #45 publicado (testes sem servidor real + fuso SP no CI). Novo PR: "hoje" em São Paulo na Agenda, recibos e retornos de cliente + teste de Manaus.

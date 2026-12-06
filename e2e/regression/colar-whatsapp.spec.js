@@ -4,12 +4,10 @@ import { seedAuth } from '../helpers/fakeAuth.js';
 import { installFakeDb, FAKE_IDS } from '../helpers/fakeDb.js';
 
 function amanha() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return {
-    ddmm: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
-    iso: d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
-  };
+  // Amanhã no fuso do app (São Paulo); o "dd/mm" sai do mesmo dia.
+  const iso = new Date(Date.now() + 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  const [, mm, dd] = iso.split('-');
+  return { ddmm: `${dd}/${mm}`, iso };
 }
 
 async function abrirNovoTrabalho(page) {

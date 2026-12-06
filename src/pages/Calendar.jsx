@@ -50,6 +50,7 @@ import { useFinancialVisibility } from '@/components/context/FinancialVisibility
 import {
   normalizeDateString,
   todayLocalISO,
+  todayLocalDate,
   getEventStatus,
 } from '@/components/utils/dateUtils';
 import { isCancelledEvent, calculateEventReceivableAmount } from '@/lib/eventFinance';
@@ -170,7 +171,7 @@ export default function CalendarPage() {
     [events, clients]
   );
 
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => todayLocalDate());
   const [selectedDate, setSelectedDate] = useState(null);
   const [showEventForm, setShowEventForm] = useState(false);
   const [showDailyWorkModal, setShowDailyWorkModal] = useState(false); // Renamed from showWorkModal
@@ -201,7 +202,7 @@ export default function CalendarPage() {
       return 'grid';
     }
   });
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 0 }));
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(todayLocalDate(), { weekStartsOn: 0 }));
   const [confirmWork, setConfirmWork] = useState(null);
   const [confirmEvent, setConfirmEvent] = useState(null);
 
@@ -276,9 +277,8 @@ export default function CalendarPage() {
   }, [weekDays, filteredEvents]);
 
   const upcomingGroups = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayIso = format(today, 'yyyy-MM-dd');
+    const today = todayLocalDate();
+    const todayIso = todayLocalISO();
     const upcoming = filteredEvents
       .filter(ev => (ev.end_date || ev.start_date || '') >= todayIso);
 
@@ -418,7 +418,7 @@ export default function CalendarPage() {
   const handleNewEvent = useCallback(
     (date = null) => {
       closeModals();
-      const targetDate = date || new Date();
+      const targetDate = date || todayLocalDate();
       setSelectedDate(targetDate);
       setEditingEvent(null);
       setPrefillEventData({
@@ -464,7 +464,7 @@ export default function CalendarPage() {
 
   const handleQuickWorkEntry = useCallback(
     (date = null) => {
-      const targetDate = date || new Date();
+      const targetDate = date || todayLocalDate();
       handleOpenWorkModalForDate(targetDate);
     },
     [handleOpenWorkModalForDate]
@@ -1051,7 +1051,7 @@ export default function CalendarPage() {
                   key={mode}
                   onClick={() => {
                     setViewMode(mode);
-                    if (mode === 'week') setWeekStart(startOfWeek(new Date(), { weekStartsOn: 0 }));
+                    if (mode === 'week') setWeekStart(startOfWeek(todayLocalDate(), { weekStartsOn: 0 }));
                   }}
                   className={`flex items-center gap-2.5 h-10 rounded-[10px] cursor-pointer text-sm font-bold ${
                     viewMode === mode ? 'bg-[#ffd400] text-[#0a0a0a] focus:bg-[#ffd400] focus:text-[#0a0a0a]' : 'text-white focus:bg-[#222222] focus:text-white'
@@ -1127,7 +1127,7 @@ export default function CalendarPage() {
             onDateSelect={(day) => setSelectedDate(day)}
             onEventClick={handleEventClick}
             onNewEvent={(date) => handleNewEvent(date)}
-            onRegisterWork={(ev) => handleQuickLogForEvent(ev, selectedDate || new Date())}
+            onRegisterWork={(ev) => handleQuickLogForEvent(ev, selectedDate || todayLocalDate())}
             onAddExpense={(ev) => {
               setEditingExpense(null);
               setPrefilledEventIdForExpense(ev.id);
@@ -1144,7 +1144,7 @@ export default function CalendarPage() {
           >
             {/* Banner "Hoje" — aparece apenas quando a semana exibida contém hoje */}
             {(() => {
-              const todayIso = format(new Date(), 'yyyy-MM-dd');
+              const todayIso = todayLocalISO();
               const weekContainsToday = weekDays.some(d => format(d, 'yyyy-MM-dd') === todayIso);
               const todayEvents = weekEventsByDay.get(todayIso) || [];
               const todayActive = todayEvents.filter(ev => ev.status !== 'cancelled');
@@ -1188,7 +1188,7 @@ export default function CalendarPage() {
               </p>
               <button
                 type="button"
-                onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 0 }))}
+                onClick={() => setWeekStart(startOfWeek(todayLocalDate(), { weekStartsOn: 0 }))}
                 className="text-xs px-3 py-1.5 rounded-lg bg-[#1f1f1f]/60 border border-[#2a2a2a]/60 text-[#a8a8a8] bp-hover-primary transition-colors"
               >
                 Hoje
@@ -1200,7 +1200,7 @@ export default function CalendarPage() {
               <div className="grid grid-cols-7 gap-1.5 min-w-[560px]">
                 {weekDays.map((day) => {
                   const iso = format(day, 'yyyy-MM-dd');
-                  const isToday = iso === format(new Date(), 'yyyy-MM-dd');
+                  const isToday = iso === todayLocalISO();
                   const dayEvents = weekEventsByDay.get(iso) || [];
                   const visibleEvents = dayEvents.slice(0, 3);
                   const overflow = dayEvents.length - 3;
@@ -1832,7 +1832,7 @@ export default function CalendarPage() {
               setMobileHoursEventData(null);
             }}
             onSave={handleHoursSheetSave}
-            initialDate={mobileHoursEventData.date ? new Date(mobileHoursEventData.date + 'T00:00:00') : selectedDate || new Date()}
+            initialDate={mobileHoursEventData.date ? new Date(mobileHoursEventData.date + 'T00:00:00') : selectedDate || todayLocalDate()}
             existingWork={mobileHoursEventData.existingWork}
           />
         )}
