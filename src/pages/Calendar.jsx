@@ -58,6 +58,7 @@ import { needsGooglePush } from '@/lib/googleSyncRules';
 import CalendarPageHeader from '@/components/calendar/CalendarPageHeader';
 import CalendarTodayStrip from '@/components/calendar/CalendarTodayStrip';
 import appToast from '@/lib/appToast';
+import { snapshotBefore } from '@/lib/undo';
 import { DEFAULT_EVENT_COLOR } from '@/lib/brandColors';
 import { Skeleton } from '@/components/ui/skeleton';
 import ExpenseForm from '@/components/expenses/ExpenseForm';
@@ -633,12 +634,12 @@ export default function CalendarPage() {
       try {
         if(newStatus==='paid') {setPayEvent(eventToUpdate);return;}
         const updateData=buildMarkUnpaidUpdate(eventToUpdate);
+        const before = snapshotBefore(eventToUpdate, updateData);
         await updateEvent(eventToUpdate.id, updateData);
-        appToast.success(
-          newStatus === 'paid'
-            ? `"${eventToUpdate.title}" marcado como pago!`
-            : `"${eventToUpdate.title}" desmarcado — pagamento pendente`
-        );
+        appToast.undo(`"${eventToUpdate.title}" desmarcado — pagamento pendente`, {
+          // Só grava de volta: a lista se atualiza sozinha (tempo real) e nada que estiver aberto fecha.
+          onUndo: () => updateEvent(eventToUpdate.id, before),
+        });
         handleFormSuccess();
       } catch (err) {
         console.error('Erro ao atualizar status de pagamento:', err);

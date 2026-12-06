@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { CheckCircle2, XCircle, Info, Loader2, AlertTriangle } from 'lucide-react';
 import { haptics } from '@/lib/haptics';
 import { isSaveMessage, saveFeedback } from '@/lib/celebrate';
+import { UNDO_WINDOW_MS } from '@/lib/undo';
 
 /** Sonner renderiza fora do AuthProvider — usar CSS vars, não useCategoryTheme. */
 const THEME_PRIMARY = 'var(--bp-primary, #A64AFF)';
@@ -80,6 +81,14 @@ function BackstageToastCard({ type, title, description }) {
   );
 }
 
+/** Erro de rede do navegador vira português simples (revisão do PR #48). */
+function friendlyError(message) {
+  const text = String(message || '');
+  return /failed to fetch|networkerror|load failed|network request failed/i.test(text)
+    ? text.replace(/failed to fetch|networkerror[^:]*|load failed|network request failed/gi, 'sem internet')
+    : text;
+}
+
 function show(type, title, options = {}) {
   const { description, duration = type === 'error' ? 5000 : 3500, id, quiet = false } = options;
 
@@ -98,7 +107,7 @@ function show(type, title, options = {}) {
   );
 }
 
-function ActionToastCard({ type = 'info', title, description, action, cancel, icon: IconOverride }) {
+function ActionToastCard({ type = 'info', title, description, action, cancel, icon: IconOverride, toastId }) {
   const Icon = IconOverride || ICONS[type] || Info;
   const style = STYLES[type] || STYLES.info;
   const themeInfo = style.useTheme
@@ -136,7 +145,7 @@ function ActionToastCard({ type = 'info', title, description, action, cancel, ic
               type="button"
               onClick={() => {
                 cancel.onClick?.();
-                toast.dismiss();
+                toast.dismiss(toastId);
               }}
               className="px-3 py-1.5 text-xs font-medium text-[#a8a8a8] hover:text-white rounded-lg hover:bg-white/5 transition-colors min-h-[36px]"
             >
@@ -148,7 +157,7 @@ function ActionToastCard({ type = 'info', title, description, action, cancel, ic
               type="button"
               onClick={() => {
                 action.onClick?.();
-                toast.dismiss();
+                toast.dismiss(toastId);
               }}
               className="px-3 py-1.5 text-xs font-semibold text-[#06070a] bg-[#EAB308] hover:bg-[#ffd400] rounded-lg transition-colors min-h-[36px]"
             >
@@ -178,6 +187,49 @@ export const appToast = {
           action={action}
           cancel={cancel}
           icon={icon}
+        />
+      ),
+      { duration, id }
+    );
+  },
+  /**
+   * Aviso de ação feita com "Desfazer" (ações de dinheiro, 06/12/2026). `onUndo` grava os valores de
+   * antes; se falhar, avisa. `quiet`: a tela já comemorou (confete), então não vibra de novo.
+   */
+  undo: (title, options = {}) => {
+    const {
+      description, onUndo, duration = UNDO_WINDOW_MS, id, quiet = false, actionLabel = 'Desfazer', type = 'success',
+    } = options;
+    if (!quiet) haptics.success();
+    return toast.custom(
+      (t) => (
+        <ActionToastCard
+          type={type}
+          title={title}
+          description={description}
+          toastId={t}
+          action={{
+            label: actionLabel,
+            onClick: async () => {
+              try {
+                await onUndo?.();
+                show('info', 'Desfeito — voltou como estava');
+              } catch (err) {
+                // Lote desfeito pela metade: oferece tentar de novo só o que faltou (revisão Codex #48).
+                if (typeof err?.retry === 'function') {
+                  appToast.undo('Não deu para desfazer tudo', {
+                    description: friendlyError(err.message), onUndo: err.retry, actionLabel: 'Tentar de novo',
+                    type: 'error', quiet: true, duration: 15000,
+                  });
+                } else {
+                  const detail = friendlyError(err?.message);
+                  show('error', 'Não deu para desfazer', {
+                    description: /sem internet/i.test(detail) ? 'Sem internet — tente de novo.' : (detail || 'Tente de novo.'),
+                  });
+                }
+              }
+            },
+          }}
         />
       ),
       { duration, id }

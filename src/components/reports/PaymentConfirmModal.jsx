@@ -8,6 +8,7 @@ import { DollarSign, CheckCircle } from 'lucide-react';
 import appToast from '@/lib/appToast';
 import { useEvents } from '@/lib/useEvents';
 import { buildMarkPaidUpdate } from '@/lib/financeMetrics';
+import { snapshotBefore } from '@/lib/undo';
 import EventHeading from '@/components/events/EventHeading';
 import { getEventHoursStatus, calculateEventReceivableAmount } from '@/lib/eventFinance';
 import { buildHoursGateMessage, shouldBlockPayment } from '@/lib/hoursGate';
@@ -79,12 +80,18 @@ export default function PaymentConfirmModal({ event, client, dailyWork = [], isO
         paidAmount: parsedAmount,
         paidDate,
       });
-      await updateEvent(event.id, {
+      const fullUpdate = {
         ...updatePayload,
         ...(canStoreMethod ? { payment_method: paymentMethod } : {}),
-      });
+      };
+      const before = snapshotBefore(event, fullUpdate);
+      await updateEvent(event.id, fullUpdate);
 
-      appToast.success('Pagamento recebido!', { quiet: true });
+      appToast.undo('Pagamento recebido!', {
+        quiet: true,
+        // Só grava de volta: as telas se atualizam sozinhas (tempo real) e nada que estiver aberto fecha.
+        onUndo: () => updateEvent(event.id, before),
+      });
       confetti();
       onSuccess?.();
       onClose?.();

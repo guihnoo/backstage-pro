@@ -1289,8 +1289,11 @@ export default function EventDetailModal({
             if (key === 'realizado') {
               if (['completed', 'archived'].includes(getEventStatus(event))) { setActiveTab('resumo'); return; }
               try {
+                const before = { status: event.status ?? null };
                 await updateEvent(event.id, { status: 'completed' });
-                appToast.success('Trabalho marcado como realizado');
+                appToast.undo('Trabalho marcado como realizado', {
+                  onUndo: () => updateEvent(event.id, before),
+                });
               } catch (err) {
                 appToast.error('Não foi possível marcar como realizado', { description: err.message });
               }
