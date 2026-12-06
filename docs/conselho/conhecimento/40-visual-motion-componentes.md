@@ -279,7 +279,7 @@ Legenda: **Lib** FM = framer-motion, CSS = keyframes/Tailwind, TA = tailwindcss-
 | Barra da meta do mês | `MetaMensalBar.jsx:16-18` | **anima `width` 0→%** | FM | 0,8 s | ~ (width não é transform; FM reduz? a confirmar) |
 | Troféu da meta batida | `MetaMensalBar.jsx:95` | balança ±10° a cada 3 s, só fora do modo leve | FM | 0,6 s, `LOOP` | ✓ |
 | Próximos eventos (lista) | `ProximosEventos.jsx:178-181` | cada item `x −20→0`, atraso `min(i,10)*0.04` | FM | 0,22 s | ~ |
-| Resumo do mês | `HomeMonthSummary.jsx` | só `transition-colors` | CSS | — | ✓ |
+| ~~Resumo do mês~~ | `HomeMonthSummary.jsx` (removido em 06/12/2026) | — | — | — | — |
 
 Não existe hoje: credencial "puxada do cordão", `layoutId` da credencial para a gaveta, número subindo no Início (o `AnimatedStatValue` do Início ficou no `QuickStats` morto).
 

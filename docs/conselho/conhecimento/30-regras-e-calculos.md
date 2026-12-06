@@ -225,7 +225,7 @@ Ordem: `daily_cache_value` > `cache_valor_base` (legado) > `estimated_revenue / 
 - O "dar baixa" das Pendências (`pendencias.js:124`) NÃO passa por essa trava (ver Divergências).
 
 ### 5.3 Lembretes de horas faltando
-- Início: `findRecentMissingHours` (`homeSummary.js`) — dias de ontem até 3 dias atrás sem horas. Hoje não conta.
+- Início e Agenda: desde 06/12/2026 usam a mesma regra das Pendências (`buildPendencias().semHoras`: dias até ontem, trabalhos dos últimos 45 dias). `findRecentMissingHours` saiu.
   Teste `homeSummary.test.js:29-62`.
 - Pendências › "sem horas": dias ANTES de hoje sem registro, só trabalhos que terminaram nos últimos 45 dias
   (`HORAS_JANELA_DIAS`, `pendencias.js:20`).

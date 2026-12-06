@@ -184,7 +184,6 @@ export default function Home() {
     [cockpitUpcoming, cockpitProximo?.id, outrosHoje]
   );
 
-
   const currentMonth = today.substring(0, 7); // 'YYYY-MM'
   // Conselho 03/12: "Sobrou no bolso" desconta o que saiu do SEU bolso no mês ("Eu paguei" e
   // "Cliente reembolsa", que você adiantou). "Cliente pagou na hora" não saiu do seu bolso.

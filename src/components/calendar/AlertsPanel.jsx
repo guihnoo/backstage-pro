@@ -169,10 +169,10 @@ export default function AlertsPanel({
           : `Mais antigo: "${first.event.title || 'trabalho'}". Registre para fechar e cobrar certo.`,
         icon: ClipboardList,
         accentHex: theme.primaryHex,
-        cta: {
-          label: 'Ver pendências',
-          action: () => navigate('/pendencias?grupo=semHoras'),
-        },
+        // Um trabalho só: abre direto nele (aba de horas). Vários: a lista das Pendências.
+        cta: n === 1
+          ? { label: 'Registrar horas', action: () => onOpenEvent?.(first.event) }
+          : { label: 'Ver pendências', action: () => navigate('/pendencias?grupo=semHoras') },
       });
     }
 
