@@ -1,5 +1,3 @@
-import { getEventHoursStatus, isCancelledEvent } from './eventFinance';
-
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
   'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -39,38 +37,4 @@ export function buildMonthSummary(stats = {}, profile = {}, today = new Date()) 
     aReceber,
     meta,
   };
-}
-
-/** Converte "YYYY-MM-DD" em dias atrás em relação a hoje (local). */
-function isoMinusDays(todayIso, n) {
-  const d = new Date(todayIso + 'T12:00:00');
-  d.setDate(d.getDate() - n);
-  const p = (x) => String(x).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-/**
- * Dias de trabalho recentes (até `janela` dias atrás, sem contar hoje) que ficaram sem horas.
- * Usado no lembrete "você não lançou as horas de ontem".
- */
-export function findRecentMissingHours(events = [], dailyWork = [], todayIso, janela = 3) {
-  if (!todayIso) return [];
-  const limite = isoMinusDays(todayIso, janela);
-  const ontem = isoMinusDays(todayIso, 1);
-  const workByEvent = new Map();
-  for (const w of dailyWork || []) {
-    if (!w?.event_id) continue;
-    if (!workByEvent.has(w.event_id)) workByEvent.set(w.event_id, []);
-    workByEvent.get(w.event_id).push(w);
-  }
-  const out = [];
-  for (const event of events || []) {
-    if (!event?.start_date || isCancelledEvent(event)) continue;
-    const end = event.end_date || event.start_date;
-    if (end < limite || event.start_date > ontem) continue;
-    const status = getEventHoursStatus(event, workByEvent.get(event.id) || [], ontem);
-    const dias = status.missing.filter((d) => d >= limite && d <= ontem);
-    if (dias.length) out.push({ event, dias });
-  }
-  return out.sort((a, b) => (b.dias[b.dias.length - 1] || '').localeCompare(a.dias[a.dias.length - 1] || ''));
 }

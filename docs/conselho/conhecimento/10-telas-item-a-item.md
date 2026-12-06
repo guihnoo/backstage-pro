@@ -88,7 +88,7 @@ Pílula flutuante no canto direito (não é uma barra cheia):
 Ordem dos blocos (de cima para baixo):
 
 1. **Cabeçalho** (`Home.jsx:249-276`): relógio ao vivo (`LiveClockBar`), data curta + categoria (ex.: "TER 2 DEZ · Iluminação"), saudação gigante "Boa noite, NOME." (antes das 5h também diz "Boa noite" — pensado para a saída de madrugada). Embaixo: selo rosa **"TURNO AO VIVO"** (entrou e não saiu) ou **"SHOW HOJE"**; senão, frase motivacional da categoria.
-2. **Horas não lançadas** (`home/HomeMonthSummary.jsx`): até 2 faixas amarelas "Horas não lançadas — Trabalho (dd/mm)" para dias dos **últimos 3 dias** sem horas (`lib/homeSummary.js:56`). Toque abre a janela do trabalho na aba Horas.
+2. ~~Horas não lançadas~~ — **saiu em 06/12/2026** (PR #47): as horas que faltam aparecem só na faixa rosa de Pendências (item 4).
 3. **Escala do dia** (`home/EscalaDoDia.jsx` + `lib/roadie/escala.js`): avatar do Roadie, linhas "Hoje / Amanhã / Próximo" (título, "com Cliente", "às HH:MM"; "Dia livre" se nada) e uma **dica** do Roadie (tipos `cache`, `sumido`, `livre`, `mes`) que leva para a tela certa.
 4. **Faixa rosa Pendências** (`home/PendenciasBanner.jsx`): "PENDÊNCIAS · N" + resumo ("1 saída sem registro · 2 trabalhos sem horas · 3 para confirmar se recebeu · N sem valor"). Leva a `/pendencias?grupo=<primeiro>`. Some quando está tudo em dia.
 5. **PRÓXIMO SHOW** (`home/ProximoShow.jsx`) — a "credencial amarela":
@@ -151,7 +151,7 @@ Todos · Pendentes · Confirmados · Concluídos · Pagos, cada uma com contador
 5. **Kanban** (`calendar/KanbanPipeline.jsx`, carregado sob demanda): colunas Negociando / Confirmado / A Receber / Pago; filtro Futuros / 3 meses / Este ano / Todos. Vazio: "Nenhum evento no pipeline".
 
 ### 3.7 Abaixo da vista
-- **LEMBRETES** (`calendar/AlertsPanel.jsx`): cartões dispensáveis (guardados na sessão): Lembrete de entrada ("Registrar agora"), Registrar local do evento ("Check-in GPS"), Registrar saída e hora extra (+12 h desde a entrada, "Encerrar turno"), Show(s) amanhã, dias sem horas (**janela de 14 dias**), Pagamento vencido, Follow-up pendente.
+- **LEMBRETES** (`calendar/AlertsPanel.jsx`): cartões dispensáveis (guardados na sessão): Lembrete de entrada ("Registrar agora"), Registrar local do evento ("Check-in GPS"), Registrar saída e hora extra (+12 h desde a entrada, "Encerrar turno"), Show(s) amanhã, **um** cartão de horas que faltam (regra das Pendências, 45 dias; 1 trabalho → "Registrar horas" abre o trabalho; vários → "Ver pendências"), Pagamento vencido, Follow-up pendente.
 - **Hoje** (`calendar/CalendarTodayStrip.jsx`): só fora da grade (e fora da semanal no celular). "Nenhum show agendado para hoje."
 
 ### 3.8 Tocar num trabalho
@@ -440,6 +440,7 @@ Passos: Bem-vindo · Seu cockpit · Meta mensal · Novo trabalho (➕) · Menu i
 
 **A. Lembretes repetidos em 6 lugares** (o mesmo "faltam horas/saída/receber" aparece em):
 faixa "Horas não lançadas" do Início (3 dias) · faixa rosa Pendências (45 dias) · Escala do dia · LEMBRETES da Agenda (`AlertsPanel`, 14 dias) · sininho · cartões do `RoadieDock` · push. Sugestão: uma fonte (`lib/pendencias.js`) e no máximo 2 superfícies (faixa rosa + push). `HomeMonthSummary` e `AlertsPanel` são os primeiros candidatos a sair.
+**Resolvido em 06/12/2026 (PR #47):** a regra é uma só (`buildPendencias().semHoras`); saiu a faixa do Início e a Agenda tem um cartão só. Continuam: faixa rosa, sininho, Roadie (sem repetir pendências), ponto rosa da grade e push das 8 h (conferir a janela do servidor).
 
 **B. Agenda com 5 vistas** (Mês, Lista, Próximos, Semanal, Kanban) — decisão do Conselho #4 é 5→3. "Lista" aparece duas vezes (alternador e menu "…"). Kanban usa `status === 'completed'` (regra que quase nunca é marcada) e Semanal duplica a grade. Candidatas: Kanban e Semanal.
 
@@ -461,7 +462,7 @@ faixa "Horas não lançadas" do Início (3 dias) · faixa rosa Pendências (45 d
 ## Armadilhas conhecidas
 
 1. **Status `completed` quase nunca é marcado.** Mesmo assim, a janela do trabalho só mostra "Confirmar Recebimento" e o cartão "Próximos passos" quando `status` é `completed/archived` (`EventDetailModal.jsx:1009-1040`); trabalho passado ainda "confirmado" cai no botão **Editar**. Kanban "A Receber" usa a mesma regra. Para "feito" use `isDoneEvent`.
-2. **Três janelas diferentes para "faltam horas":** Início 3 dias (`homeSummary.js:56`), Agenda 14 dias (`AlertsPanel.jsx:227`), Pendências/push 45 dias (`pendencias.js:20`). Números não batem entre telas.
+2. **Três janelas diferentes para "faltam horas":** Início 3 dias (`homeSummary.js:56`), Agenda 14 dias (`AlertsPanel.jsx:227`), Pendências/push 45 dias (`pendencias.js:20`). Números não batem entre telas. **→ Resolvido em 06/12/2026 (PR #47): uma janela só, 45 dias.**
 3. **Atalho do ícone "Novo evento"** no `manifest.json` usa `/calendar?action=new`, mas a Agenda só reage a `action=new-event` → abre a Agenda sem o formulário.
 4. **`hardNavigate` não faz nada** se a URL atual já começa com o destino (`lib/hardNavigate.js:10`). Ex.: em `/calendar?event=1`, `hardNavigate('/calendar')` é ignorado.
 5. **Não chamar `navigate`/`replaceState` para limpar a URL dentro da Agenda** (tela preta S157/S158 com `AnimatePresence`). A Agenda usa `processedEventIdRef`/`processedActionRef`; `useQueryAction` já limpa com `replace`.

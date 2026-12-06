@@ -10,7 +10,9 @@ import {
   CalendarCheck,
   Bell,
 } from 'lucide-react';
-import { normalizeDateString, getEventsForDate, getWorkForDate, getEventStatus } from '../utils/dateUtils';
+import { useNavigate } from 'react-router-dom';
+import { normalizeDateString, getEventsForDate, getWorkForDate, getEventStatus, todayLocalISO } from '../utils/dateUtils';
+import { buildPendencias } from '@/lib/pendencias';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 import { fetchPendingFollowUps } from '@/lib/useClientInteractions';
 import { useAuth } from '@/lib/authContext';
@@ -33,6 +35,7 @@ export default function AlertsPanel({
 }) {
   const theme = useCategoryTheme();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [alerts, setAlerts] = useState([]);
   const [pendingFollowUps, setPendingFollowUps] = useState([]);
 
@@ -148,116 +151,28 @@ export default function AlertsPanel({
       });
     }
 
-    // Regra CRM: Dias específicos sem horas em eventos em andamento ou recentes (7 dias)
-    const sevenDaysAgo = new Date(today);
-    sevenDaysAgo.setDate(today.getDate() - 7);
-    const sevenAgoStr = normalizeDateString(sevenDaysAgo);
-
-    const missingDayAlerts = [];
-    events.forEach((event) => {
-      const st = getEventStatus(event);
-      if (st === 'cancelled') return;
-      if (event.auto_hours_applied) return;
-      const startStr = event.start_date || '';
-      const endStr = event.end_date || event.start_date || '';
-      if (!startStr || startStr < sevenAgoStr) return;
-      // Only check events that have already started
-      if (startStr > todayStr) return;
-
-      // Collect all days from start up to yesterday (days that have passed)
-      const yesterday = new Date(today);
-      yesterday.setDate(today.getDate() - 1);
-      const lastDayToCheck = endStr < todayStr ? endStr : normalizeDateString(yesterday);
-
-      const missingDays = [];
-      const cursor = new Date(startStr + 'T00:00:00');
-      const last = new Date(lastDayToCheck + 'T00:00:00');
-      while (cursor <= last) {
-        const dayStr = normalizeDateString(cursor);
-        const hasWork = dailyWork.some(
-          (w) => w.event_id === event.id && normalizeDateString(w.date) === dayStr
-        );
-        if (!hasWork) missingDays.push(dayStr);
-        cursor.setDate(cursor.getDate() + 1);
-      }
-
-      if (missingDays.length > 0) {
-        missingDayAlerts.push({ event, missingDays });
-      }
-    });
-
-    // Um alerta por evento (máx 3), depois resumo para o restante
-    if (missingDayAlerts.length > 0) {
-      missingDayAlerts.slice(0, 3).forEach(({ event, missingDays }) => {
-        const alertId = `crm_missing_days_${event.id}`;
-        if (dismissedAlerts.has(alertId)) return;
-        const dayLabel = missingDays.length === 1 ? 'dia' : 'dias';
-        newAlerts.push({
-          id: alertId,
-          kind: 'crm',
-          title: missingDays.length === 1
-            ? 'Ontem sem registro de horas'
-            : `${missingDays.length} ${dayLabel} sem horas`,
-          body: `"${event.title || 'Evento'}" — ${missingDays.length} ${dayLabel} sem lançamento. Registre para fechar o evento.`,
-          icon: ClipboardList,
-          accentHex: theme.primaryHex,
-          cta: {
-            label: 'Registrar agora',
-            action: () => onOpenEvent?.(event),
-          },
-        });
-      });
-      if (missingDayAlerts.length > 3 && !dismissedAlerts.has('crm_missing_days_others')) {
-        const remaining = missingDayAlerts.length - 3;
-        newAlerts.push({
-          id: 'crm_missing_days_others',
-          kind: 'crm',
-          title: `+${remaining} evento${remaining > 1 ? 's' : ''} com horas pendentes`,
-          body: `Outros ${remaining} evento${remaining > 1 ? 's' : ''} têm dias sem registro de trabalho.`,
-          icon: ClipboardList,
-          accentHex: theme.primaryHex,
-          cta: {
-            label: 'Ver agenda',
-            action: () => onOpenEvent?.(missingDayAlerts[3].event),
-          },
-        });
-      }
-    }
-
-    // Regra CRM: Horas pendentes em eventos recentes (últimos 14 dias) — zero horas no total
-    const fourteenDaysAgo = new Date(today);
-    fourteenDaysAgo.setDate(today.getDate() - 14);
-    const fourteenAgoStr = normalizeDateString(fourteenDaysAgo);
-
-    const eventsNeedingHours = events.filter((event) => {
-      const st = getEventStatus(event);
-      if (st !== 'completed' && st !== 'archived') return false;
-      if (event.auto_hours_applied) return false;
-      const endStr = event.end_date || event.start_date || '';
-      if (!endStr || endStr < fourteenAgoStr) return false;
-      // Skip if already caught by missing-days alert
-      if (missingDayAlerts.some((a) => a.event.id === event.id)) return false;
-      return !dailyWork.some((w) => w.event_id === event.id);
-    });
-
-    if (eventsNeedingHours.length > 0 && !dismissedAlerts.has('crm_pending_hours')) {
-      const first = eventsNeedingHours[0];
-      const count = eventsNeedingHours.length;
+    // Horas que faltam: UMA regra para o app inteiro (buildPendencias, a mesma da tela Pendências,
+    // da faixa do Início e das notificações) e UM cartão aqui, que leva às Pendências (06/12/2026).
+    // Antes eram duas regras próprias (7 e 14 dias) com até 4 cartões.
+    const pend = buildPendencias({ events, dailyWork, today: todayLocalISO(), now: today });
+    if (pend.semHoras.length > 0 && !dismissedAlerts.has('pend_sem_horas')) {
+      const n = pend.semHoras.length;
+      const first = pend.semHoras[0];
+      const dias = first.dias.length;
+      const fmt = (d) => d.split('-').reverse().slice(0, 2).join('/');
       newAlerts.push({
-        id: 'crm_pending_hours',
+        id: 'pend_sem_horas',
         kind: 'crm',
-        title: count === 1
-          ? 'Horas não registradas'
-          : `${count} eventos sem horas`,
-        body: count === 1
-          ? `"${first.title || 'Evento'}" ainda não tem horas lançadas.`
-          : `${count} eventos recentes aguardam lançamento de horas.`,
+        title: n === 1 ? `Faltam horas: ${first.event.title || 'trabalho'}` : `${n} trabalhos sem horas`,
+        body: n === 1
+          ? `${dias} dia${dias > 1 ? 's' : ''} sem horas (${first.dias.slice(0, 3).map(fmt).join(', ')}${dias > 3 ? '…' : ''}).`
+          : `Mais antigo: "${first.event.title || 'trabalho'}". Registre para fechar e cobrar certo.`,
         icon: ClipboardList,
         accentHex: theme.primaryHex,
-        cta: {
-          label: 'Ver evento',
-          action: () => onOpenEvent?.(first),
-        },
+        // Um trabalho só: abre direto nele (aba de horas). Vários: a lista das Pendências.
+        cta: n === 1
+          ? { label: 'Registrar horas', action: () => onOpenEvent?.(first.event) }
+          : { label: 'Ver pendências', action: () => navigate('/pendencias?grupo=semHoras') },
       });
     }
 
@@ -308,7 +223,7 @@ export default function AlertsPanel({
     }
 
     return newAlerts;
-  }, [events, dailyWork, pendingFollowUps, dismissedAlerts, onRegisterWork, onLocationCheckIn, onOpenEvent, theme.primaryHex, theme.accentHex]);
+  }, [events, dailyWork, pendingFollowUps, dismissedAlerts, onRegisterWork, onLocationCheckIn, onOpenEvent, navigate, theme.primaryHex, theme.accentHex]);
 
   useEffect(() => {
     setAlerts(generatedAlerts);

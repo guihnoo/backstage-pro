@@ -52,10 +52,10 @@ Complementa os capítulos 00–40 (escritos em 02/12). Aqui ficam só o que o 2�
 ## Problemas transversais das telas (conselheiro de UX)
 
 1. **Avisos em excesso.** "Faltam horas" aparece em:
-   - HomeMonthSummary (janela de 3 dias);
+   - HomeMonthSummary (janela de 3 dias) — **saiu em 06/12 (PR #47)**;
    - PendenciasBanner (45 dias);
    - o cartão do Roadie;
-   - o AlertsPanel da Agenda (7 dias);
+   - o AlertsPanel da Agenda (7 dias) — **virou um cartão só pela regra das Pendências (PR #47)**;
    - o ponto rosa da grade;
    - o NotificationCenter (`notificationRules.js:96`);
    - o push das 8 h.

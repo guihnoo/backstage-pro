@@ -74,7 +74,7 @@ O app resolve, nesta ordem de dor (fontes: resumo do Projeto e `docs/BACKSTAGE_P
 1. **4 h da manhã**: um toque na saída lança as horas e a hora extra. No código o botão se chama
    **BATER SAÍDA** (não "Saí"), e depois de 12 h o contador mostra "Passou de 12 h · conta hora extra"
    (`ModoPalcoActions.jsx:37`).
-2. **Ao abrir**: resumo do mês (`HomeMonthSummary`, `src/pages/Home.jsx:281`).
+2. **Ao abrir**: horas que faltam ficam só na faixa rosa de Pendências (desde 06/12/2026; a faixa `HomeMonthSummary` saiu).
 3. **Dia seguinte ao vencimento**: mensagem de cobrança pronta. Hoje: lembrete a partir do 10º dia após o fim
    do job, sem vencimento explícito (`docs/RELATORIO_VIDA_APP.md:970-972`), e botão "Cobrar" com
    `buildChargeMessage`.

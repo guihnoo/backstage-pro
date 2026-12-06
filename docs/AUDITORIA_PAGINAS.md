@@ -56,6 +56,7 @@
 | Lazy ForecastWidget S185 | [x] | 🟢 | chunk separado ~2.7KB gzip |
 | Pull-to-refresh silencioso S185 | [x] | 🟢 | `refetch({ silent: true })` — sem flash de skeleton |
 | Header palco/motivação S185 | [x] | 🟢 | Removido `AnimatePresence mode="wait"` (risco tela preta S158) |
+| Horas que faltam (06/12) | [x] | 🟢 | Só na faixa rosa de Pendências; saiu `HomeMonthSummary` (PR #47) — e2e `avisos-horas-um-lugar` |
 
 **Testes:** bottom-nav smoke ✅ · calendar-navigation ✅ · overflow-responsive `/` ✅
 
@@ -88,6 +89,8 @@
 | `CalendarTodayStrip` | [x] | 🟢 | `EventHeading` (company name) + prop `clients`; location truncate correto ✅ lapida |
 | `EventDetailModal` client name | [x] | 🟢 | `max-w-[200px] sm:max-w-[300px]` — não corta nomes médios em mobile ✅ lapida |
 | Multi-eventos (inline) | [x] | 🟢 | `max-h-80 overflow-y-auto` + `useAppScrollLock` ✅ |
+| LEMBRETES: horas (06/12) | [x] | 🟢 | Um cartão pela regra das Pendências (1 trabalho → abre; vários → `/pendencias?grupo=semHoras`) — PR #47 |
+| "Hoje" no fuso de SP (06/12) | [x] | 🟢 | Grade, rótulo HOJE, seleção/semana inicial, Registrar trabalho — PR #46, e2e `hoje-fuso-sao-paulo` |
 
 **Testes:** calendar-navigation ✅ · event-form auth ✅ · 18 smoke ✅ (lapida `85d0c2e`)
 
