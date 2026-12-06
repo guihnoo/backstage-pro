@@ -61,7 +61,7 @@ test.describe('várias funções com cachê diferente', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedAuth(page, PERFIL_DUAS_FUNCOES);
     const seed = richSeed();
-    const hoje = new Date().toLocaleDateString('sv-SE');
+    const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
     // O faturamento só inclui encerrados. O exemplo fecha manualmente o show de hoje.
     const showEncerrado = seed.events.find((e) => e.id === FAKE_IDS.showHoje);
     showEncerrado.category = 'video';

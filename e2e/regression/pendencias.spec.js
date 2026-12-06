@@ -3,7 +3,7 @@ import { test, expect } from '../helpers/test.js';
 import { seedAuth } from '../helpers/fakeAuth.js';
 import { installFakeDb, richSeed, FAKE_IDS } from '../helpers/fakeDb.js';
 
-const localISO = (o) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toLocaleDateString('sv-SE'); };
+const localISO = (o) => { const d = new Date(); d.setDate(d.getDate() + o); return d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); };
 
 function seed() {
   const s = richSeed();

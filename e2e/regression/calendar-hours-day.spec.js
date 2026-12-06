@@ -7,7 +7,7 @@ import { installFakeDb, richSeed } from '../helpers/fakeDb.js';
 const localISO = (offset) => {
   const d = new Date();
   d.setDate(d.getDate() + offset);
-  return d.toLocaleDateString('sv-SE');
+  return d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 };
 const MULTI_ID = '00000000-0000-4000-8000-000000000299';
 

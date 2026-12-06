@@ -8,7 +8,7 @@ function amanha() {
   d.setDate(d.getDate() + 1);
   return {
     ddmm: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
-    iso: d.toLocaleDateString('sv-SE'),
+    iso: d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }),
   };
 }
 
