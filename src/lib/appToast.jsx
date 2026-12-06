@@ -81,6 +81,14 @@ function BackstageToastCard({ type, title, description }) {
   );
 }
 
+/** Erro de rede do navegador vira português simples (revisão do PR #48). */
+function friendlyError(message) {
+  const text = String(message || '');
+  return /failed to fetch|networkerror|load failed|network request failed/i.test(text)
+    ? text.replace(/failed to fetch|networkerror[^:]*|load failed|network request failed/gi, 'sem internet')
+    : text;
+}
+
 function show(type, title, options = {}) {
   const { description, duration = type === 'error' ? 5000 : 3500, id, quiet = false } = options;
 
@@ -99,7 +107,7 @@ function show(type, title, options = {}) {
   );
 }
 
-function ActionToastCard({ type = 'info', title, description, action, cancel, icon: IconOverride }) {
+function ActionToastCard({ type = 'info', title, description, action, cancel, icon: IconOverride, toastId }) {
   const Icon = IconOverride || ICONS[type] || Info;
   const style = STYLES[type] || STYLES.info;
   const themeInfo = style.useTheme
@@ -137,7 +145,7 @@ function ActionToastCard({ type = 'info', title, description, action, cancel, ic
               type="button"
               onClick={() => {
                 cancel.onClick?.();
-                toast.dismiss();
+                toast.dismiss(toastId);
               }}
               className="px-3 py-1.5 text-xs font-medium text-[#a8a8a8] hover:text-white rounded-lg hover:bg-white/5 transition-colors min-h-[36px]"
             >
@@ -149,7 +157,7 @@ function ActionToastCard({ type = 'info', title, description, action, cancel, ic
               type="button"
               onClick={() => {
                 action.onClick?.();
-                toast.dismiss();
+                toast.dismiss(toastId);
               }}
               className="px-3 py-1.5 text-xs font-semibold text-[#06070a] bg-[#EAB308] hover:bg-[#ffd400] rounded-lg transition-colors min-h-[36px]"
             >
@@ -189,22 +197,36 @@ export const appToast = {
    * antes; se falhar, avisa. `quiet`: a tela já comemorou (confete), então não vibra de novo.
    */
   undo: (title, options = {}) => {
-    const { description, onUndo, duration = UNDO_WINDOW_MS, id, quiet = false } = options;
+    const {
+      description, onUndo, duration = UNDO_WINDOW_MS, id, quiet = false, actionLabel = 'Desfazer', type = 'success',
+    } = options;
     if (!quiet) haptics.success();
     return toast.custom(
-      () => (
+      (t) => (
         <ActionToastCard
-          type="success"
+          type={type}
           title={title}
           description={description}
+          toastId={t}
           action={{
-            label: 'Desfazer',
+            label: actionLabel,
             onClick: async () => {
               try {
                 await onUndo?.();
                 show('info', 'Desfeito — voltou como estava');
               } catch (err) {
-                show('error', 'Não deu para desfazer', { description: err?.message || 'Tente de novo.' });
+                // Lote desfeito pela metade: oferece tentar de novo só o que faltou (revisão Codex #48).
+                if (typeof err?.retry === 'function') {
+                  appToast.undo('Não deu para desfazer tudo', {
+                    description: friendlyError(err.message), onUndo: err.retry, actionLabel: 'Tentar de novo',
+                    type: 'error', quiet: true, duration: 15000,
+                  });
+                } else {
+                  const detail = friendlyError(err?.message);
+                  show('error', 'Não deu para desfazer', {
+                    description: /sem internet/i.test(detail) ? 'Sem internet — tente de novo.' : (detail || 'Tente de novo.'),
+                  });
+                }
               }
             },
           }}

@@ -10,7 +10,7 @@ import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNoti
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { buildPendencias, buildBaixaUpdate } from '@/lib/pendencias';
-import { snapshotBefore } from '@/lib/undo';
+import { snapshotBefore, undoAll } from '@/lib/undo';
 import { parseBRL, toBRLInput } from '@/lib/money';
 import { applyAuto12Hours } from '@/lib/applyAuto12Hours';
 import { computeWorkDay, defaultDayChoice } from '@/lib/workDay';
@@ -123,8 +123,11 @@ export default function Pendencias() {
         appToast.undo(msg, {
           quiet: true,
           onUndo: async () => {
-            for (const d of desfazer) await updateEvent(d.id, d.before);
-            refetchEvents?.();
+            try {
+              await undoAll(desfazer, (d) => updateEvent(d.id, d.before));
+            } finally {
+              refetchEvents?.();
+            }
           },
         });
       } else {

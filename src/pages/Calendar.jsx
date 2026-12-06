@@ -637,10 +637,8 @@ export default function CalendarPage() {
         const before = snapshotBefore(eventToUpdate, updateData);
         await updateEvent(eventToUpdate.id, updateData);
         appToast.undo(`"${eventToUpdate.title}" desmarcado — pagamento pendente`, {
-          onUndo: async () => {
-            await updateEvent(eventToUpdate.id, before);
-            handleFormSuccess();
-          },
+          // Só grava de volta: a lista se atualiza sozinha (tempo real) e nada que estiver aberto fecha.
+          onUndo: () => updateEvent(eventToUpdate.id, before),
         });
         handleFormSuccess();
       } catch (err) {

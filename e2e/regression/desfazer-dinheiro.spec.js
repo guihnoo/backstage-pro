@@ -37,3 +37,34 @@ test('Pendências: "Já recebi" tem Desfazer, que grava de volta como estava', a
   });
   await expect(page.getByText('Desfeito — voltou como estava')).toBeVisible();
 });
+
+test('dois avisos seguidos: desfazer um não some com o "Desfazer" do outro', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedAuth(page);
+  const seed = richSeed();
+  const base = seed.events.find((e) => e.id === FAKE_IDS.showAReceber);
+  const ontem = new Date(Date.now() - 2 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+  seed.events.push({ ...base, id: '00000000-0000-4000-8000-000000000295', title: 'Segundo show', start_date: ontem, end_date: ontem, event_date: ontem });
+  await installFakeDb(page, seed);
+  const patches = [];
+  page.on('request', (r) => {
+    if (/\/rest\/v1\/events/.test(r.url()) && r.method() === 'PATCH') patches.push(r.postDataJSON());
+  });
+
+  await page.goto('/pendencias?grupo=receber', { waitUntil: 'domcontentloaded' });
+  const itens = page.getByTestId('pendencia-item');
+  await expect(itens).toHaveCount(2, { timeout: 60_000 });
+
+  for (let i = 0; i < 2; i += 1) {
+    await page.getByTestId('pendencia-item').first().getByRole('checkbox').check();
+    await page.getByRole('button', { name: /Já recebi \(1\)/ }).click();
+    await expect.poll(() => patches.length, { timeout: 15_000 }).toBe(i + 1);
+    await expect(page.getByTestId('pendencia-item')).toHaveCount(1 - i, { timeout: 15_000 });
+  }
+  const desfazer = page.getByRole('button', { name: 'Desfazer' });
+  await expect(desfazer).toHaveCount(2);
+  await desfazer.last().click();
+  await expect.poll(() => patches.length, { timeout: 15_000 }).toBe(3);
+  await expect(page.getByRole('button', { name: 'Desfazer' })).toHaveCount(1);
+});

@@ -198,6 +198,7 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - `src/lib/undo.js` (`snapshotBefore`: guarda os valores que a gravação vai trocar) + `appToast.undo(...)`: aviso de 8 s com **Desfazer**, que grava os valores de antes e avisa "Desfeito — voltou como estava" (ou o erro).
 - Ligado em: janela **Confirmar recebimento** (`PaymentConfirmModal`), **Desmarcar pago** (Agenda/`Calendar.jsx`), **Realizado** (barra do trabalho em `EventDetailModal`) e ações em lote das **Pendências** (já recebi, valor, realizado, nota — desfaz todos de uma vez).
 - Parte 2 (depois): Bater saída e 12 h automáticas (mexem nas horas e na fila offline).
+- Revisão (Codex + independente): cada aviso fecha só a si mesmo; lote desfaz todos mesmo se um falhar (`undoAll`) e oferece "Tentar de novo" só no que faltou; desfazer não fecha telas abertas (as listas se atualizam pelo tempo real); sem internet a mensagem é "Sem internet — tente de novo".
 - e2e novo `desfazer-dinheiro.spec.js`; vitest 593, e2e 164.
 
 ### 2026-12-06 — "Faltam horas" em um lugar só (decisão do conselho)

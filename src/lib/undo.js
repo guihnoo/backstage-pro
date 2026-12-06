@@ -18,3 +18,25 @@ export function snapshotBefore(record, update) {
   }
   return prev;
 }
+
+/**
+ * Desfaz uma lista de gravações sem parar no primeiro erro. Se alguma falhar, lança um erro com
+ * `retry()` que tenta de novo só as que faltaram (o aviso mostra "Tentar de novo").
+ * `restore(item)` grava os valores de antes de um item.
+ */
+export async function undoAll(items, restore) {
+  const falhas = [];
+  for (const item of items) {
+    try {
+      await restore(item);
+    } catch (err) {
+      falhas.push({ item, err });
+    }
+  }
+  if (falhas.length) {
+    const err = new Error(`${falhas.length} de ${items.length} não voltaram: ${falhas[0].err?.message || 'erro'}`);
+    err.retry = () => undoAll(falhas.map((f) => f.item), restore);
+    throw err;
+  }
+}
+

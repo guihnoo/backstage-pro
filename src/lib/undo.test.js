@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { snapshotBefore } from './undo';
+import { snapshotBefore, undoAll } from './undo';
 
 describe('snapshotBefore', () => {
   it('guarda só os campos que a gravação vai trocar, com os valores de antes', () => {
@@ -15,3 +15,26 @@ describe('snapshotBefore', () => {
     expect(snapshotBefore(null, {})).toEqual({});
   });
 });
+
+describe('undoAll', () => {
+  it('tenta todos mesmo se um falhar, e o retry refaz só os que faltaram', async () => {
+    const feitos = [];
+    let falharB = true;
+    const restore = async (x) => {
+      if (x === 'b' && falharB) throw new Error('sem rede');
+      feitos.push(x);
+    };
+    let erro;
+    try { await undoAll(['a', 'b', 'c'], restore); } catch (e) { erro = e; }
+    expect(feitos).toEqual(['a', 'c']);
+    expect(erro.message).toMatch(/1 de 3/);
+    falharB = false;
+    await erro.retry();
+    expect(feitos).toEqual(['a', 'c', 'b']);
+  });
+
+  it('sem falhas não lança', async () => {
+    await expect(undoAll([1, 2], async () => {})).resolves.toBeUndefined();
+  });
+});
+

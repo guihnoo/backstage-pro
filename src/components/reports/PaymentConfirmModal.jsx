@@ -89,10 +89,8 @@ export default function PaymentConfirmModal({ event, client, dailyWork = [], isO
 
       appToast.undo('Pagamento recebido!', {
         quiet: true,
-        onUndo: async () => {
-          await updateEvent(event.id, before);
-          onSuccess?.();
-        },
+        // Só grava de volta: as telas se atualizam sozinhas (tempo real) e nada que estiver aberto fecha.
+        onUndo: () => updateEvent(event.id, before),
       });
       confetti();
       onSuccess?.();
