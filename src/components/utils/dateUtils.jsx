@@ -33,7 +33,7 @@ export const normalizeDateString = (dateValue) => {
     if (dateValue instanceof Date) {
       if (!isValid(dateValue)) {
         console.error('❌ Data inválida:', dateValue);
-        return format(new Date(), 'yyyy-MM-dd');
+        return todayLocalISO();
       }
       return format(dateValue, 'yyyy-MM-dd');
     }
@@ -42,13 +42,13 @@ export const normalizeDateString = (dateValue) => {
     const parsed = new Date(dateValue);
     if (!isValid(parsed)) {
       console.error('❌ Não foi possível parsear data:', dateValue);
-      return format(new Date(), 'yyyy-MM-dd');
+      return todayLocalISO();
     }
     
     return format(parsed, 'yyyy-MM-dd');
   } catch (error) {
     console.error('❌ Erro ao normalizar data:', dateValue, error);
-    return format(new Date(), 'yyyy-MM-dd');
+    return todayLocalISO();
   }
 };
 

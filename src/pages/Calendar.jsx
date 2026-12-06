@@ -1144,7 +1144,7 @@ export default function CalendarPage() {
           >
             {/* Banner "Hoje" — aparece apenas quando a semana exibida contém hoje */}
             {(() => {
-              const todayIso = format(new Date(), 'yyyy-MM-dd');
+              const todayIso = todayLocalISO();
               const weekContainsToday = weekDays.some(d => format(d, 'yyyy-MM-dd') === todayIso);
               const todayEvents = weekEventsByDay.get(todayIso) || [];
               const todayActive = todayEvents.filter(ev => ev.status !== 'cancelled');
@@ -1200,7 +1200,7 @@ export default function CalendarPage() {
               <div className="grid grid-cols-7 gap-1.5 min-w-[560px]">
                 {weekDays.map((day) => {
                   const iso = format(day, 'yyyy-MM-dd');
-                  const isToday = iso === format(new Date(), 'yyyy-MM-dd');
+                  const isToday = iso === todayLocalISO();
                   const dayEvents = weekEventsByDay.get(iso) || [];
                   const visibleEvents = dayEvents.slice(0, 3);
                   const overflow = dayEvents.length - 3;

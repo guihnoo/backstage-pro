@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { format, isToday, isPast, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { todayLocalISO } from '@/components/utils/dateUtils';
 import { ptBR } from 'date-fns/locale';
 import { MessageCircle, Phone, Mail, Users, MoreHorizontal, Plus, Trash2, Bell, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -57,8 +58,10 @@ export function ClientInteractionLog({ clientId }) {
   };
 
   const count = interactions.length;
+  // "hoje" no fuso do app (São Paulo); follow_up_date é AAAA-MM-DD.
+  const today = todayLocalISO();
   const pendingFollowUps = interactions.filter(i =>
-    i.follow_up_date && (isToday(parseISO(i.follow_up_date)) || isPast(parseISO(i.follow_up_date)))
+    i.follow_up_date && String(i.follow_up_date).slice(0, 10) <= today
   ).length;
 
   return (
@@ -196,8 +199,9 @@ export function ClientInteractionLog({ clientId }) {
                     const cfg = INTERACTION_TYPES[item.type] || INTERACTION_TYPES.other;
                     const Icon = TYPE_ICONS[item.type] || MoreHorizontal;
                     const followUp = item.follow_up_date ? parseISO(item.follow_up_date) : null;
-                    const followUpOverdue = followUp && isPast(followUp) && !isToday(followUp);
-                    const followUpToday = followUp && isToday(followUp);
+                    const followUpKey = item.follow_up_date ? String(item.follow_up_date).slice(0, 10) : '';
+                    const followUpOverdue = !!followUpKey && followUpKey < today;
+                    const followUpToday = !!followUpKey && followUpKey === today;
 
                     return (
                       <motion.li

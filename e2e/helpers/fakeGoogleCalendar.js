@@ -25,7 +25,7 @@ export function fakeGoogleUserSettings() {
 
 function fakeGoogleEvents() {
   const client = fakeClient();
-  const start = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); // fuso do aparelho (05/12)
+  const start = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); // fuso do app: São Paulo (05/12)
   const end = start;
   return [
     {

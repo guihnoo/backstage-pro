@@ -9,12 +9,11 @@ import {
   eachDayOfInterval,
   isSameMonth,
   isSameDay,
-  isToday as isTodayDate,
   parseISO,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getEventCacheAmount, isReceivableEvent } from '@/lib/eventFinance';
-import { getEventStatus } from '@/components/utils/dateUtils';
+import { getEventStatus, todayLocalISO } from '@/components/utils/dateUtils';
 
 const WEEKDAYS = [
   { label: 'D', color: '#ff2e88' },
@@ -44,7 +43,7 @@ export default function AllAccessCalendar({
   const reduceMotion = useReducedMotion();
   // Dias com horas registradas (para o ponto amarelo/rosa em cada dia que já passou).
   const workDays = useMemo(() => new Set((dailyWork || []).map((w) => String(w.work_date || w.date || '').slice(0, 10)).filter(Boolean)), [dailyWork]);
-  const todayIso = format(new Date(), 'yyyy-MM-dd');
+  const todayIso = todayLocalISO(); // "hoje" no fuso do app (São Paulo), igual ao Início
   const clientMap = useMemo(() => {
     const map = new Map();
     for (const c of clients) map.set(c.id, c);
@@ -134,7 +133,7 @@ export default function AllAccessCalendar({
             const col = day.getDay(); // 0 = Dom, 6 = Sab
             const inMonth = isSameMonth(day, currentDate);
             const isSel = isSameDay(day, activeSelected);
-            const isToday = isTodayDate(day);
+            const isToday = iso === todayIso;
             const dayEvents = eventsByDay.get(iso) || [];
             const hasEvents = dayEvents.length > 0;
             const topEvent = dayEvents[0];
@@ -188,6 +187,7 @@ export default function AllAccessCalendar({
                   type="button"
                   onClick={() => onDateSelect?.(day)}
                   aria-label={barLabel ? `Dia ${dayNum}: ${barLabel}` : `Dia ${dayNum}`}
+                  aria-current={isToday ? 'date' : undefined}
                   className={`absolute inset-y-0 inset-x-[2px] rounded-[10px] p-0 flex flex-col items-center justify-start pt-1.5 transition-all duration-150 ${
                     isSel
                       ? 'bg-[#222222] ring-1 ring-[#ffd400]'
@@ -287,7 +287,7 @@ export default function AllAccessCalendar({
         className="flex flex-col gap-2 pt-2"
       >
         <div className="font-tag text-[11px] tracking-[2px] text-[#a8a8a8] uppercase">
-          {isTodayDate(activeSelected) ? 'HOJE · ' : ''}
+          {format(activeSelected, 'yyyy-MM-dd') === todayIso ? 'HOJE · ' : ''}
           {format(activeSelected, "d 'de' MMMM", { locale: ptBR })}
         </div>
 

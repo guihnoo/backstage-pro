@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Camera, Upload, Loader2, Sparkles } from "lucide-react";
 import appToast from '@/lib/appToast';
-import { format } from 'date-fns';
+import { todayLocalISO } from '@/components/utils/dateUtils';
 import { UploadFile } from "@/api/integrations";
 import { analyzeReceipt } from "@/lib/analyzeReceiptApi";
 
@@ -23,7 +23,7 @@ const CATEGORY_OPTIONS = [
   { value: "outros", label: "Outros" },
 ];
 
-const todayIso = () => format(new Date(), 'yyyy-MM-dd');
+const todayIso = () => todayLocalISO(); // fuso do app (São Paulo)
 
 export default function ReceiptAnalyzer({ open, onOpenChange, onExtract }) {
   const [previewUrl, setPreviewUrl] = useState("");
