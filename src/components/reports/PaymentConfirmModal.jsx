@@ -8,6 +8,7 @@ import { DollarSign, CheckCircle } from 'lucide-react';
 import appToast from '@/lib/appToast';
 import { useEvents } from '@/lib/useEvents';
 import { buildMarkPaidUpdate } from '@/lib/financeMetrics';
+import { snapshotBefore } from '@/lib/undo';
 import EventHeading from '@/components/events/EventHeading';
 import { getEventHoursStatus, calculateEventReceivableAmount } from '@/lib/eventFinance';
 import { buildHoursGateMessage, shouldBlockPayment } from '@/lib/hoursGate';
@@ -79,12 +80,20 @@ export default function PaymentConfirmModal({ event, client, dailyWork = [], isO
         paidAmount: parsedAmount,
         paidDate,
       });
-      await updateEvent(event.id, {
+      const fullUpdate = {
         ...updatePayload,
         ...(canStoreMethod ? { payment_method: paymentMethod } : {}),
-      });
+      };
+      const before = snapshotBefore(event, fullUpdate);
+      await updateEvent(event.id, fullUpdate);
 
-      appToast.success('Pagamento recebido!', { quiet: true });
+      appToast.undo('Pagamento recebido!', {
+        quiet: true,
+        onUndo: async () => {
+          await updateEvent(event.id, before);
+          onSuccess?.();
+        },
+      });
       confetti();
       onSuccess?.();
       onClose?.();

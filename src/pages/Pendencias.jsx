@@ -10,6 +10,7 @@ import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNoti
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { buildPendencias, buildBaixaUpdate } from '@/lib/pendencias';
+import { snapshotBefore } from '@/lib/undo';
 import { parseBRL, toBRLInput } from '@/lib/money';
 import { applyAuto12Hours } from '@/lib/applyAuto12Hours';
 import { computeWorkDay, defaultDayChoice } from '@/lib/workDay';
@@ -81,23 +82,29 @@ export default function Pendencias() {
     setBusy(true);
     let ok = 0;
     const falhas = [];
+    const desfazer = []; // valores de antes, para o "Desfazer" (06/12/2026)
+    const gravar = async (event, update) => {
+      const before = snapshotBefore(event, update);
+      await updateEvent(event.id, update);
+      desfazer.push({ id: event.id, before });
+    };
     for (const it of lista) {
       try {
         if (tab === 'receber') {
-          await updateEvent(it.event.id, buildBaixaUpdate({ valor: valorDe(it), data: dataDe(it), estimada: estimadaDe(it) }));
+          await gravar(it.event, buildBaixaUpdate({ valor: valorDe(it), data: dataDe(it), estimada: estimadaDe(it) }));
         } else if (tab === 'pagosSemValor') {
           const v = Math.round(parseBRL(valorDe(it)) * 100) / 100;
           if (!Number.isFinite(v) || v < 0) throw new Error('valor inválido');
           if (!(v > 0)) throw new Error('digite o valor');
           // Pago: o que entrou. Ainda não pago: o valor do trabalho (aí ele vai para "Recebi?").
-          await updateEvent(it.event.id, it.pago ? { paid_amount: v } : { estimated_revenue: v });
+          await gravar(it.event, it.pago ? { paid_amount: v } : { estimated_revenue: v });
         } else if (tab === 'naoRealizados') {
-          await updateEvent(it.event.id, { status: 'completed' });
+          await gravar(it.event, { status: 'completed' });
         } else if (tab === 'semHoras') {
           const r = await applyAuto12Hours({ eventId: it.event.id, userId: user?.id });
           if (r?.data?.success === false) throw new Error(r.data.error);
         } else if (tab === 'semNota') {
-          await updateEvent(it.event.id, { nf_issued_at: today });
+          await gravar(it.event, { nf_issued_at: today });
         }
         ok += 1;
       } catch (err) {
@@ -111,7 +118,18 @@ export default function Pendencias() {
     if (ok) {
       haptics.success();
       if (tab === 'receber' || ok === lista.length) confetti();
-      appToast.success(`${ok} ${ok === 1 ? 'trabalho resolvido' : 'trabalhos resolvidos'}`);
+      const msg = `${ok} ${ok === 1 ? 'trabalho resolvido' : 'trabalhos resolvidos'}`;
+      if (desfazer.length) {
+        appToast.undo(msg, {
+          quiet: true,
+          onUndo: async () => {
+            for (const d of desfazer) await updateEvent(d.id, d.before);
+            refetchEvents?.();
+          },
+        });
+      } else {
+        appToast.success(msg);
+      }
     }
     if (falhas.length) appToast.error(`Não deu certo em ${falhas.length}`, { description: falhas.slice(0, 3).join(' · ') });
   }

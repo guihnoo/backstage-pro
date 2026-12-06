@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { CheckCircle2, XCircle, Info, Loader2, AlertTriangle } from 'lucide-react';
 import { haptics } from '@/lib/haptics';
 import { isSaveMessage, saveFeedback } from '@/lib/celebrate';
+import { UNDO_WINDOW_MS } from '@/lib/undo';
 
 /** Sonner renderiza fora do AuthProvider — usar CSS vars, não useCategoryTheme. */
 const THEME_PRIMARY = 'var(--bp-primary, #A64AFF)';
@@ -178,6 +179,35 @@ export const appToast = {
           action={action}
           cancel={cancel}
           icon={icon}
+        />
+      ),
+      { duration, id }
+    );
+  },
+  /**
+   * Aviso de ação feita com "Desfazer" (ações de dinheiro, 06/12/2026). `onUndo` grava os valores de
+   * antes; se falhar, avisa. `quiet`: a tela já comemorou (confete), então não vibra de novo.
+   */
+  undo: (title, options = {}) => {
+    const { description, onUndo, duration = UNDO_WINDOW_MS, id, quiet = false } = options;
+    if (!quiet) haptics.success();
+    return toast.custom(
+      () => (
+        <ActionToastCard
+          type="success"
+          title={title}
+          description={description}
+          action={{
+            label: 'Desfazer',
+            onClick: async () => {
+              try {
+                await onUndo?.();
+                show('info', 'Desfeito — voltou como estava');
+              } catch (err) {
+                show('error', 'Não deu para desfazer', { description: err?.message || 'Tente de novo.' });
+              }
+            },
+          }}
         />
       ),
       { duration, id }

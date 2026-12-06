@@ -3429,3 +3429,6 @@ Registro cronológico de tarefas executadas por agentes.
 - **Pedido**: "CONTINUE" (09:28) → item 2 do plano.
 - **Arquivos**: `src/components/calendar/AlertsPanel.jsx`, `src/pages/Home.jsx`, `src/lib/homeSummary.js`(+test), `src/lib/userManualContent.js`, removido `src/components/home/HomeMonthSummary.jsx`, `e2e/regression/avisos-horas-um-lugar.spec.js`, docs.
 - **Build**: vitest 591, eslint 0, build/orçamento ok, e2e 162.
+### 2026-12-06 — Desfazer nas ações de dinheiro, parte 1 (Claude Code)
+- **Arquivos**: `src/lib/undo.js`(+test), `src/lib/appToast.jsx`, `src/components/reports/PaymentConfirmModal.jsx`, `src/pages/Calendar.jsx`, `src/components/calendar/EventDetailModal.jsx`, `src/pages/Pendencias.jsx`, `src/components/calendar/AlertsPanel.jsx` (comentário), `e2e/regression/desfazer-dinheiro.spec.js`, docs.
+- **Build**: vitest 593, eslint 0, build/orçamento ok, e2e 164.
