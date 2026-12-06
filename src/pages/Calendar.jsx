@@ -418,7 +418,7 @@ export default function CalendarPage() {
   const handleNewEvent = useCallback(
     (date = null) => {
       closeModals();
-      const targetDate = date || new Date();
+      const targetDate = date || todayLocalDate();
       setSelectedDate(targetDate);
       setEditingEvent(null);
       setPrefillEventData({
@@ -464,7 +464,7 @@ export default function CalendarPage() {
 
   const handleQuickWorkEntry = useCallback(
     (date = null) => {
-      const targetDate = date || new Date();
+      const targetDate = date || todayLocalDate();
       handleOpenWorkModalForDate(targetDate);
     },
     [handleOpenWorkModalForDate]
@@ -1127,7 +1127,7 @@ export default function CalendarPage() {
             onDateSelect={(day) => setSelectedDate(day)}
             onEventClick={handleEventClick}
             onNewEvent={(date) => handleNewEvent(date)}
-            onRegisterWork={(ev) => handleQuickLogForEvent(ev, selectedDate || new Date())}
+            onRegisterWork={(ev) => handleQuickLogForEvent(ev, selectedDate || todayLocalDate())}
             onAddExpense={(ev) => {
               setEditingExpense(null);
               setPrefilledEventIdForExpense(ev.id);
@@ -1832,7 +1832,7 @@ export default function CalendarPage() {
               setMobileHoursEventData(null);
             }}
             onSave={handleHoursSheetSave}
-            initialDate={mobileHoursEventData.date ? new Date(mobileHoursEventData.date + 'T00:00:00') : selectedDate || new Date()}
+            initialDate={mobileHoursEventData.date ? new Date(mobileHoursEventData.date + 'T00:00:00') : selectedDate || todayLocalDate()}
             existingWork={mobileHoursEventData.existingWork}
           />
         )}
