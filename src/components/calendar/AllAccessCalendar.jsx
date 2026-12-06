@@ -13,7 +13,7 @@ import {
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getEventCacheAmount, isReceivableEvent } from '@/lib/eventFinance';
-import { getEventStatus, todayLocalISO } from '@/components/utils/dateUtils';
+import { getEventStatus, todayLocalISO, todayLocalDate } from '@/components/utils/dateUtils';
 
 const WEEKDAYS = [
   { label: 'D', color: '#ff2e88' },
@@ -80,7 +80,7 @@ export default function AllAccessCalendar({
     return map;
   }, [events]);
 
-  const activeSelected = selectedDate ? (selectedDate instanceof Date ? selectedDate : parseISO(selectedDate)) : new Date();
+  const activeSelected = selectedDate ? (selectedDate instanceof Date ? selectedDate : parseISO(selectedDate)) : todayLocalDate();
 
   // Direção do movimento (motion, 03/12/2026): a Agenda segue o dedo — mês/dia seguinte entra
   // pela direita, anterior pela esquerda. Chave só no bloco (nunca na rota: ver S158).

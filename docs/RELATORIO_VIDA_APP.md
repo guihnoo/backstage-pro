@@ -197,6 +197,7 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - Achado na revisão do PR #45: a Agenda (`AllAccessCalendar`, `Calendar.jsx` semana), o leitor de recibos e os retornos de cliente usavam o relógio do celular; o Início usa `APP_TIME_ZONE` (São Paulo). Em Manaus/Acre perto da meia-noite, Agenda e Início mostravam dias diferentes.
 - Agora todos usam `todayLocalISO()`; `dateUtils` (datas inválidas) também. Dia de hoje na grade ganhou `aria-current="date"` (leitor de tela).
 - Teste novo `e2e/regression/hoje-fuso-sao-paulo.spec.js` (celular em Manaus, 23h30 de sábado = 00h30 de domingo em SP): com o código antigo falha ("Dia 5"), com o novo passa.
+- Revisão: seleção inicial, semana inicial e botão "Hoje" da Agenda também vêm do hoje de SP (`todayLocalDate()` em `dateUtils`); o teste de Manaus confere o rótulo "HOJE · 6 de dezembro".
 - vitest 596/596, e2e 161 passaram.
 
 ### 2026-12-05 (noite) — Testes sem servidor real + datas no fuso certo

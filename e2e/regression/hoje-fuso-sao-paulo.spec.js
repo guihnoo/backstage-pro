@@ -16,4 +16,6 @@ test('Agenda marca como hoje o dia de São Paulo, não o do relógio do celular'
   const hoje = page.locator('[aria-current="date"]');
   await expect(hoje).toHaveCount(1, { timeout: 15_000 });
   await expect(hoje).toHaveAttribute('aria-label', /^Dia 6\b/);
+  // Dia selecionado ao abrir = o mesmo "hoje" (rótulo do painel do dia).
+  await expect(page.getByText(/HOJE · 6 de dezembro/i)).toBeVisible();
 });

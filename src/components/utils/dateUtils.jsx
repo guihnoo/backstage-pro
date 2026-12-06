@@ -106,6 +106,15 @@ export const todayLocalISO = (now = new Date()) => {
 };
 
 /**
+ * O "hoje" de São Paulo como Date à meia-noite no fuso do aparelho — para telas que montam grade,
+ * semana ou seleção com date-fns. Assim o dia selecionado/semana inicial batem com todayLocalISO().
+ */
+export const todayLocalDate = (now = new Date()) => {
+  const [y, m, d] = todayLocalISO(now).split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/**
  * Verifica se uma data é hoje
  */
 export const isToday = (dateValue) => {
