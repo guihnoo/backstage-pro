@@ -94,7 +94,7 @@ export async function installProfileMock(page, initialProfile = fakeProfile()) {
       return;
     }
 
-    await route.continue();
+    await route.fallback();
   });
 }
 

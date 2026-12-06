@@ -62,6 +62,6 @@ export async function installFeedbackMocks(page, rows = fakeFeedbackRows()) {
       return;
     }
 
-    await route.continue();
+    await route.fallback();
   });
 }

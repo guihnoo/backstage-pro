@@ -13,6 +13,22 @@ export const test = base.extend({
     });
     page.dbWrites = () => [...problems];
 
+    // Rede de segurança: nenhum teste fala com o Supabase de verdade (05/12/2026 — os testes do CI
+    // apareciam como milhares de 401 nos logs de produção). Registrada primeiro, fica por baixo de
+    // todas as simulações; o que nenhuma simulação atende recebe a mesma resposta que o servidor real
+    // dá a uma chave falsa. Simulações devem usar route.fallback() (cai aqui), não route.fallback().
+    const leaked = [];
+    page.realSupabaseCalls = () => [...leaked];
+    await page.route(/^https:\/\/[a-z0-9-]+\.supabase\.co\//, (route) => {
+      leaked.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+      return route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ message: 'Invalid API key' }),
+      });
+    });
+    await page.routeWebSocket(/\.supabase\.co\/realtime\//, (ws) => ws.close({ code: 1008, reason: 'e2e' }));
+
     await runTest(page);
 
     if (problems.size) {

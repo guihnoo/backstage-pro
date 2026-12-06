@@ -25,7 +25,7 @@ export function fakeGoogleUserSettings() {
 
 function fakeGoogleEvents() {
   const client = fakeClient();
-  const start = new Date().toISOString().split('T')[0];
+  const start = new Date().toLocaleDateString('sv-SE'); // fuso do aparelho (05/12)
   const end = start;
   return [
     {
@@ -69,7 +69,7 @@ export async function installGoogleCalendarMocks(page, { dedupeRemoved = 2 } = {
 
   await page.route('**/functions/v1/google-calendar', async (route) => {
     if (route.request().method() !== 'POST') {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -139,7 +139,7 @@ export async function installGoogleCalendarMocks(page, { dedupeRemoved = 2 } = {
     const method = route.request().method();
 
     if (url.includes('/profiles')) {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -153,7 +153,7 @@ export async function installGoogleCalendarMocks(page, { dedupeRemoved = 2 } = {
     }
 
     if (method !== 'GET' && method !== 'HEAD') {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -200,7 +200,7 @@ export async function installGoogleCalendarMocks(page, { dedupeRemoved = 2 } = {
       }
     }
 
-    await route.continue();
+    await route.fallback();
   });
 }
 
