@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test.js';
 import { seedAuth, E2E_USER_ID } from '../helpers/fakeAuth.js';
 
 // Pedido do Guih (22/10): foto do perfil por câmera, galeria ou arquivo. Foto de celular é grande:
@@ -12,7 +12,7 @@ test('Perfil: foto por câmera/galeria/arquivo, reduzida antes de enviar', async
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Key: 'backstage/avatars/x.jpg' }) });
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
   await page.route('**/auth/v1/user', (route) => route.fulfill({
     status: 200, contentType: 'application/json',

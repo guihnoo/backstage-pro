@@ -102,7 +102,7 @@ export async function installReportsMocks(page, events = fakeReportEvents(), cli
       });
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
 
   await page.route(/\/rest\/v1\/clients(\?|$)/, async (route) => {
@@ -110,7 +110,7 @@ export async function installReportsMocks(page, events = fakeReportEvents(), cli
       await jsonList(route, clients);
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
 
   await page.route(/\/rest\/v1\/daily_work(\?|$)/, async (route) => {
@@ -118,7 +118,7 @@ export async function installReportsMocks(page, events = fakeReportEvents(), cli
       await jsonList(route, []);
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
 
   await page.route(/\/rest\/v1\/expenses(\?|$)/, async (route) => {
@@ -126,6 +126,6 @@ export async function installReportsMocks(page, events = fakeReportEvents(), cli
       await jsonList(route, []);
       return;
     }
-    await route.continue();
+    await route.fallback();
   });
 }

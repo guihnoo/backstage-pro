@@ -5,7 +5,7 @@ import { test, expect } from '../helpers/test.js';
 import { seedAuthWithData, fakeEvent, E2E_EVENT_ID } from '../helpers/dataMocks.js';
 import { E2E_USER_ID } from '../helpers/fakeAuth.js';
 
-const hojeLocal = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso do aparelho
+const hojeLocal = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); // AAAA-MM-DD no fuso do aparelho
 
 test.describe('sem internet', () => {
   test.setTimeout(120_000);

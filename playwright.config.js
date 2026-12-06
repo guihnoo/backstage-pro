@@ -1,5 +1,9 @@
 ﻿import { defineConfig, devices } from '@playwright/test';
 
+// Testes no fuso dos usuários (o app conta "hoje" em São Paulo), qualquer que seja o fuso da máquina
+// — o CI do GitHub roda em UTC e, entre 21h e meia-noite, os dias divergiam (05/12/2026).
+process.env.TZ = 'America/Sao_Paulo';
+
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173';
 
 export default defineConfig({
@@ -14,6 +18,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
+    // Navegador no fuso dos usuários (e do app), qualquer que seja o fuso da máquina (05/12/2026).
+    timezoneId: 'America/Sao_Paulo',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

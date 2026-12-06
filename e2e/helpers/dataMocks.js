@@ -5,7 +5,9 @@ export const E2E_EVENT_ID = '00000000-0000-4000-8000-000000000003';
 export const E2E_GLOBAL_COMPANY_ID = '22222222-2222-4222-8222-222222222222';
 
 function isoDate(d = new Date()) {
-  return d.toISOString().split('T')[0];
+  // Data no fuso do aparelho, como o app usa. Antes era UTC (toISOString): entre 21h e meia-noite
+  // no Brasil já é "amanhã" em UTC, e no sábado à noite o trabalho caía na semana seguinte (05/12/2026).
+  return d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
 }
 
 export function fakeClient() {
@@ -97,7 +99,7 @@ export async function installDataMocks(page) {
     }
 
     if (url.includes('/profiles')) {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -111,7 +113,7 @@ export async function installDataMocks(page) {
     }
 
     if (method !== 'GET' && method !== 'HEAD') {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -142,7 +144,7 @@ export async function installDataMocks(page) {
       }
     }
 
-    await route.continue();
+    await route.fallback();
   });
 }
 

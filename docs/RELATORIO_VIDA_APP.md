@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-05 (noite) — Testes sem servidor real + datas no fuso certo
+- Logs de produção tinham ~2.500 "401" entre 10h e 11h: eram os testes (CI e local) caindo no Supabase de verdade com chave falsa. Nenhum usuário afetado.
+- `e2e/helpers/test.js`: rede de segurança — todo pedido ao Supabase que nenhuma simulação atende recebe o 401 que o servidor real daria; conexão ao vivo (realtime) simulada. `route.continue()` → `route.fallback()` em todas as simulações; 3 specs passaram a usar o `test` comum.
+- Datas das simulações estavam em UTC (`toISOString`): entre 21h e meia-noite caíam no dia seguinte e, no sábado à noite, na semana seguinte (calendário e modal falhavam também na `main`). Agora no fuso do aparelho.
+- e2e **160 passaram** às 23h50 (horário que antes quebrava).
+- **Testes no fuso de São Paulo** (CI em UTC): 4 testes de unidade (`eventStatus`, `eventFinance`) falharam no CI às 23h53 — o app conta "hoje" em São Paulo e o teste pelo relógio da máquina. `vite.config.js` (`test.env.TZ`), `playwright.config.js` (`process.env.TZ` + `timezoneId`) e as datas das simulações com `timeZone: 'America/Sao_Paulo'`. Provado com a máquina em Los Angeles: sem a correção 4 falham, com ela 596/596 e os 25 e2e de data passam.
+
 ### 2026-12-05 (manhã) — Testes de navegador no CI + teste do modo sem internet
 - `.github/workflows/ci.yml`: novo job **`navegador`** (Playwright Chromium, regressão + smoke, banco e login simulados; relatório guardado se falhar). Grátis (repo público).
 - `e2e/regression/offline-fila.spec.js`: sem sinal → aviso "Sem internet", CHEGUEI guardado na fila ("guardada — sobe quando o sinal voltar"), nada enviado; sinal volta → a fila envia com as colunas certas e o aviso some.

@@ -50,7 +50,7 @@ test.describe('EventForm — combobox de cliente', () => {
         });
         return;
       }
-      await route.continue();
+      await route.fallback();
     });
 
     await page.route(/\/rest\/v1\/companies(\?|$)/, async (route) => {
@@ -62,7 +62,7 @@ test.describe('EventForm — combobox de cliente', () => {
         });
         return;
       }
-      await route.continue();
+      await route.fallback();
     });
 
     await page.route(/\/rest\/v1\/events(\?|$)/, async (route) => {
@@ -70,7 +70,7 @@ test.describe('EventForm — combobox de cliente', () => {
         await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
         return;
       }
-      await route.continue();
+      await route.fallback();
     });
   });
 

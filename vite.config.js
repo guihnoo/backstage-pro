@@ -112,6 +112,9 @@ export default defineConfig({
     },
   },
   test: {
+    // O app conta "hoje" no fuso de São Paulo (APP_TIME_ZONE). Os testes também: senão, numa máquina
+    // em UTC (o CI do GitHub), entre 21h e meia-noite os dois discordam do dia (05/12/2026).
+    env: { TZ: 'America/Sao_Paulo' },
     environment: 'node',
     include: ['src/**/*.test.{js,jsx}'],
   },

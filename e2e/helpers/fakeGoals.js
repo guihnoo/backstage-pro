@@ -139,7 +139,7 @@ export async function installGoalMocks(page, events = fakeGoalEvents()) {
     const method = route.request().method();
 
     if (url.includes('/profiles')) {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -153,7 +153,7 @@ export async function installGoalMocks(page, events = fakeGoalEvents()) {
     }
 
     if (method !== 'GET' && method !== 'HEAD') {
-      await route.continue();
+      await route.fallback();
       return;
     }
 
@@ -193,7 +193,7 @@ export async function installGoalMocks(page, events = fakeGoalEvents()) {
       }
     }
 
-    await route.continue();
+    await route.fallback();
   });
 }
 

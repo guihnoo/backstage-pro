@@ -3420,3 +3420,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Causa**: esquema dos testes sem `expenses.paid_by`; checagem de conexão sem simulação (app "offline" nos testes); 2 esperas curtas. App sem defeito.
 - **Build**: e2e 159/159 (1 pulado), eslint 0.
 - **05/12 (manhã, cont.)**: PR #43 publicado (e2e 159/159). Novo PR: job `navegador` no CI + `e2e/regression/offline-fila.spec.js` (modo sem internet).
+### 2026-12-05 (noite) — e2e sem servidor real (Claude Code)
+- **Pedido**: "OK, CONTINUE, ME DIGA OQ ESTAMOS FAZENDO…" (23:25) → status enviado; item 1 do plano.
+- **Arquivos**: `e2e/helpers/test.js` (rede de segurança + realtime), `continue→fallback` em helpers/specs, `dataMocks`/`fakeGoogleCalendar` datas locais, 3 specs no `test` comum, `AGENTS.md`, docs.
+- **Build**: e2e 160/160 às 23h50; eslint 0.

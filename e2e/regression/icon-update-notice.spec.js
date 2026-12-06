@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test.js';
 import { seedAuth } from '../helpers/fakeAuth.js';
 
 // Logo nova (credencial): o iPhone não troca o ícone da tela inicial sozinho, então o app avisa uma vez.

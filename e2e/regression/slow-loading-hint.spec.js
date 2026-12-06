@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test.js';
 import { seedAuth } from '../helpers/fakeAuth.js';
 
 // Auditoria 22/10: servidor que não responde deixava a tela só com blocos cinza, sem aviso.
