@@ -46,3 +46,6 @@ docs/obsidian-vault/
 
 # skills do conselho (python local)
 __pycache__/
+
+# Perfil de CPU gerado localmente (não versionar)
+perfil.json
