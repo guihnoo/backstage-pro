@@ -91,6 +91,7 @@
 | Multi-eventos (inline) | [x] | 🟢 | `max-h-80 overflow-y-auto` + `useAppScrollLock` ✅ |
 | LEMBRETES: horas (06/12) | [x] | 🟢 | Um cartão pela regra das Pendências (1 trabalho → abre; vários → `/pendencias?grupo=semHoras`) — PR #47 |
 | Desfazer: Bater saída e Lançar 12 h (06/12) | [x] | 🟢 | Aviso de 8 s com Desfazer na Início (Modo Palco), Agenda, barra do trabalho e Pendências — e2e `home-cheguei` + `desfazer-dinheiro` |
+| Sem internet: Bater saída (07/12) | [x] | 🟢 | Cópia no celular é mesclada (não substituída); Início mostra turno encerrado — e2e `offline-fila` |
 | "Hoje" no fuso de SP (06/12) | [x] | 🟢 | Grade, rótulo HOJE, seleção/semana inicial, Registrar trabalho — PR #46, e2e `hoje-fuso-sao-paulo` |
 
 **Testes:** calendar-navigation ✅ · event-form auth ✅ · 18 smoke ✅ (lapida `85d0c2e`)

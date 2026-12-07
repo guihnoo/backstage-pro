@@ -3436,3 +3436,8 @@ Registro cronológico de tarefas executadas por agentes.
 - **Pedido**: "AUTORIZADO PODE CONTINUAR" (23:03) → item 3, parte 2.
 - **Arquivos**: `src/lib/applyAuto12Hours.js`(+test novo), `src/lib/useDailyWork.js`(+test), `src/lib/undo.js`(+test), `src/components/home/ModoPalcoActions.jsx`, `src/components/calendar/EventDetailModal.jsx`, `src/pages/Calendar.jsx`, `src/pages/Pendencias.jsx`, `e2e/regression/home-cheguei.spec.js`, `e2e/regression/desfazer-dinheiro.spec.js`, docs.
 - **Build**: vitest 605, eslint 0, build ok, e2e 172 (0 falhas). Revisão independente: 3 achados corrigidos (`ffd5dbe`); 1 antigo (cópia local sem internet) no backlog.
+### 2026-12-07 (madrugada) — Sem internet: cópia local mesclada (Claude Code)
+- **Pedido**: "CONTIINUE" (00:34) → item 0 do backlog alto.
+- **Arquivos**: `src/lib/offline/offlineSync.js`, `src/lib/offline/offlineUtils.js`, `src/lib/offline/offlineDb.js`(+test), `src/lib/offline/offlineMerge.test.js` (novo), `e2e/regression/offline-fila.spec.js`, docs.
+- **Build**: vitest 609, eslint 0, build ok, e2e 173 (1 falha de carga em `overflow-responsive`, passou ao repetir junto com os de offline: 32/32). Revisão independente: 2 achados corrigidos.
+- **Incidente 07/12 00:11**: `npm run git:backup` na `main` subiu `perfil.json` (perfil de CPU, sem dado sensível) → removido no PR #50 e no `.gitignore`. Lição: rodar o backup só depois de conferir `git status` (nada solto fora do que vai no commit).

@@ -116,6 +116,15 @@ export async function upsertMirrorRow(storeName, row) {
   });
 }
 
+export async function getMirrorRow(storeName, id) {
+  if (!id) return null;
+  return tx([storeName], 'readonly', (store) => new Promise((resolve, reject) => {
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
 export async function deleteMirrorRow(storeName, id) {
   if (!id) return;
   await tx([storeName], 'readwrite', (store) => {

@@ -10,13 +10,14 @@ import { syncEventToGoogleCalendar } from '@/lib/googleCalendarPush';
 import {
   deleteMirrorRow,
   enqueueSyncItem,
+  getMirrorRow,
   getSyncQueue,
   removeSyncItem,
   resolveRecordId,
   saveIdMapping,
   upsertMirrorRow,
 } from './offlineDb';
-import { newTempId, notifyQueueChanged } from './offlineUtils';
+import { mergeOfflinePatch, newTempId, notifyQueueChanged } from './offlineUtils';
 import { isAppOnline } from './connectivityStore';
 
 const EVENT_STORE = 'events';
@@ -70,8 +71,11 @@ export async function queueOfflineUpdate(userId, entity, recordId, payload, stor
   };
   await enqueueSyncItem(item);
   const existing = await resolveRecordId(userId, recordId);
+  // A alteração traz só os campos que mudaram: junta com a cópia que já está no celular.
+  // Antes a cópia era substituída e perdia data, trabalho e entrada (07/12/2026).
+  const previous = await getMirrorRow(storeName, recordId);
   const row = mapRow({
-    ...payload,
+    ...mergeOfflinePatch(entity, previous, payload),
     id: recordId,
     user_id: userId,
     _offlinePending: true,

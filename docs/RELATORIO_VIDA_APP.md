@@ -193,6 +193,12 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-07 — Sem internet: Bater saída não volta mais para CHEGUEI
+- Problema (achado na revisão de 06/12, já existia): sem sinal, qualquer alteração guardada no celular substituía a cópia local inteira só pelos campos alterados. Depois de **Bater saída**, o turno perdia data, trabalho e entrada, e a Início mostrava **CHEGUEI** de novo até a internet voltar.
+- Correção: `queueOfflineUpdate` lê a cópia guardada (`getMirrorRow`, novo em `offlineDb.js`) e junta a alteração por cima. Vale para trabalhos, horas, despesas e clientes.
+- Revisão independente: campos com dois nomes (ex.: `date`/`work_date`, `notes`/`description`) — quando a alteração usa um nome, os dois antigos saem antes de juntar (`mergeOfflinePatch`, usado também na lista da tela); senão a edição de horas sem internet mostraria o valor velho. Teste do e2e passou a esperar os dois envios.
+- e2e novos em `offline-fila.spec.js`: Bater saída sem sinal mostra "turno encerrado" e sobe certo; Bater saída + Desfazer sem sinal volta a contar e o banco termina com o turno aberto, sem mandar vazio em coluna obrigatória. Teste do IndexedDB real para `getMirrorRow`; `offlineMerge.test.js` (4).
+
 ### 2026-12-06 — "Desfazer" nas horas (parte 2)
 - **Bater saída** (Modo Palco na Início e "saída esquecida" nas Pendências): aviso com **Desfazer** que volta o turno a "contando" (saída e extras vazios de novo).
 - **Lançar 12 h** (barra do trabalho, ações da Agenda e lote das Pendências): Desfazer apaga só os dias criados pelas 12 h (estimados) e desliga a marca `auto_hours_applied`; dias que já existiam ficam.
@@ -995,7 +1001,7 @@ Padrão do protótipo ("Modal · Novo trabalho") aplicado **nos componentes base
 ## Backlog priorizado
 
 ### Alta (próxima sprint)
-0. **Sem internet, depois de Bater saída a Início volta a mostrar CHEGUEI** (achado da revisão de 06/12, já existia): `queueOfflineUpdate` grava a cópia local só com os campos alterados (substitui a linha inteira), então o turno perde data/evento até voltar a internet. Corrigir mesclando com a linha que já está guardada.
+0. ~~**Sem internet, depois de Bater saída a Início volta a mostrar CHEGUEI**~~ — ✅ corrigido 07/12 (achado da revisão de 06/12, já existia): `queueOfflineUpdate` grava a cópia local só com os campos alterados (substitui a linha inteira), então o turno perde data/evento até voltar a internet. Corrigir mesclando com a linha que já está guardada.
 1. ~~Auditoria página a página~~ — ✅ sessão 11 (todas as rotas incluindo /ai-mentor)
 2. ~~Validar scroll em todas as telas~~ — ✅ sessões 10–11
 3. OAuth Google — checklist E2E manual (validar com sua conta real)
