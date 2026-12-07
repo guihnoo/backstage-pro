@@ -40,6 +40,28 @@ export function stampOfflineRow(row, tempId) {
 }
 
 /**
+ * Campos com dois nomes na cópia local (o mapeamento guarda os dois). Se a alteração trouxer
+ * qualquer um deles, os dois nomes antigos saem antes de juntar — senão o nome "oficial" antigo
+ * ganharia do apelido novo (ex.: tela de horas manda `work_date`, a cópia já tinha `date`).
+ */
+const ALIAS_PAIRS = {
+  daily_work: [['date', 'work_date'], ['total_hours', 'hours_worked'], ['notes', 'description']],
+  events: [['start_date', 'event_date']],
+  expenses: [['expense_date', 'date']],
+};
+
+/** Junta uma alteração (só os campos que mudaram) por cima da cópia guardada no celular. */
+export function mergeOfflinePatch(entity, previous, payload) {
+  const base = { ...(previous || {}) };
+  for (const pair of ALIAS_PAIRS[entity] || []) {
+    if (pair.some((k) => payload && Object.prototype.hasOwnProperty.call(payload, k))) {
+      pair.forEach((k) => delete base[k]);
+    }
+  }
+  return { ...base, ...(payload || {}) };
+}
+
+/**
  * Mescla fila pendente sobre linhas espelhadas para exibição offline.
  */
 export function applyQueueToRows(rows, queueItems, entity, mapRow) {
@@ -68,7 +90,7 @@ export function applyQueueToRows(rows, queueItems, entity, mapRow) {
       } else if (item.op === 'update') {
         const id = item.recordId;
         const prev = byId.get(id) || { id, user_id: item.userId };
-        byId.set(id, mapRow({ ...prev, ...item.payload, id, _offlinePending: true }));
+        byId.set(id, mapRow({ ...mergeOfflinePatch(entity, prev, item.payload), id, _offlinePending: true }));
       } else if (item.op === 'delete') {
         byId.delete(item.recordId);
       }

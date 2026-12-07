@@ -126,7 +126,7 @@ test.describe('sem internet', () => {
 
     semSinal = false;
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect.poll(() => enviados.map((e) => e.metodo).join(','), { timeout: 20_000 }).toMatch(/^POST(,PATCH)?$/);
+    await expect.poll(() => enviados.map((e) => e.metodo).join(','), { timeout: 20_000 }).toBe('POST,PATCH');
     const final = enviados.reduce((acc, e) => ({ ...acc, ...e.body }), {});
     expect(final).toMatchObject({ event_id: E2E_EVENT_ID, work_date: hoje, status: 'completed' });
     expect(final.exit_time).toMatch(/^\d{2}:\d{2}$/);

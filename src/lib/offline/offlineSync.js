@@ -17,7 +17,7 @@ import {
   saveIdMapping,
   upsertMirrorRow,
 } from './offlineDb';
-import { newTempId, notifyQueueChanged } from './offlineUtils';
+import { mergeOfflinePatch, newTempId, notifyQueueChanged } from './offlineUtils';
 import { isAppOnline } from './connectivityStore';
 
 const EVENT_STORE = 'events';
@@ -75,8 +75,7 @@ export async function queueOfflineUpdate(userId, entity, recordId, payload, stor
   // Antes a cópia era substituída e perdia data, trabalho e entrada (07/12/2026).
   const previous = await getMirrorRow(storeName, recordId);
   const row = mapRow({
-    ...(previous || {}),
-    ...payload,
+    ...mergeOfflinePatch(entity, previous, payload),
     id: recordId,
     user_id: userId,
     _offlinePending: true,
