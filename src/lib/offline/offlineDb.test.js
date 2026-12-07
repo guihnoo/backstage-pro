@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('./offlineDb.js', import.meta.url), 'utf8').replace(/^export /gm, '');
-const exposed = 'replaceMirrorStore,getMirrorRows,enqueueSyncItem,getSyncQueue,saveIdMapping,resolveRecordId,clearUserOfflineData';
+const exposed = 'replaceMirrorStore,getMirrorRows,getMirrorRow,enqueueSyncItem,getSyncQueue,saveIdMapping,resolveRecordId,clearUserOfflineData';
 let browser;
 let context;
 let page;
@@ -108,5 +108,16 @@ describe('IndexedDB real com dados sintéticos e rede bloqueada', () => {
     // ...mas não apaga nada: ficam guardadas e marcadas.
     expect(result.guardados.map(row => [row.id, row.legacy_v1])).toEqual([['legacyA', true], ['legacyB', true]]);
     expect(result.mapped).toBe('oldReal');
+  });
+
+  it('getMirrorRow lê uma linha pelo id (e devolve null quando não existe)', async () => {
+    await load();
+    const result = await page.evaluate(async () => {
+      const db = window.offlineTest;
+      await db.replaceMirrorStore('daily_work', 'A', [{ id: 'w1', date: '2026-12-07', entry_time: '08:00' }]);
+      return { achou: await db.getMirrorRow('daily_work', 'w1'), nada: await db.getMirrorRow('daily_work', 'x') };
+    });
+    expect(result.achou).toMatchObject({ id: 'w1', date: '2026-12-07', entry_time: '08:00', user_id: 'A' });
+    expect(result.nada).toBeNull();
   });
 });
