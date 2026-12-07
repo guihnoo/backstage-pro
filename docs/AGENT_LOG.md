@@ -3435,4 +3435,4 @@ Registro cronológico de tarefas executadas por agentes.
 ### 2026-12-06 (noite) — Desfazer nas horas, parte 2 (Claude Code)
 - **Pedido**: "AUTORIZADO PODE CONTINUAR" (23:03) → item 3, parte 2.
 - **Arquivos**: `src/lib/applyAuto12Hours.js`(+test novo), `src/lib/useDailyWork.js`(+test), `src/lib/undo.js`(+test), `src/components/home/ModoPalcoActions.jsx`, `src/components/calendar/EventDetailModal.jsx`, `src/pages/Calendar.jsx`, `src/pages/Pendencias.jsx`, `e2e/regression/home-cheguei.spec.js`, `e2e/regression/desfazer-dinheiro.spec.js`, docs.
-- **Build**: vitest 602, eslint 0, build ok.
+- **Build**: vitest 603, eslint 0, build ok, e2e 172 (0 falhas). Revisão independente: 3 achados corrigidos (`ffd5dbe`); 1 antigo (cópia local sem internet) no backlog.
