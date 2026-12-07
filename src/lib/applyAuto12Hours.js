@@ -139,7 +139,9 @@ export async function undoAuto12Hours({ eventId, userId, keepIds = [] }) {
   if (error) throw error;
   const criados = (rows || [])
     .filter((w) => !keep.has(w.id))
-    .filter((w) => w.origem === 'estimada' || String(w.notes || '').startsWith('12h automáticas'))
+    // Com o regime por dia (035) a função do banco grava 'estimada', e editar o dia à mão troca para
+    // 'lancada' — então só 'estimada' sai. Sem o regime, os dias criados só se reconhecem pela nota.
+    .filter((w) => (REGIME_POR_DIA_ATIVO ? w.origem === 'estimada' : String(w.notes || '').startsWith('12h automáticas')))
     .map((w) => w.id);
   if (criados.length) {
     const { error: delErr } = await supabase.from('daily_work').delete().in('id', criados).eq('user_id', userId);

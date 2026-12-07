@@ -48,13 +48,16 @@ export function mapPayloadToDb(payload = {}) {
   return mapped;
 }
 
-/** Campos de daily_work que o "Desfazer" pode limpar (todos aceitam null no banco). */
+/**
+ * Campos de daily_work que o "Desfazer" pode limpar — só os que aceitam null no banco.
+ * Fora de propósito: `origem` e `meal_allowance` são NOT NULL (035/041); null no "antes" deles
+ * quer dizer "não sei", e o valor padrão do banco já é o certo.
+ */
 const CLEARABLE_FIELDS = new Set([
-  'exit_time', 'overtime_hours', 'daily_cache', 'meal_allowance', 'notes', 'photo_url', 'regime', 'hora_extra', 'origem',
+  'exit_time', 'overtime_hours', 'daily_cache', 'notes', 'photo_url', 'regime', 'hora_extra',
 ]);
 
 export function mapRowFromDb(input = {}) {
-  // eslint-disable-next-line no-unused-vars
   const { __clear, ...row } = input || {};
   const workDate = row.date || row.work_date || null;
   const hoursWorked = Number(row.total_hours ?? row.hours_worked ?? 0);

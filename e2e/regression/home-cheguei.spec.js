@@ -108,6 +108,9 @@ test.describe('CHEGUEI no Início', () => {
     await page.getByRole('button', { name: 'Desfazer' }).click();
     await expect.poll(() => patches.length, { timeout: 10_000 }).toBe(2);
     expect(patches[1]).toMatchObject({ exit_time: null, status: 'pending' });
+    // origem e alimentação são obrigatórias no banco: o desfazer nunca manda null nelas.
+    expect(patches[1]).not.toHaveProperty('origem');
+    expect(patches[1]).not.toHaveProperty('meal_allowance');
     await expect(page.getByRole('button', { name: /registrar saída \(bater saída\)/i })).toBeVisible({ timeout: 10_000 });
   });
 });

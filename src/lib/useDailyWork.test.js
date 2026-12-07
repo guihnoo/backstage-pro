@@ -32,6 +32,12 @@ describe('mapPayloadToDb — limpar campos no Desfazer (06/12/2026)', () => {
     expect(out).not.toHaveProperty('__clear');
   });
 
+  it('__clear não manda null em coluna obrigatória (origem, alimentação)', () => {
+    const out = mapPayloadToDb({ origem: null, meal_allowance: null, __clear: ['origem', 'meal_allowance'] });
+    expect(out).not.toHaveProperty('origem');
+    expect(out).not.toHaveProperty('meal_allowance');
+  });
+
   it('mapRowFromDb não carrega __clear para a lista', () => {
     expect(mapRowFromDb({ id: 'w1', exit_time: null, __clear: ['exit_time'] })).not.toHaveProperty('__clear');
   });
