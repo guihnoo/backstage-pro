@@ -196,7 +196,8 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 ### 2026-12-07 — Sem internet: Bater saída não volta mais para CHEGUEI
 - Problema (achado na revisão de 06/12, já existia): sem sinal, qualquer alteração guardada no celular substituía a cópia local inteira só pelos campos alterados. Depois de **Bater saída**, o turno perdia data, trabalho e entrada, e a Início mostrava **CHEGUEI** de novo até a internet voltar.
 - Correção: `queueOfflineUpdate` lê a cópia guardada (`getMirrorRow`, novo em `offlineDb.js`) e junta a alteração por cima. Vale para trabalhos, horas, despesas e clientes.
-- e2e novos em `offline-fila.spec.js`: Bater saída sem sinal mostra "turno encerrado" e sobe certo; Bater saída + Desfazer sem sinal volta a contar e o banco termina com o turno aberto, sem mandar vazio em coluna obrigatória. Teste do IndexedDB real para `getMirrorRow`.
+- Revisão independente: campos com dois nomes (ex.: `date`/`work_date`, `notes`/`description`) — quando a alteração usa um nome, os dois antigos saem antes de juntar (`mergeOfflinePatch`, usado também na lista da tela); senão a edição de horas sem internet mostraria o valor velho. Teste do e2e passou a esperar os dois envios.
+- e2e novos em `offline-fila.spec.js`: Bater saída sem sinal mostra "turno encerrado" e sobe certo; Bater saída + Desfazer sem sinal volta a contar e o banco termina com o turno aberto, sem mandar vazio em coluna obrigatória. Teste do IndexedDB real para `getMirrorRow`; `offlineMerge.test.js` (4).
 
 ### 2026-12-06 — "Desfazer" nas horas (parte 2)
 - **Bater saída** (Modo Palco na Início e "saída esquecida" nas Pendências): aviso com **Desfazer** que volta o turno a "contando" (saída e extras vazios de novo).
