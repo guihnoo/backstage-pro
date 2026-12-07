@@ -741,8 +741,10 @@ export default function CalendarPage() {
           origin: 'manual_12h',
         });
         if (result.data?.success) {
-          appToast.success('12 horas aplicadas automaticamente!', {
+          appToast.undo('12 horas aplicadas automaticamente!', {
             description: `${result.data.daysCreated || 1} dia(s) registrado(s). Você pode editar depois.`,
+            // Só desfaz e recarrega: nada que estiver aberto fecha.
+            onUndo: async () => { await result.undo?.(); refetchEvents?.(); refetchDailyWork?.(); },
           });
           setSelectedActionSheetEvent(null);
           handleFormSuccess();
@@ -758,7 +760,7 @@ export default function CalendarPage() {
         });
       }
     },
-    [user?.id, handleFormSuccess]
+    [user?.id, handleFormSuccess, refetchEvents, refetchDailyWork]
   );
 
   // EventHoursSheet already persists to the DB internally (useDailyWork).

@@ -75,7 +75,10 @@ export async function applyAuto12Hours({ eventId, userId, origin = 'manual_12h' 
         p_nota: origin === 'manual_12h' ? '12h automáticas (manual)' : '12h automáticas',
       });
       if (rpcErr) throw rpcErr;
-      return { data: { success: true, daysCreated: Number(created) || 0 } };
+      return {
+        data: { success: true, daysCreated: Number(created) || 0 },
+        undo: () => undoAuto12Hours({ eventId, userId: resolvedUserId, keepIds: (existingWork || []).map((w) => w.id) }),
+      };
     }
     const note = origin === 'manual_12h' ? '12h automáticas (manual)' : '12h automáticas';
 
@@ -105,7 +108,10 @@ export async function applyAuto12Hours({ eventId, userId, origin = 'manual_12h' 
 
     if (updateErr) throw updateErr;
 
-    return { data: { success: true, daysCreated: rows.length } };
+    return {
+      data: { success: true, daysCreated: rows.length },
+      undo: () => undoAuto12Hours({ eventId, userId: resolvedUserId, keepIds: (existingWork || []).map((w) => w.id) }),
+    };
   } catch (error) {
     console.error('applyAuto12Hours:', error);
     return {
@@ -116,3 +122,35 @@ export async function applyAuto12Hours({ eventId, userId, origin = 'manual_12h' 
     };
   }
 }
+
+/**
+ * Desfaz as 12h automáticas recém-aplicadas (06/12/2026): apaga só os dias criados agora
+ * (que não existiam antes — `keepIds` — e continuam estimados, sem edição do usuário) e
+ * desliga `auto_hours_applied` no trabalho. Dias lançados à mão nunca são tocados.
+ */
+export async function undoAuto12Hours({ eventId, userId, keepIds = [] }) {
+  if (!eventId || !userId) throw new Error('Evento ou usuário inválido.');
+  const keep = new Set(keepIds);
+  const { data: rows, error } = await supabase
+    .from('daily_work')
+    .select('id, origem, notes')
+    .eq('event_id', eventId)
+    .eq('user_id', userId);
+  if (error) throw error;
+  const criados = (rows || [])
+    .filter((w) => !keep.has(w.id))
+    .filter((w) => w.origem === 'estimada' || String(w.notes || '').startsWith('12h automáticas'))
+    .map((w) => w.id);
+  if (criados.length) {
+    const { error: delErr } = await supabase.from('daily_work').delete().in('id', criados).eq('user_id', userId);
+    if (delErr) throw delErr;
+  }
+  const { error: updErr } = await supabase
+    .from('events')
+    .update({ auto_hours_applied: false })
+    .eq('id', eventId)
+    .eq('user_id', userId);
+  if (updErr) throw updErr;
+  return criados.length;
+}
+

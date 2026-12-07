@@ -90,6 +90,7 @@
 | `EventDetailModal` client name | [x] | 🟢 | `max-w-[200px] sm:max-w-[300px]` — não corta nomes médios em mobile ✅ lapida |
 | Multi-eventos (inline) | [x] | 🟢 | `max-h-80 overflow-y-auto` + `useAppScrollLock` ✅ |
 | LEMBRETES: horas (06/12) | [x] | 🟢 | Um cartão pela regra das Pendências (1 trabalho → abre; vários → `/pendencias?grupo=semHoras`) — PR #47 |
+| Desfazer: Bater saída e Lançar 12 h (06/12) | [x] | 🟢 | Aviso de 8 s com Desfazer na Início (Modo Palco), Agenda, barra do trabalho e Pendências — e2e `home-cheguei` + `desfazer-dinheiro` |
 | "Hoje" no fuso de SP (06/12) | [x] | 🟢 | Grade, rótulo HOJE, seleção/semana inicial, Registrar trabalho — PR #46, e2e `hoje-fuso-sao-paulo` |
 
 **Testes:** calendar-navigation ✅ · event-form auth ✅ · 18 smoke ✅ (lapida `85d0c2e`)

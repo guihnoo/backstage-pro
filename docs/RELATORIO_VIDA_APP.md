@@ -193,11 +193,17 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-06 — "Desfazer" nas horas (parte 2)
+- **Bater saída** (Modo Palco na Início e "saída esquecida" nas Pendências): aviso com **Desfazer** que volta o turno a "contando" (saída e extras vazios de novo).
+- **Lançar 12 h** (barra do trabalho, ações da Agenda e lote das Pendências): Desfazer apaga só os dias criados pelas 12 h (estimados) e desliga a marca `auto_hours_applied`; dias que já existiam ficam.
+- Detalhe técnico: a gravação de horas descarta campos vazios (de propósito, para formulários não apagarem dados). O desfazer manda uma lista explícita `__clear` (só campos permitidos: saída, extras, cachê do dia, refeição, notas, foto, regime, hora extra, origem) — vale online e na fila sem internet.
+- Testes: `applyAuto12Hours.test.js` (3), `useDailyWork.test.js` (+3), `undo.test.js` (+1); e2e novos em `home-cheguei` (Bater saída) e `desfazer-dinheiro` (12 h).
+
 ### 2026-12-06 — "Desfazer" nas ações de dinheiro (parte 1)
 - Problema (estudo 03/12): Recebi, Pago/Desmarcar, Realizado gravavam na hora, sem volta.
 - `src/lib/undo.js` (`snapshotBefore`: guarda os valores que a gravação vai trocar) + `appToast.undo(...)`: aviso de 8 s com **Desfazer**, que grava os valores de antes e avisa "Desfeito — voltou como estava" (ou o erro).
 - Ligado em: janela **Confirmar recebimento** (`PaymentConfirmModal`), **Desmarcar pago** (Agenda/`Calendar.jsx`), **Realizado** (barra do trabalho em `EventDetailModal`) e ações em lote das **Pendências** (já recebi, valor, realizado, nota — desfaz todos de uma vez).
-- Parte 2 (depois): Bater saída e 12 h automáticas (mexem nas horas e na fila offline).
+- Parte 2: feita no mesmo dia (ver acima).
 - Revisão (Codex + independente): cada aviso fecha só a si mesmo; lote desfaz todos mesmo se um falhar (`undoAll`) e oferece "Tentar de novo" só no que faltou; desfazer não fecha telas abertas (as listas se atualizam pelo tempo real); sem internet a mensagem é "Sem internet — tente de novo".
 - e2e novo `desfazer-dinheiro.spec.js`; vitest 593, e2e 164.
 

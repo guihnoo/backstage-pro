@@ -39,10 +39,23 @@ export function mapPayloadToDb(payload = {}) {
     if (mapped[key] === null || mapped[key] === undefined) delete mapped[key];
   });
 
+  // "Desfazer" (06/12/2026): campos pedidos em `__clear` voltam a ficar vazios no banco. Sem isso,
+  // null é descartado acima (de propósito, para formulários não apagarem dados sem querer).
+  for (const key of Array.isArray(payload.__clear) ? payload.__clear : []) {
+    if (CLEARABLE_FIELDS.has(key)) mapped[key] = null;
+  }
+
   return mapped;
 }
 
-export function mapRowFromDb(row = {}) {
+/** Campos de daily_work que o "Desfazer" pode limpar (todos aceitam null no banco). */
+const CLEARABLE_FIELDS = new Set([
+  'exit_time', 'overtime_hours', 'daily_cache', 'meal_allowance', 'notes', 'photo_url', 'regime', 'hora_extra', 'origem',
+]);
+
+export function mapRowFromDb(input = {}) {
+  // eslint-disable-next-line no-unused-vars
+  const { __clear, ...row } = input || {};
   const workDate = row.date || row.work_date || null;
   const hoursWorked = Number(row.total_hours ?? row.hours_worked ?? 0);
 
