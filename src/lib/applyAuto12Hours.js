@@ -75,9 +75,14 @@ export async function applyAuto12Hours({ eventId, userId, origin = 'manual_12h' 
         p_nota: origin === 'manual_12h' ? '12h automáticas (manual)' : '12h automáticas',
       });
       if (rpcErr) throw rpcErr;
+      const daysCreated = Number(created) || 0;
       return {
-        data: { success: true, daysCreated: Number(created) || 0 },
-        undo: () => undoAuto12Hours({ eventId, userId: resolvedUserId, keepIds: (existingWork || []).map((w) => w.id) }),
+        data: { success: true, daysCreated },
+        // Nada criado por esta chamada (outra aba aplicou antes, a trava do banco segurou): sem Desfazer,
+        // senão ele apagaria os dias que a outra aba criou.
+        undo: daysCreated > 0
+          ? () => undoAuto12Hours({ eventId, userId: resolvedUserId, keepIds: (existingWork || []).map((w) => w.id) })
+          : undefined,
       };
     }
     const note = origin === 'manual_12h' ? '12h automáticas (manual)' : '12h automáticas';

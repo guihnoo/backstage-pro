@@ -19,8 +19,9 @@ function chain(table) {
   };
   return api;
 }
+let rpcCreated = 1;
 vi.mock('./supabase', () => ({
-  supabase: { from: (t) => chain(t), rpc: () => Promise.resolve({ data: 1, error: null }) },
+  supabase: { from: (t) => chain(t), rpc: () => Promise.resolve({ data: rpcCreated, error: null }) },
 }));
 vi.mock('./workDay', async (orig) => ({ ...(await orig()), REGIME_POR_DIA_ATIVO: true }));
 const { applyAuto12Hours, undoAuto12Hours } = await import('./applyAuto12Hours');
@@ -74,5 +75,15 @@ describe('applyAuto12Hours → undo', () => {
     await result.undo();
     const del = calls.find((c) => c.op === 'delete');
     expect(del.filters).toContainEqual(['id', ['novo']]);
+  });
+
+  it('outra aba já aplicou (banco criou 0 dias): não oferece Desfazer', async () => {
+    eventRow = { id: 'e1', user_id: 'u1', start_date: '2026-01-10', end_date: '2026-01-11', status: 'completed', auto_hours_applied: false };
+    rows = [];
+    rpcCreated = 0;
+    const result = await applyAuto12Hours({ eventId: 'e1', userId: 'u1' });
+    rpcCreated = 1;
+    expect(result.data.success).toBe(true);
+    expect(result.undo).toBeUndefined();
   });
 });

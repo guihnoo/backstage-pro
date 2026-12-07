@@ -741,11 +741,16 @@ export default function CalendarPage() {
           origin: 'manual_12h',
         });
         if (result.data?.success) {
-          appToast.undo('12 horas aplicadas automaticamente!', {
-            description: `${result.data.daysCreated || 1} dia(s) registrado(s). Você pode editar depois.`,
-            // Só desfaz e recarrega: nada que estiver aberto fecha.
-            onUndo: async () => { await result.undo?.(); refetchEvents?.(); refetchDailyWork?.(); },
-          });
+          const description = `${result.data.daysCreated || 1} dia(s) registrado(s). Você pode editar depois.`;
+          if (result.undo) {
+            appToast.undo('12 horas aplicadas automaticamente!', {
+              description,
+              // Só desfaz e recarrega: nada que estiver aberto fecha.
+              onUndo: async () => { await result.undo(); refetchEvents?.(); refetchDailyWork?.(); },
+            });
+          } else {
+            appToast.success('12 horas aplicadas automaticamente!', { description });
+          }
           setSelectedActionSheetEvent(null);
           handleFormSuccess();
         } else {
