@@ -10,7 +10,7 @@ import { useClientPaidNotices, clientNoticeLabel } from '@/lib/useClientPaidNoti
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { buildPendencias, buildBaixaUpdate } from '@/lib/pendencias';
-import { snapshotBefore, undoAll } from '@/lib/undo';
+import { snapshotBefore, undoAll, withClears } from '@/lib/undo';
 import { parseBRL, toBRLInput } from '@/lib/money';
 import { applyAuto12Hours } from '@/lib/applyAuto12Hours';
 import { computeWorkDay, defaultDayChoice } from '@/lib/workDay';
@@ -103,6 +103,7 @@ export default function Pendencias() {
         } else if (tab === 'semHoras') {
           const r = await applyAuto12Hours({ eventId: it.event.id, userId: user?.id });
           if (r?.data?.success === false) throw new Error(r.data.error);
+          if (r?.undo) desfazer.push({ id: it.event.id, undo: r.undo });
         } else if (tab === 'semNota') {
           await gravar(it.event, { nf_issued_at: today });
         }
@@ -124,9 +125,10 @@ export default function Pendencias() {
           quiet: true,
           onUndo: async () => {
             try {
-              await undoAll(desfazer, (d) => updateEvent(d.id, d.before));
+              await undoAll(desfazer, (d) => (d.undo ? d.undo() : updateEvent(d.id, d.before)));
             } finally {
               refetchEvents?.();
+              if (tab === 'semHoras') refetchWork?.();
             }
           },
         });
@@ -142,12 +144,17 @@ export default function Pendencias() {
     try {
       const choice = defaultDayChoice(it.event, it.work);
       const day = computeWorkDay({ event: it.event, entry: String(it.work.entry_time).slice(0, 5), exit, regime: choice.regime, horaExtra: choice.horaExtra });
-      await updateWork(it.work.id, {
+      const payload = {
         exit_time: exit, total_hours: day.totalHours, overtime_hours: day.overtimeHours, daily_cache: day.cache,
         status: 'completed', regime: day.regime || 'cheia', hora_extra: Boolean(choice.horaExtra), origem: 'lancada',
-      });
+      };
+      const before = snapshotBefore(it.work, payload);
+      await updateWork(it.work.id, payload);
       haptics.success();
-      appToast.success(`Saída às ${exit} registrada · ${String(day.totalHours).replace('.', ',')}h`);
+      appToast.undo(`Saída às ${exit} registrada · ${String(day.totalHours).replace('.', ',')}h`, {
+        quiet: true,
+        onUndo: async () => { await updateWork(it.work.id, withClears(before)); refetchWork?.(); },
+      });
       refetchWork?.();
     } catch (err) {
       appToast.error('Não foi possível registrar a saída', { description: err.message });

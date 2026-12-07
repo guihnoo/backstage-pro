@@ -865,7 +865,15 @@ export default function EventDetailModal({
     try {
       const result = await applyAuto12Hours({ eventId: event.id, origin: 'manual_12h' });
       if (result.data.success) {
-        appToast.success('12 horas aplicadas automaticamente!', { description: 'Você pode editar depois se necessário.', duration: 5000 });
+        if (result.undo) {
+          appToast.undo('12 horas aplicadas automaticamente!', {
+            description: 'Você pode editar depois se necessário.',
+            // Só desfaz: as listas se atualizam pelo tempo real e nada que estiver aberto fecha.
+            onUndo: () => result.undo(),
+          });
+        } else {
+          appToast.success('12 horas aplicadas automaticamente!', { description: 'Você pode editar depois se necessário.' });
+        }
         onMarkPaid?.();
         onClose();
       } else {

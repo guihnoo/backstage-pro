@@ -38,3 +38,13 @@ describe('undoAll', () => {
   });
 });
 
+
+describe('withClears', () => {
+  it('marca em __clear os campos que eram vazios antes', async () => {
+    const { withClears } = await import('./undo');
+    expect(withClears({ exit_time: null, status: 'pending', daily_cache: null })).toEqual({
+      exit_time: null, status: 'pending', daily_cache: null, __clear: ['exit_time', 'daily_cache'],
+    });
+    expect(withClears({ status: 'pending' })).toEqual({ status: 'pending' });
+  });
+});

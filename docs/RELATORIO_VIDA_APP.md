@@ -193,11 +193,18 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-06 — "Desfazer" nas horas (parte 2)
+- **Bater saída** (Modo Palco na Início e "saída esquecida" nas Pendências): aviso com **Desfazer** que volta o turno a "contando" (saída e extras vazios de novo).
+- **Lançar 12 h** (barra do trabalho, ações da Agenda e lote das Pendências): Desfazer apaga só os dias criados pelas 12 h (estimados) e desliga a marca `auto_hours_applied`; dias que já existiam ficam.
+- Detalhe técnico: a gravação de horas descarta campos vazios (de propósito, para formulários não apagarem dados). O desfazer manda uma lista explícita `__clear` (só campos que aceitam vazio no banco: saída, extras, cachê do dia, notas, foto, regime, hora extra) — vale online e na fila sem internet.
+- Revisão independente: `origem` e `alimentação` não entram na lista (são obrigatórias no banco — mandar vazio travaria a fila sem internet); desfazer das 12 h apaga só dias ainda 'estimada' (dia ajustado à mão fica); testes passam a proteger os dias que já existiam. Codex: se outra aba aplicou as 12 h antes (banco criou 0 dias), não aparece Desfazer — ele apagaria os dias da outra aba.
+- Testes: `applyAuto12Hours.test.js` (5), `useDailyWork.test.js` (+4), `undo.test.js` (+1); e2e novos em `home-cheguei` (Bater saída) e `desfazer-dinheiro` (12 h).
+
 ### 2026-12-06 — "Desfazer" nas ações de dinheiro (parte 1)
 - Problema (estudo 03/12): Recebi, Pago/Desmarcar, Realizado gravavam na hora, sem volta.
 - `src/lib/undo.js` (`snapshotBefore`: guarda os valores que a gravação vai trocar) + `appToast.undo(...)`: aviso de 8 s com **Desfazer**, que grava os valores de antes e avisa "Desfeito — voltou como estava" (ou o erro).
 - Ligado em: janela **Confirmar recebimento** (`PaymentConfirmModal`), **Desmarcar pago** (Agenda/`Calendar.jsx`), **Realizado** (barra do trabalho em `EventDetailModal`) e ações em lote das **Pendências** (já recebi, valor, realizado, nota — desfaz todos de uma vez).
-- Parte 2 (depois): Bater saída e 12 h automáticas (mexem nas horas e na fila offline).
+- Parte 2: feita no mesmo dia (ver acima).
 - Revisão (Codex + independente): cada aviso fecha só a si mesmo; lote desfaz todos mesmo se um falhar (`undoAll`) e oferece "Tentar de novo" só no que faltou; desfazer não fecha telas abertas (as listas se atualizam pelo tempo real); sem internet a mensagem é "Sem internet — tente de novo".
 - e2e novo `desfazer-dinheiro.spec.js`; vitest 593, e2e 164.
 
@@ -988,6 +995,7 @@ Padrão do protótipo ("Modal · Novo trabalho") aplicado **nos componentes base
 ## Backlog priorizado
 
 ### Alta (próxima sprint)
+0. **Sem internet, depois de Bater saída a Início volta a mostrar CHEGUEI** (achado da revisão de 06/12, já existia): `queueOfflineUpdate` grava a cópia local só com os campos alterados (substitui a linha inteira), então o turno perde data/evento até voltar a internet. Corrigir mesclando com a linha que já está guardada.
 1. ~~Auditoria página a página~~ — ✅ sessão 11 (todas as rotas incluindo /ai-mentor)
 2. ~~Validar scroll em todas as telas~~ — ✅ sessões 10–11
 3. OAuth Google — checklist E2E manual (validar com sua conta real)

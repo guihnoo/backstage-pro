@@ -4,6 +4,7 @@ import { MOTION } from '@/lib/motionTokens';
 import { haptics } from '@/lib/haptics';
 import { LogIn, LogOut, Clock, Loader2 } from 'lucide-react';
 import appToast from '@/lib/appToast';
+import { snapshotBefore, withClears } from '@/lib/undo';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 
 import { useDailyWork } from '@/lib/offline/useOfflineDailyWork';
@@ -119,7 +120,7 @@ export default function ModoPalcoActions({ event, accentColor = getCategoryConfi
       const worked = { total: day.totalHours, overtime: day.overtimeHours };
       const cache = day.cache;
 
-      await update(record.id, {
+      const payload = {
         exit_time: exitTime,
         total_hours: worked.total,
         overtime_hours: worked.overtime,
@@ -128,12 +129,18 @@ export default function ModoPalcoActions({ event, accentColor = getCategoryConfi
         ...(REGIME_POR_DIA_ATIVO
           ? { regime: day.regime || 'cheia', hora_extra: choice.horaExtra, origem: 'lancada' }
           : {}),
-      });
+      };
+      const before = snapshotBefore(record, payload);
+      await update(record.id, payload);
 
       haptics.success();
       setFlash('saida');
       // Com os valores ocultos, o aviso não mostra o cachê (conselho 03/12).
-      appToast.success(`Saída às ${exitTime} · ${worked.total}h${isVisible ? ` · R$ ${cache.toLocaleString('pt-BR')}` : ''}`);
+      // Desfazer (06/12): bateu saída sem querer → volta a contar o turno. Usa a mesma fila offline.
+      appToast.undo(`Saída às ${exitTime} · ${worked.total}h${isVisible ? ` · R$ ${cache.toLocaleString('pt-BR')}` : ''}`, {
+        quiet: true,
+        onUndo: async () => { await update(record.id, withClears(before)); onRefresh?.(); },
+      });
       onRefresh?.();
     } catch (err) {
       console.error(err);

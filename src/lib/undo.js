@@ -40,3 +40,12 @@ export async function undoAll(items, restore) {
   }
 }
 
+/**
+ * Para registros de horas (daily_work): o salvamento descarta null, então os campos que eram
+ * vazios antes vão em `__clear` para o banco limpá-los de volta (ex.: hora de saída).
+ */
+export function withClears(before) {
+  const clear = Object.keys(before || {}).filter((k) => before[k] === null);
+  return clear.length ? { ...before, __clear: clear } : { ...before };
+}
+
