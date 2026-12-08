@@ -2,6 +2,7 @@ import './App.css';
 import { RouterProvider } from 'react-router-dom';
 import { LazyMotion, MotionConfig } from 'framer-motion';
 import { router } from '@/routes';
+import { loadMotionFeatures } from '@/lib/loadMotionFeatures';
 import { Toaster as SonnerToaster } from 'sonner';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import PwaLiveUpdater from '@/components/pwa/PwaLiveUpdater';
@@ -24,8 +25,7 @@ function ConfigMissingScreen() {
 }
 
 // Animações: o app abre só com o núcleo do framer-motion; os recursos (molas, arrastar, layoutId)
-// chegam logo depois, em outro arquivo. `strict` acusa se alguém usar `motion` em vez de `m`.
-const loadMotionFeatures = () => import('@/lib/motionFeatures').then((mod) => mod.default);
+// chegam logo depois, em outro arquivo (pedido já no main.jsx). `strict` acusa `motion` sem o `m`.
 
 function App() {
   if (!isSupabaseConfigured) {

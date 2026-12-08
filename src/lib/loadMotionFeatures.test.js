@@ -1,0 +1,40 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const reload = vi.fn(() => false);
+vi.mock('./chunkReload', () => ({ reloadForChunkError: (e) => reload(e) }));
+const { loadMotionFeatures, resetMotionFeaturesForTests } = await import('./loadMotionFeatures');
+
+const noWait = () => Promise.resolve();
+
+describe('loadMotionFeatures', () => {
+  beforeEach(() => { resetMotionFeaturesForTests(); reload.mockClear(); reload.mockImplementation(() => false); });
+
+  it('uma promessa só para o app todo', async () => {
+    const importFn = vi.fn(async () => ({ default: 'feat' }));
+    const a = loadMotionFeatures(importFn, noWait);
+    const b = loadMotionFeatures(importFn, noWait);
+    expect(a).toBe(b);
+    await expect(a).resolves.toBe('feat');
+    expect(importFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('internet falhou: tenta de novo até conseguir (não desiste)', async () => {
+    let n = 0;
+    const importFn = vi.fn(async () => { n += 1; if (n < 5) throw new TypeError('Failed to fetch dynamically imported module'); return { default: 'feat' }; });
+    await expect(loadMotionFeatures(importFn, noWait)).resolves.toBe('feat');
+    expect(importFn).toHaveBeenCalledTimes(5);
+  });
+
+  it('arquivo de versão antiga: depois de 3 tentativas recarrega o app', async () => {
+    reload.mockImplementation(() => true);
+    const importFn = vi.fn(async () => { throw new TypeError('Failed to fetch dynamically imported module'); });
+    const p = loadMotionFeatures(importFn, noWait);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(importFn).toHaveBeenCalledTimes(3);
+    expect(reload).toHaveBeenCalledTimes(1);
+    let settled = false;
+    p.then(() => { settled = true; }, () => { settled = true; });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(settled).toBe(false); // espera o reload
+  });
+});

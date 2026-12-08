@@ -198,6 +198,8 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 - **JS para abrir o app: 222 → 188 KB gz (−15%).** Orçamento do CI baixou de 230 para 200 KB (`scripts/perf-budget.mjs`).
 - Como: os 74 arquivos importam `m as motion` (o resto do código não mudou); `vite.config.js` não junta mais o framer-motion num pacote só (junto, os recursos voltavam para a abertura). `strict` acusa se alguém usar `motion` sem o `m`.
 - Testado também na versão de produção (`vite preview`): 53 testes no navegador + checagem de que a credencial do Início aparece e os recursos chegam depois, sem erro.
+- Revisão independente: `ui/tabs.jsx` tinha ficado com a importação antiga (corrigido + teste-trava `motionImports.test.js`, porque o eslint não olha `components/ui`); se o arquivo das animações falhar ao baixar, o app tenta de novo sem desistir e, se for arquivo de versão antiga, recarrega uma vez (`src/lib/loadMotionFeatures.js`, pedido já no `main.jsx`).
+- **Troca medida com internet bem lenta** (50 KB/s + 400 ms, servidor local HTTP/1.1): a tela aparece no mesmo tempo, mas a credencial do Início fica visível ~1,2 s depois (precisa do arquivo das animações). No celular normal e na Vercel (HTTP/2) a diferença deve sumir; ganho garantido é menos JS para o celular processar na abertura. Se o Guih sentir a credencial demorando no local do show, dá para voltar atrás num PR de 3 linhas.
 - Teste de rolagem (`overflow-responsive`) que falhava às vezes: medía antes da tela aparecer; agora espera a área principal existir.
 
 ### 2026-12-07 — Sem internet: Bater saída não volta mais para CHEGUEI

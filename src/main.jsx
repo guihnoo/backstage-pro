@@ -1,3 +1,4 @@
+import { loadMotionFeatures } from '@/lib/loadMotionFeatures'
 import ReactDOM from 'react-dom/client'
 import App from '@/App.jsx'
 import ErrorBoundary from '@/components/ErrorBoundary'
@@ -12,6 +13,8 @@ import '@fontsource/archivo/latin-700.css'
 import '@fontsource/archivo/latin-800.css'
 import '@/index.css'
 
+// Primeiro pedido do app: os recursos de animação chegam antes das telas (ver o arquivo).
+loadMotionFeatures()
 patchHistoryNotifications()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
