@@ -1,4 +1,5 @@
 import { m as motion } from 'framer-motion';
+import { motionFeaturesReady } from '@/lib/loadMotionFeatures';
 import { AUTH_HERO_PRIMARY, AUTH_HERO_ACCENT } from '@/lib/categoryGear';
 
 /**
@@ -54,7 +55,8 @@ export default function BackstageLogo({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      // Sem os recursos de animação ainda (internet lenta), a marca aparece direto.
+      initial={motionFeaturesReady() ? { opacity: 0, y: 8 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
     >

@@ -38,3 +38,17 @@ describe('loadMotionFeatures', () => {
     expect(settled).toBe(false); // espera o reload
   });
 });
+
+describe('motionFeaturesReady', () => {
+  beforeEach(() => resetMotionFeaturesForTests());
+  it('só fica true depois que os recursos chegam', async () => {
+    const { motionFeaturesReady } = await import('./loadMotionFeatures');
+    expect(motionFeaturesReady()).toBe(false);
+    let resolve;
+    const p = loadMotionFeatures(() => new Promise((r) => { resolve = r; }), noWait);
+    expect(motionFeaturesReady()).toBe(false);
+    resolve({ default: 'feat' });
+    await p;
+    expect(motionFeaturesReady()).toBe(true);
+  });
+});

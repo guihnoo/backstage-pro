@@ -12,11 +12,22 @@ const ESPERA_MAX_MS = 10000;
 const TENTATIVAS_ANTES_DE_RECARREGAR = 3;
 
 let pending = null;
+let ready = false;
+
+/**
+ * Os recursos já chegaram? Telas importantes (credencial do Início, botão do Google) usam isto
+ * para entrar sem animação quando ainda não chegaram — assim nada fica invisível esperando o
+ * arquivo com internet lenta (medido: ~1,2 s em 3G lento, 08/12/2026).
+ */
+export function motionFeaturesReady() {
+  return ready;
+}
 
 async function fetchFeatures(importFn, wait) {
   for (let i = 0; ; i += 1) {
     try {
       const mod = await importFn();
+      ready = true;
       return mod.default;
     } catch (err) {
       if (i + 1 >= TENTATIVAS_ANTES_DE_RECARREGAR && reloadForChunkError(err)) return new Promise(() => {});
@@ -36,4 +47,5 @@ export function loadMotionFeatures(
 /** Só para testes. */
 export function resetMotionFeaturesForTests() {
   pending = null;
+  ready = false;
 }

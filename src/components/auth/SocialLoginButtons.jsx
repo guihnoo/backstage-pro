@@ -1,4 +1,5 @@
 import { m as motion } from 'framer-motion';
+import { motionFeaturesReady } from '@/lib/loadMotionFeatures';
 import { Loader2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/authContext';
@@ -54,7 +55,8 @@ export default function SocialLoginButtons({ mode = 'login' }) {
 
       <motion.button
         type="button"
-        initial={{ opacity: 0, y: 8 }}
+        // Sem os recursos de animação ainda (internet lenta), o botão aparece direto.
+        initial={motionFeaturesReady() ? { opacity: 0, y: 8 } : false}
         animate={{ opacity: 1, y: 0 }}
         onClick={handleGoogleLogin}
         disabled={loading}

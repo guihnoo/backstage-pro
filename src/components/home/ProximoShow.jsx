@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { m as motion } from 'framer-motion';
 import { MOTION, shouldPlayLanyardToday } from '@/lib/motionTokens';
+import { motionFeaturesReady } from '@/lib/loadMotionFeatures';
 import { MapPin, ChevronRight, Navigation, CheckCircle2, Loader2, Plus } from 'lucide-react';
 import appToast from '@/lib/appToast';
 import { useCountdown } from '@/lib/useBackstageData';
@@ -67,6 +68,11 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
   const lanyardRef = useRef(null);
   if (lanyardRef.current === null && event?.id && !isLoading) lanyardRef.current = shouldPlayLanyardToday();
   const lanyardPull = lanyardRef.current === true;
+  // Animações ainda não chegaram (internet lenta): a credencial entra direto, sem ficar invisível.
+  // Decide quando a credencial aparece de verdade, como o cordão acima.
+  const animateRef = useRef(null);
+  if (animateRef.current === null && event?.id && !isLoading) animateRef.current = motionFeaturesReady();
+  const animateIn = animateRef.current !== false;
   const eventDateStr = getEventDateStr(event);
   const { countdown } = useCountdown(eventDateStr);
   const { formatCurrency, isVisible } = useFinancialVisibility();
@@ -180,7 +186,7 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
       <motion.button
         type="button"
         // 1ª vez no dia: a credencial desce "puxada do cordão" e o laminado brilha (decisão 02/12/2026).
-        initial={lanyardPull ? { opacity: 0, y: -28, rotate: -3 } : { opacity: 0, y: 16 }}
+        initial={!animateIn ? false : lanyardPull ? { opacity: 0, y: -28, rotate: -3 } : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={lanyardPull ? MOTION.lanyardPull : undefined}
         whileTap={{ scale: 0.985 }}
@@ -189,7 +195,7 @@ export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, 
         className="relative w-full text-left rounded-2xl overflow-hidden"
         style={{ background: Y, color: '#0a0a0a', transformOrigin: '50% 0%' }}
       >
-        {lanyardPull && (
+        {lanyardPull && animateIn && (
           <motion.span
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 z-10"
