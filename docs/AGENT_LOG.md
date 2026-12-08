@@ -3444,4 +3444,4 @@ Registro cronológico de tarefas executadas por agentes.
 ### 2026-12-08 (madrugada) — LazyMotion: abertura 222 → 188 KB gz (Claude Code)
 - **Pedido**: "OK CONTINUE" (01:57) → plano: visual All Access + LazyMotion. Feito primeiro o LazyMotion (técnico, medível); PassCard/troca Início→trabalho dependem de fotos para o Guih aprovar.
 - **Arquivos**: `src/App.jsx`, `src/lib/motionFeatures.js` (novo), 74 arquivos com `import { m as motion }`, `vite.config.js`, `scripts/perf-budget.mjs`, `e2e/regression/overflow-responsive.spec.js`, docs.
-- **Build**: vitest 609, eslint 0, build ok, orçamento 188/200 KB. e2e completo 173 (1 falha do teste de rolagem → causa achada e corrigida, 24/24 ao repetir); produção (`vite preview`): 53/53.
+- **Build**: vitest 613, eslint 0, build ok, orçamento 188/200 KB. e2e completo 174/174 (o teste de rolagem tinha falhado 1× → causa achada e corrigida); produção (`vite preview`): 55/55. Revisão independente: 2 achados corrigidos (`9a8092e`). Medição em 3G lento: credencial ~1,2 s depois (ver RELATORIO).
