@@ -1,13 +1,14 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const reload = vi.fn(() => false);
-vi.mock('./chunkReload', () => ({ reloadForChunkError: (e) => reload(e) }));
+vi.mock('./chunkReload', () => ({ reloadForChunkError: (e) => reload(e), isChunkLoadError: () => true }));
 const { loadMotionFeatures, resetMotionFeaturesForTests } = await import('./loadMotionFeatures');
 
 const noWait = () => Promise.resolve();
 
 describe('loadMotionFeatures', () => {
-  beforeEach(() => { resetMotionFeaturesForTests(); reload.mockClear(); reload.mockImplementation(() => false); });
+  beforeEach(() => { resetMotionFeaturesForTests(); reload.mockClear(); reload.mockImplementation(() => false); window.sessionStorage.clear(); });
 
   it('uma promessa só para o app todo', async () => {
     const importFn = vi.fn(async () => ({ default: 'feat' }));
@@ -50,5 +51,24 @@ describe('motionFeaturesReady', () => {
     resolve({ default: 'feat' });
     await p;
     expect(motionFeaturesReady()).toBe(true);
+  });
+});
+
+describe('recarga por causa das animações', () => {
+  beforeEach(() => { resetMotionFeaturesForTests(); reload.mockClear(); window.sessionStorage.clear(); });
+  it('no máximo 1 vez por sessão; depois só tenta de novo no lugar', async () => {
+    reload.mockImplementation(() => true);
+    const falha = async () => { throw new TypeError('Failed to fetch dynamically imported module'); };
+    loadMotionFeatures(falha, noWait);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    // "Depois da recarga": a mesma sessão, arquivo ainda faltando → não recarrega de novo.
+    resetMotionFeaturesForTests();
+    reload.mockClear();
+    let n = 0;
+    const p = loadMotionFeatures(async () => { n += 1; if (n < 6) throw new TypeError('Failed to fetch dynamically imported module'); return { default: 'feat' }; }, noWait);
+    await expect(p).resolves.toBe('feat');
+    expect(reload).not.toHaveBeenCalled();
   });
 });

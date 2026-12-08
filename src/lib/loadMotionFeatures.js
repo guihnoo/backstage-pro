@@ -1,4 +1,4 @@
-import { reloadForChunkError } from './chunkReload';
+import { isChunkLoadError, reloadForChunkError } from './chunkReload';
 
 // Busca os recursos de animação assim que o app começa a rodar (main.jsx), antes das telas e dos
 // dados, e entrega a mesma promessa ao LazyMotion do App.jsx.
@@ -10,6 +10,19 @@ import { reloadForChunkError } from './chunkReload';
 const ESPERA_MS = 800;
 const ESPERA_MAX_MS = 10000;
 const TENTATIVAS_ANTES_DE_RECARREGAR = 3;
+
+// No máximo 1 recarga por sessão por causa deste arquivo. Se continuar faltando (internet ou CDN
+// fora do ar), segue tentando no lugar, sem recarregar a tela de novo (Codex, PR #52: recarregava
+// a cada ~36 s e apagava o que estava na tela).
+const RELOAD_FLAG = 'bp-motion-features-reload';
+function reloadOnceForChunkError(err) {
+  try {
+    if (window.sessionStorage.getItem(RELOAD_FLAG)) return false;
+  } catch { return false; /* sem storage: não arrisca recarregar em loop */ }
+  if (!isChunkLoadError(err)) return false;
+  try { window.sessionStorage.setItem(RELOAD_FLAG, '1'); } catch { return false; }
+  return reloadForChunkError(err);
+}
 
 let pending = null;
 let ready = false;
@@ -30,7 +43,7 @@ async function fetchFeatures(importFn, wait) {
       ready = true;
       return mod.default;
     } catch (err) {
-      if (i + 1 >= TENTATIVAS_ANTES_DE_RECARREGAR && reloadForChunkError(err)) return new Promise(() => {});
+      if (i + 1 >= TENTATIVAS_ANTES_DE_RECARREGAR && reloadOnceForChunkError(err)) return new Promise(() => {});
       await wait(Math.min(ESPERA_MS * (i + 1), ESPERA_MAX_MS));
     }
   }
