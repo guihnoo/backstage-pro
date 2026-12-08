@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Plus, Clock } from 'lucide-react';
 import { Popover, PopoverContent, PopoverAnchor } from "@/components/ui/popover";

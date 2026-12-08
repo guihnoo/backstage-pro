@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import RoadieAvatar from '@/components/roadie/RoadieAvatar';
 import { buildEscalaDoDia } from '@/lib/roadie/escala';

@@ -1,6 +1,6 @@
 import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
-import { motion } from "framer-motion"
+import { m as motion } from "framer-motion"
 import { MOTION } from "@/lib/motionTokens"
 
 import { cn } from "@/lib/utils"

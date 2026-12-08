@@ -87,7 +87,8 @@ export default defineConfig({
           if (!id.includes('node_modules')) return undefined;
           const p = id.replace(/\\/g, '/');
           if (/\/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(p)) return 'vendor-react';
-          if (/\/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(p)) return 'vendor-motion';
+          // framer-motion sem grupo: o núcleo (`m`) abre com o app e os recursos (LazyMotion) vêm depois.
+          // Num grupo só, os recursos voltavam para a abertura.
           if (/\/node_modules\/@supabase\//.test(p)) return 'vendor-supabase';
           // Utilitários pequenos usados pelo app inteiro E pelo recharts: pacote próprio,
           // senão o Rollup os coloca dentro de vendor-charts.

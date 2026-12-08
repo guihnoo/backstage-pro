@@ -193,6 +193,15 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-08 — App abre mais leve: animações carregam depois (LazyMotion)
+- O app baixava a biblioteca de animação inteira antes de abrir (44 KB gz). Agora abre só com o núcleo; molas, arrastar e `layoutId` chegam logo depois em outro arquivo (`src/lib/motionFeatures.js`, `LazyMotion strict` no `App.jsx`).
+- **JS para abrir o app: 222 → 188 KB gz (−15%).** Orçamento do CI baixou de 230 para 200 KB (`scripts/perf-budget.mjs`).
+- Como: os 74 arquivos importam `m as motion` (o resto do código não mudou); `vite.config.js` não junta mais o framer-motion num pacote só (junto, os recursos voltavam para a abertura). `strict` acusa se alguém usar `motion` sem o `m`.
+- Testado também na versão de produção (`vite preview`): 53 testes no navegador + checagem de que a credencial do Início aparece e os recursos chegam depois, sem erro.
+- Revisão independente: `ui/tabs.jsx` tinha ficado com a importação antiga (corrigido + teste-trava `motionImports.test.js`, porque o eslint não olha `components/ui`); se o arquivo das animações falhar ao baixar, o app tenta de novo sem desistir e, se for arquivo de versão antiga, recarrega no máximo 1 vez por sessão (Codex: antes podia recarregar a cada ~36 s) (`src/lib/loadMotionFeatures.js`, pedido já no `main.jsx`).
+- **Internet bem lenta** (50 KB/s + 400 ms): na 1ª versão a credencial do Início ficava ~1,2 s invisível esperando o arquivo das animações. Corrigido: se ele ainda não chegou quando a credencial (ou o botão do Google e a marca no login) aparece, ela entra direto, sem animação (`motionFeaturesReady`). Medido de novo: visível no mesmo tempo da versão anterior (~12,2 s nas duas); com internet normal a animação continua. 2ª revisão: sem internet o app não recarrega (espera a internet voltar e tenta de novo), a marca de "já recarreguei" só é gasta se recarregou mesmo, e o cordão do dia não é gasto quando a credencial entra sem animação. Fica: os outros cartões do Início que entram com animação aparecem ~0,6 s depois da credencial em 3G lento.
+- Teste de rolagem (`overflow-responsive`) que falhava às vezes: medía antes da tela aparecer; agora espera a área principal existir.
+
 ### 2026-12-07 — Sem internet: Bater saída não volta mais para CHEGUEI
 - Problema (achado na revisão de 06/12, já existia): sem sinal, qualquer alteração guardada no celular substituía a cópia local inteira só pelos campos alterados. Depois de **Bater saída**, o turno perdia data, trabalho e entrada, e a Início mostrava **CHEGUEI** de novo até a internet voltar.
 - Correção: `queueOfflineUpdate` lê a cópia guardada (`getMirrorRow`, novo em `offlineDb.js`) e junta a alteração por cima. Vale para trabalhos, horas, despesas e clientes.

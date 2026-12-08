@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { parseBRL } from '@/lib/money';
 import { projectYearEnd } from '@/lib/yearProjection';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/lib/authContext';
 import { useProfile } from '@/lib/profileOfflineContext';
 import { useStats, useEvents, useMeiStats, usePaidEvents } from '@/lib/useBackstageData';

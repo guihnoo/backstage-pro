@@ -1,6 +1,6 @@
 
 import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import {
   monthMatrix,
   normalizeDateString,

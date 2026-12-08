@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { EventTemplate } from '@/api/entities';
 import { useAuth } from '@/lib/authContext';
 import { Loader2, Trash2, BookmarkPlus, Sparkles, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';

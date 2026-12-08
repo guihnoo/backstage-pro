@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { todayLocalISO } from '@/components/utils/dateUtils';
 import { ptBR } from 'date-fns/locale';

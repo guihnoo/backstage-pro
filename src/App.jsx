@@ -1,7 +1,8 @@
 import './App.css';
 import { RouterProvider } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { LazyMotion, MotionConfig } from 'framer-motion';
 import { router } from '@/routes';
+import { loadMotionFeatures } from '@/lib/loadMotionFeatures';
 import { Toaster as SonnerToaster } from 'sonner';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import PwaLiveUpdater from '@/components/pwa/PwaLiveUpdater';
@@ -23,6 +24,9 @@ function ConfigMissingScreen() {
   );
 }
 
+// Animações: o app abre só com o núcleo do framer-motion; os recursos (molas, arrastar, layoutId)
+// chegam logo depois, em outro arquivo (pedido já no main.jsx). `strict` acusa `motion` sem o `m`.
+
 function App() {
   if (!isSupabaseConfigured) {
     return <ConfigMissingScreen />;
@@ -30,6 +34,7 @@ function App() {
 
   return (
     // "Menos movimento" do celular vale em todas as telas, inclusive login e link de fechamento.
+    <LazyMotion features={loadMotionFeatures} strict>
     <MotionConfig reducedMotion="user">
       <RouterProvider router={router} useTransitions={false} />
       <PwaLiveUpdater />
@@ -46,6 +51,7 @@ function App() {
         }}
       />
     </MotionConfig>
+    </LazyMotion>
   );
 }
 

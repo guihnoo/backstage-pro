@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useRoadieActions } from './roadieActionsContext';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m as motion } from 'framer-motion';
 import { Check, ChevronRight, Loader2 } from 'lucide-react';
 import { parseRoadieAction, describeRoadieAction } from '@/lib/roadie/actions';
 import { buildChargeMessage, openWhatsAppCharge } from '@/lib/whatsapp';

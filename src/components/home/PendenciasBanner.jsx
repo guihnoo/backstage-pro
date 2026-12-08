@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { AlertCircle, ChevronRight } from 'lucide-react';
 import { buildPendencias } from '@/lib/pendencias';
 import { todayLocalISO } from '@/components/utils/dateUtils';

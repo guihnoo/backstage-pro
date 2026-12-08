@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Navigate } from 'react-router-dom';
 import {
   Inbox, Loader2, RefreshCw, Bug, Lightbulb, HelpCircle, Star,

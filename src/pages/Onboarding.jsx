@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { hardNavigate } from '@/lib/hardNavigate';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Sparkles, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { Button } from '@/components/ui/button';

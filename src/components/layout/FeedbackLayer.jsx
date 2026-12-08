@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import { FEEDBACK_EVENT } from '@/lib/celebrate';
 
 const COLORS = ['#ffd400', '#ff2e88', '#ffffff', '#ffd400'];

@@ -2,7 +2,7 @@ import { hardNavigate } from '@/lib/hardNavigate';
 import { ChevronRight } from 'lucide-react';
 import { useFinancialVisibility } from '@/components/context/FinancialVisibilityContext';
 import { Skeleton } from '@/components/ui/skeleton';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import AnimatedStatValue from '@/components/home/AnimatedStatValue';
 
 // Visual "All Access": quanto sobrou no bolso no mês + recebido / a receber / despesas.

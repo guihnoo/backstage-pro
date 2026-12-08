@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { UserX, MessageCircle, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { buildReactivationMessage, formatWhatsAppNumber } from '@/lib/whatsapp';
 import { hardNavigate } from '@/lib/hardNavigate';

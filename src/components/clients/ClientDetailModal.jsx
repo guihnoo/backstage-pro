@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { getEventCacheAmount, isReceivableEvent, calculateEventReceivableAmount } from '@/lib/eventFinance';
 import { getEventReceivedAmount, isReceivedEvent } from '@/lib/financeMetrics';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
