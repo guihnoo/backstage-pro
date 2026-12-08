@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Clock, MapPin, ChevronRight, Radio, Plus, CheckCircle2, BadgeCheck, AlertCircle, FileText } from 'lucide-react';

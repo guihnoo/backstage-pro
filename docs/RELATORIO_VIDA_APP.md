@@ -193,6 +193,13 @@ Os escopos de agenda são "sensíveis": com o app em **Testing**, só entra quem
 
 ## Changelog
 
+### 2026-12-08 — App abre mais leve: animações carregam depois (LazyMotion)
+- O app baixava a biblioteca de animação inteira antes de abrir (44 KB gz). Agora abre só com o núcleo; molas, arrastar e `layoutId` chegam logo depois em outro arquivo (`src/lib/motionFeatures.js`, `LazyMotion strict` no `App.jsx`).
+- **JS para abrir o app: 222 → 188 KB gz (−15%).** Orçamento do CI baixou de 230 para 200 KB (`scripts/perf-budget.mjs`).
+- Como: os 74 arquivos importam `m as motion` (o resto do código não mudou); `vite.config.js` não junta mais o framer-motion num pacote só (junto, os recursos voltavam para a abertura). `strict` acusa se alguém usar `motion` sem o `m`.
+- Testado também na versão de produção (`vite preview`): 53 testes no navegador + checagem de que a credencial do Início aparece e os recursos chegam depois, sem erro.
+- Teste de rolagem (`overflow-responsive`) que falhava às vezes: medía antes da tela aparecer; agora espera a área principal existir.
+
 ### 2026-12-07 — Sem internet: Bater saída não volta mais para CHEGUEI
 - Problema (achado na revisão de 06/12, já existia): sem sinal, qualquer alteração guardada no celular substituía a cópia local inteira só pelos campos alterados. Depois de **Bater saída**, o turno perdia data, trabalho e entrada, e a Início mostrava **CHEGUEI** de novo até a internet voltar.
 - Correção: `queueOfflineUpdate` lê a cópia guardada (`getMirrorRow`, novo em `offlineDb.js`) e junta a alteração por cima. Vale para trabalhos, horas, despesas e clientes.

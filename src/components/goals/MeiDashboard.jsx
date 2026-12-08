@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { projectYearEnd } from '@/lib/yearProjection';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, CheckCircle2, TrendingUp, Calendar, Info, ExternalLink } from 'lucide-react';
 import { MEI_LIMIT, MEI_DAS, MEI_VALUES_YEAR } from '@/lib/useBackstageData';

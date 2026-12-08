@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { AUTH_HERO_PRIMARY, AUTH_HERO_ACCENT } from '@/lib/categoryGear';
 
 export function NeonSectionFrame({ primary = AUTH_HERO_PRIMARY, accent = AUTH_HERO_ACCENT, label, className = '', children }) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, animate, useReducedMotion } from 'framer-motion';
+import { m as motion, animate, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, Briefcase, Receipt, Clock3 } from 'lucide-react';
 
 /** Número que sobe rápido (0,6 s) até o valor — termina sempre exato. */

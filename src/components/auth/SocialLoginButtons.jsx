@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Loader2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/lib/authContext';

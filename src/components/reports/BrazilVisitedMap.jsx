@@ -1,5 +1,5 @@
 import { Component, useCallback, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Map, MapPin, HelpCircle } from 'lucide-react';
 import brazilMap from '@svg-maps/brazil';
 import {

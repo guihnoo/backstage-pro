@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import RouteSkeleton from '@/components/layout/RouteSkeleton';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, m as motion } from 'framer-motion';
 import { MOTION } from '@/lib/motionTokens';
 import { Home, Calendar, CircleDollarSign, MoreHorizontal, Plus, Users, Receipt, Target, Sparkles, MapPin, UserCircle, X, ListChecks } from 'lucide-react';
 import { useProfile } from '@/lib/profileOfflineContext';

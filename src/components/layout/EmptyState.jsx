@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { haptics } from '@/lib/haptics';
 import { Button } from '@/components/ui/button';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';

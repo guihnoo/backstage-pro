@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 
 /** Pulso sutil quando o valor muda (ex.: sync Realtime). */
 import { getCategoryConfig } from '@/lib/categoryConfig';

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { DollarSign, TrendingUp, TrendingDown, Hourglass, CircleDollarSign, BarChart3 } from 'lucide-react';
 import { useFinancialVisibility } from '../context/FinancialVisibilityContext';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { getGearForCategory, AUTH_HERO_PRIMARY } from '@/lib/categoryGear';
 import { LOOP, loopAnim } from '@/lib/liteMotion';
 

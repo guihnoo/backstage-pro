@@ -19,7 +19,7 @@ import { useClients } from '@/lib/useClients';
 import { useCompanies } from '@/lib/useCompanies';
 import { buildCompanyNotes } from '@/lib/cnpjSearch';
 import { uploadUserFile } from '@/lib/uploadFile';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import ColorGridPicker from '@/components/ui/ColorGridPicker';
 import { pickDefaultClientColor, DEFAULT_CLIENT_COLOR } from '@/lib/brandColors';
 import CompanySearchInput from './CompanySearchInput';

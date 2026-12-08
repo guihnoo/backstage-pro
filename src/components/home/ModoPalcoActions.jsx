@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion';
 import { MOTION } from '@/lib/motionTokens';
 import { haptics } from '@/lib/haptics';
 import { LogIn, LogOut, Clock, Loader2 } from 'lucide-react';

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { haptics } from '@/lib/haptics';
-import { motion, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
+import { m as motion, useMotionValue, useTransform, animate, useReducedMotion } from 'framer-motion';
 
 const LIMIAR = 90;
 

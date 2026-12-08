@@ -7,7 +7,7 @@ import {
   addMonths,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Camera, Plus, ChevronLeft, ChevronRight, Paperclip, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SwipeRow from '@/components/layout/SwipeRow';

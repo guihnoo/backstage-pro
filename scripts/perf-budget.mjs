@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 
 const DIST = process.argv[2] || 'dist';
 const BUDGET = {
-  jsInicialKB: Number(process.env.BP_BUDGET_JS_KB || 230), // 04/12: 218 KB gz (motion na raiz). Baixar quando entrar o LazyMotion.
+  jsInicialKB: Number(process.env.BP_BUDGET_JS_KB || 200), // 08/12: 188 KB gz com LazyMotion (antes 222, motion inteiro na abertura).
   cssInicialKB: Number(process.env.BP_BUDGET_CSS_KB || 30),
 };
 

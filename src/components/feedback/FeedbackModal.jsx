@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { X, Loader2, ImagePlus, Star } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/lib/authContext';

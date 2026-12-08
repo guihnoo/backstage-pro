@@ -3441,3 +3441,7 @@ Registro cronológico de tarefas executadas por agentes.
 - **Arquivos**: `src/lib/offline/offlineSync.js`, `src/lib/offline/offlineUtils.js`, `src/lib/offline/offlineDb.js`(+test), `src/lib/offline/offlineMerge.test.js` (novo), `e2e/regression/offline-fila.spec.js`, docs.
 - **Build**: vitest 609, eslint 0, build ok, e2e 173 (1 falha de carga em `overflow-responsive`, passou ao repetir junto com os de offline: 32/32). Revisão independente: 2 achados corrigidos.
 - **Incidente 07/12 00:11**: `npm run git:backup` na `main` subiu `perfil.json` (perfil de CPU, sem dado sensível) → removido no PR #50 e no `.gitignore`. Lição: rodar o backup só depois de conferir `git status` (nada solto fora do que vai no commit).
+### 2026-12-08 (madrugada) — LazyMotion: abertura 222 → 188 KB gz (Claude Code)
+- **Pedido**: "OK CONTINUE" (01:57) → plano: visual All Access + LazyMotion. Feito primeiro o LazyMotion (técnico, medível); PassCard/troca Início→trabalho dependem de fotos para o Guih aprovar.
+- **Arquivos**: `src/App.jsx`, `src/lib/motionFeatures.js` (novo), 74 arquivos com `import { m as motion }`, `vite.config.js`, `scripts/perf-budget.mjs`, `e2e/regression/overflow-responsive.spec.js`, docs.
+- **Build**: vitest 609, eslint 0, build ok, orçamento 188/200 KB. e2e completo 173 (1 falha do teste de rolagem → causa achada e corrigida, 24/24 ao repetir); produção (`vite preview`): 53/53.

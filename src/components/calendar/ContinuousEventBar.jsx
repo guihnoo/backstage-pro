@@ -1,6 +1,6 @@
 
 import { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Clock, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
 import { getContrastColor, softColor, timeRangeLabel } from '../utils/dateUtils';
 import { DEFAULT_EVENT_COLOR, resolveEventColor } from '@/lib/brandColors';

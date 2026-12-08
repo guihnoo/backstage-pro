@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Trash2, CheckSquare, Square, ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { useCategoryTheme } from '@/lib/useCategoryTheme';
 
 const TEMPLATES = {

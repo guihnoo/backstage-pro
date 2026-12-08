@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { useLiveClock } from '@/hooks/useLiveClock';
 
 export default function LiveClockBar({ primaryHex = '#EAB308', isLive = false }) {

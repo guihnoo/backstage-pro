@@ -24,6 +24,9 @@ async function gotoAppRoute(page, { path, viaHome }) {
   }
 
   await expect(page).not.toHaveURL(/\/onboarding/, { timeout: 15_000 });
+  // As duas esperas acima passam na hora se a tela ainda nem começou a desenhar (o "Carregando..."
+  // não apareceu ainda). Espera a área principal do app existir antes de medir (falhava às vezes, 07–08/12).
+  await page.locator('main[data-app-scroll]').waitFor({ state: 'attached', timeout: 30_000 });
   await expect(page.getByText('Carregando...')).toBeHidden({ timeout: 15_000 });
   await page.waitForTimeout(400);
 }
