@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const reload = vi.fn(() => false);
-vi.mock('./chunkReload', () => ({ reloadForChunkError: (e) => reload(e), isChunkLoadError: () => true }));
+vi.mock('./chunkReload', () => ({ reloadForChunkError: (e) => reload(e) }));
 const { loadMotionFeatures, resetMotionFeaturesForTests } = await import('./loadMotionFeatures');
 
 const noWait = () => Promise.resolve();
@@ -70,5 +70,34 @@ describe('recarga por causa das animações', () => {
     const p = loadMotionFeatures(async () => { n += 1; if (n < 6) throw new TypeError('Failed to fetch dynamically imported module'); return { default: 'feat' }; }, noWait);
     await expect(p).resolves.toBe('feat');
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('recarga: casos que não podem gastar a marca nem recarregar', () => {
+  beforeEach(() => { resetMotionFeaturesForTests(); reload.mockClear(); window.sessionStorage.clear(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+
+  it('se a recarga não aconteceu (janela de 30 s), a marca não é gasta', async () => {
+    reload.mockImplementation(() => false);
+    let n = 0;
+    await loadMotionFeatures(async () => { n += 1; if (n < 4) throw new TypeError('Failed to fetch dynamically imported module'); return { default: 'f' }; }, noWait);
+    expect(window.sessionStorage.getItem('bp-motion-features-reload')).toBeNull();
+  });
+
+  it('sem internet não recarrega (daria a tela de "sem conexão")', async () => {
+    reload.mockImplementation(() => true);
+    const online = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    let n = 0;
+    // Fica sem internet até a 3ª falha (o ponto em que recarregaria).
+    const p = loadMotionFeatures(async () => { n += 1; if (n < 4) throw new TypeError('Failed to fetch dynamically imported module'); return { default: 'f' }; }, noWait);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(n).toBe(1); // parado esperando a internet voltar, sem tentar a cada 10 s
+    for (let k = 0; k < 2; k += 1) { window.dispatchEvent(new Event('online')); await new Promise((r) => setTimeout(r, 5)); }
+    expect(n).toBe(3);
+    expect(reload).not.toHaveBeenCalled();
+    reload.mockImplementation(() => false);
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    await expect(p).resolves.toBe('f');
+    online.mockRestore();
   });
 });

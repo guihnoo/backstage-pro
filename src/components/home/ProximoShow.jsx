@@ -65,14 +65,16 @@ function CountdownBox({ value, label }) {
 
 export default function ProximoShow({ event, isOnStage, isLiveShift, isLoading, loadError, onViewEvent, onCreateEvent, onRefresh }) {
   // Decide uma vez, quando a credencial aparece de verdade (não durante o carregamento).
-  const lanyardRef = useRef(null);
-  if (lanyardRef.current === null && event?.id && !isLoading) lanyardRef.current = shouldPlayLanyardToday();
-  const lanyardPull = lanyardRef.current === true;
-  // Animações ainda não chegaram (internet lenta): a credencial entra direto, sem ficar invisível.
-  // Decide quando a credencial aparece de verdade, como o cordão acima.
+  // Animações ainda não chegaram (internet lenta): a credencial entra direto, sem ficar invisível,
+  // e o cordão do dia fica guardado para a próxima vez (não gasta sem mostrar).
   const animateRef = useRef(null);
-  if (animateRef.current === null && event?.id && !isLoading) animateRef.current = motionFeaturesReady();
+  const lanyardRef = useRef(null);
+  if (animateRef.current === null && event && !isLoading) {
+    animateRef.current = motionFeaturesReady();
+    lanyardRef.current = animateRef.current && Boolean(event.id) && shouldPlayLanyardToday();
+  }
   const animateIn = animateRef.current !== false;
+  const lanyardPull = lanyardRef.current === true;
   const eventDateStr = getEventDateStr(event);
   const { countdown } = useCountdown(eventDateStr);
   const { formatCurrency, isVisible } = useFinancialVisibility();

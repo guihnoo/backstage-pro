@@ -1,4 +1,4 @@
-import { isChunkLoadError, reloadForChunkError } from './chunkReload';
+import { reloadForChunkError } from './chunkReload';
 
 // Busca os recursos de animação assim que o app começa a rodar (main.jsx), antes das telas e dos
 // dados, e entrega a mesma promessa ao LazyMotion do App.jsx.
@@ -16,12 +16,13 @@ const TENTATIVAS_ANTES_DE_RECARREGAR = 3;
 // a cada ~36 s e apagava o que estava na tela).
 const RELOAD_FLAG = 'bp-motion-features-reload';
 function reloadOnceForChunkError(err) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false; // sem internet: recarregar daria a tela de "sem conexão"
   try {
     if (window.sessionStorage.getItem(RELOAD_FLAG)) return false;
   } catch { return false; /* sem storage: não arrisca recarregar em loop */ }
-  if (!isChunkLoadError(err)) return false;
-  try { window.sessionStorage.setItem(RELOAD_FLAG, '1'); } catch { return false; }
-  return reloadForChunkError(err);
+  if (!reloadForChunkError(err)) return false; // inclui a checagem de "arquivo de versão antiga"
+  try { window.sessionStorage.setItem(RELOAD_FLAG, '1'); } catch { /* recarga já pedida */ }
+  return true;
 }
 
 let pending = null;
@@ -36,6 +37,12 @@ export function motionFeaturesReady() {
   return ready;
 }
 
+// Sem internet, espera ela voltar em vez de tentar a cada 10 s.
+function esperarInternet() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined' || navigator.onLine !== false) return Promise.resolve();
+  return new Promise((resolve) => window.addEventListener('online', () => resolve(), { once: true }));
+}
+
 async function fetchFeatures(importFn, wait) {
   for (let i = 0; ; i += 1) {
     try {
@@ -44,7 +51,9 @@ async function fetchFeatures(importFn, wait) {
       return mod.default;
     } catch (err) {
       if (i + 1 >= TENTATIVAS_ANTES_DE_RECARREGAR && reloadOnceForChunkError(err)) return new Promise(() => {});
+      if (i + 1 === TENTATIVAS_ANTES_DE_RECARREGAR) console.warn('[animações] recursos não carregaram; tentando de novo', err);
       await wait(Math.min(ESPERA_MS * (i + 1), ESPERA_MAX_MS));
+      await esperarInternet();
     }
   }
 }
